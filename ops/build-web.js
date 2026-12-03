@@ -7,7 +7,7 @@ const a=html.indexOf('<style>'),b=html.indexOf('</style>');if(a<0||b<0)throw new
 // 2) código principal a app.js (el script que no es JSON)
 const re=/<script(?![^>]*application\/json)(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;let m,best=null;while(m=re.exec(html)){if(!best||m[1].length>best[1].length)best=m}if(!best)throw new Error('sin script');
 const reg=`\n// registro del service worker: caché para conexiones lentas y para instalar la app\nif("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude\\.ai|claudeusercontent/.test(location.hostname)){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}\n`;
-fs.writeFileSync(path.join(out,'app.js'),best[1].trim()+'\n'+reg);html=html.slice(0,best.index)+'<script src="app.js"></script>'+html.slice(best.index+best[0].length);
+fs.writeFileSync(path.join(out,'app.js'),best[1].trim()+'\n'+reg);html=html.slice(0,best.index)+'<script src="app.js" defer></script>'+html.slice(best.index+best[0].length);
 // 3) cabecera: manifiesto, color e ícono
 const head=`<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#3B1A8C">\n<link rel="icon" href="icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="icon-192.png">`;
 html=html.replace('</head>',head+'\n</head>');fs.writeFileSync(path.join(out,'index.html'),html);
