@@ -1,0 +1,24 @@
+Copyright (c) 2026 xGol+ (RodrigoCamach0). Todos los derechos reservados.
+
+Este repositorio (código, textos, diseño, marca, logo, modelo de cálculo y datos generados) es propiedad
+de su autor. Que se pueda ver en GitHub no da ningún permiso de uso.
+
+Sin autorización previa y por escrito del autor NO está permitido:
+- copiar, modificar, distribuir, publicar o vender todo o parte de este repositorio;
+- usarlo para crear un producto o servicio, propio o de terceros, gratis o pago;
+- usar el nombre xGol+, su logo o su marca.
+
+Sí está permitido ver el código en GitHub y usar el panel publicado como usuario, según sus Términos de uso.
+
+Excepción: los archivos de terceros incluidos conservan su propia licencia. En particular, la carpeta
+ops/static/ocr (Tesseract.js y sus datos, licencia Apache-2.0; ver ops/static/ocr/LEEME.txt y los
+archivos LICENSE de esa carpeta).
+
+Pedidos de permiso: xgolplus.soporte@gmail.com
+
+---
+
+Copyright (c) 2026 xGol+ (RodrigoCamach0). All rights reserved.
+No permission is granted to copy, modify, distribute, sublicense or sell any part of this repository
+without prior written permission from the author. Third-party files keep their own licenses
+(ops/static/ocr: Apache-2.0).
