@@ -57,9 +57,6 @@ fs.writeFileSync(path.join(out,'_headers'),`/*
   Cache-Control: public, max-age=300
 /manifest.webmanifest
   Content-Type: application/manifest+json
-/*
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
 `);
 try{const r=require('./seo-pages.js')(root,out);console.log('páginas para Google: '+r.partidos+' partidos, '+r.ligas+' ligas')}catch(e){console.log('páginas para Google: '+e.message)}
 try{require('./make-icons.js')}catch(e){console.log('íconos: '+e.message)}
