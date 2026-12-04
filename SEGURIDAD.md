@@ -36,7 +36,8 @@ Qué está hecho en el código y qué hay que hacer a mano (no se puede automati
 4. **Supabase → SQL Editor**: corré `ops/supabase-4.sql`. Al final del archivo hay dos consultas de revisión; todo tiene que dar `rls = true`.
 5. **GitHub → Settings → Secrets and variables → Actions**:
    - *Secrets*: `CLOUDFLARE_API_TOKEN` (token con permiso *Cloudflare Pages: Edit*) y `CLOUDFLARE_ACCOUNT_ID`.
-   - *Variables*: `SITE_URL` (por ejemplo `https://xgol.pages.dev/`) y `CF_PROJECT` (nombre del proyecto en Cloudflare, por ejemplo `xgol`).
+   - *Variables* (opcionales): `CF_PROJECT` si querés otro nombre que `xgolplus`, y `SITE_URL` si usás un dominio propio. Sin ellas la web queda en `https://xgolplus.pages.dev/`; el robot crea el proyecto solo la primera vez.
+   - Mientras el repo sea público también se sigue publicando en GitHub Pages; al hacerlo privado queda solo Cloudflare.
 6. **Edge Function de Claude** (con la CLI de Supabase en tu computadora):
    - Ejecutá `supabase login`, después `supabase link --project-ref lcvqqmtdeygatosmscxp`.
    - Ejecutá `supabase secrets set ANTHROPIC_API_KEY=...` con la clave de console.anthropic.com. Ponele un tope de gasto mensual allá.
