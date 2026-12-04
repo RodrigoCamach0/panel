@@ -7,7 +7,7 @@
 | Partidos, probabilidades 1X2 y resultados en vivo | ✓ | ✓ |
 | Análisis completo (marcador probable, goles, córners y tarjetas esperados, alineaciones, previa, forma, cara a cara) | 3 partidos por día, con cuenta | todos |
 | Leer capturas | 1 por día | 10 por día |
-| Precio | 0 | 5 USD al mes o 40 USD al año, en Bs al paralelo del día |
+| Precio | 0 | 4,99 USD al mes o 39,99 USD al año, en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P) |
 | Prueba | | 7 días, una vez por cuenta |
 
 - **Lo Plus no está en la web pública.** Con la variable `PREMIUM=1`, `build-web.js` saca de `web/data.json` el pronóstico completo, la previa, las alineaciones, el cara a cara, los promedios de los equipos y la forma (ver `ops/premium.js`).
@@ -25,10 +25,10 @@
 ## A mano (Rodrigo), en este orden
 
 1. **QR:** guardá la imagen de tu QR de Yape como `ops/static/img/yape-qr.png`. El QR suele mostrar tu nombre, y la página es pública.
-2. **Supabase → SQL Editor:** corré `ops/supabase-5.sql`, después de `supabase-4.sql`.
+2. **Supabase → SQL Editor:** corré `ops/supabase-5.sql` (después de `supabase-4.sql`) y luego `ops/supabase-6.sql` (precios 4,99 / 39,99 y monto en Bs en cada aviso).
 3. **Hacete administrador** con esta línea en el SQL Editor, cambiando el correo por el tuyo:
    `insert into public.admins (user_id) select id from auth.users where email = 'TU_CORREO' on conflict do nothing;`
-4. **Cambio del día:** entrá al panel con tu cuenta, abrí *Mi cuenta → Pagos de Yape* y cargá el dólar paralelo. Actualizalo cuando cambie.
+4. **Cambio del día:** se toma solo cada hora (`ops/dolar.js`). Si querés otro valor, cargalo en *Mi cuenta → Pagos de Yape*: manda el más reciente.
 5. **GitHub → Settings → Secrets and variables → Actions:**
    - Secreto `SUPABASE_SERVICE_ROLE_KEY`: la clave secreta de Supabase (*Project Settings → API Keys → secret*). Solo vive ahí; nunca la pegues en el chat ni en el repo.
 6. **Probar:** esperá una corrida del robot. En el registro tiene que decir «subir-analisis: N partidos subidos».

@@ -7,8 +7,8 @@ const root=path.join(__dirname,'..'),rapida=process.argv.includes('--rapida');
 const work=fs.mkdtempSync(path.join(os.tmpdir(),'panel-'));
 for(const f of fs.readdirSync(__dirname))if(f.endsWith('.js'))fs.copyFileSync(path.join(__dirname,f),path.join(work,f));
 fs.copyFileSync(path.join(root,'data.json'),path.join(work,'data.json'));fs.copyFileSync(path.join(root,'index.html'),path.join(work,'index.html'));
-const steps=rapida?[['refresh.js'],['snapshot.js'],['lineups.js'],['livestats.js']]
- :[['standings.js'],['refresh.js'],['fotmobmap.js'],['snapshot.js'],['referee.js','data.json'],['lineups.js'],['teamform.js'],['livestats.js'],['weather.js'],['teamstats.js']];
+const steps=rapida?[['refresh.js'],['snapshot.js'],['lineups.js'],['livestats.js'],['dolar.js']]
+ :[['standings.js'],['refresh.js'],['fotmobmap.js'],['snapshot.js'],['referee.js','data.json'],['lineups.js'],['teamform.js'],['livestats.js'],['weather.js'],['teamstats.js'],['dolar.js']];
 const log=[];let okAll=true;
 for(const[s,...args]of steps){const t0=Date.now();try{const out=execFileSync(process.execPath,[s,...args],{cwd:work,timeout:6*60e3,encoding:'utf8',maxBuffer:64*1024*1024});const last=out.trim().split('\n').slice(-2).join(' / ');log.push(`${s}: ${last} (${Math.round((Date.now()-t0)/1000)} s)`);
  JSON.parse(fs.readFileSync(path.join(work,'data.json'),'utf8'))}catch(e){okAll=false;log.push(`${s}: FALLÓ (${String(e.message).split('\n')[0]})`)}}
