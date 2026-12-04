@@ -2095,7 +2095,7 @@ const plStore={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){r
 function plTasa(){const a=PL.tasaAdm,d=data&&data.dolar&&+data.dolar.bs?data.dolar:null;if(a&&d)return new Date(a.fecha)>new Date(d.fecha)?{bs:+a.bs,fecha:a.fecha,fuente:"cargada por xGol+"}:{bs:+d.bs,fecha:d.fecha,fuente:d.fuente};if(a)return{bs:+a.bs,fecha:a.fecha,fuente:"cargada por xGol+"};if(d)return{bs:+d.bs,fecha:d.fecha,fuente:d.fuente};return null}
 const plBs=usd=>{const t=plTasa();return t?Math.ceil(usd*t.bs):null};
 const plUsdDe=plan=>plan==="plus_anio"?PL.precio.anio_usd:PL.precio.mes_usd;
-const plNombre=plan=>plan==="plus_anio"?"Plus anual":plan==="prueba"?"Prueba de Plus":"Plus mensual";
+const plNombre=plan=>plan==="plus_anio"?"Plus anual":plan==="prueba"?"Prueba de Plus":plan==="dueno"?"Plus (dueño)":"Plus mensual";
 function plApply(D,k,b){const m=(D.matches||[]).find(x=>mk(x)===k);if(!m||!b)return false;
  if(b.pred)m.pred={...(m.pred||{}),...b.pred};if(b.script)m.script=b.script;if(b.lineups)m.lineups=b.lineups;if(b.h2h)m.h2h=b.h2h;
  if(b.ts){D.teamStats=D.teamStats||{};const t=D.teamStats[m.comp]=D.teamStats[m.comp]||{};for(const [n,v] of Object.entries(b.ts))if(v)t[n]=v}
@@ -2131,7 +2131,7 @@ function plOpciones(sel){const P=PL.precio,m=plBs(P.mes_usd),a=plBs(P.anio_usd),
  return `<div class="plop"><button type="button" class="plo${sel==="plus_mes"?" sel":""}" data-plbuy="plus_mes"><span>Mensual</span><b>${plUsd(P.mes_usd)} USD</b><small>${m?`≈ ${m} Bs por mes`:"por mes"}</small></button>
 <button type="button" class="plo${sel==="plus_anio"?" sel":""}" data-plbuy="plus_anio"><span>Anual <em>ahorrás ${ah} %</em></span><b>${plUsd(P.anio_usd)} USD</b><small>${a?`≈ ${a} Bs por año`:"por año"}</small></button></div>`}
 const plTasaTxt=()=>{const t=plTasa();return t?`Dólar paralelo: 1 USD = ${plUsd(t.bs)} Bs (${plEsc(t.fuente)}, ${ago(t.fecha)}).`:"El monto en Bs se calcula con el dólar paralelo del día."};
-function plSide(){const p=PL.plan,html=p&&p.plus?`<h3>Tu plan: ${plNombre(p.plan)}</h3><p>Activo hasta el <b>${plFecha(p.vence)}</b>. Ves el análisis completo de todos los partidos.</p><div class="ab"><button type="button" class="sec" data-plans>Gestionar plan</button></div>`
+function plSide(){const p=PL.plan,html=p&&p.plus?`<h3>Tu plan: ${plNombre(p.plan)}</h3><p>${p.vence?`Activo hasta el <b>${plFecha(p.vence)}</b>`:"Sin vencimiento"}. Ves el análisis completo de todos los partidos.</p><div class="ab"><button type="button" class="sec" data-plans>Gestionar plan</button></div>`
  :`<span class="plt">Plus</span><h3>Todos los análisis completos</h3><ul><li>Marcador probable, goles, córners y tarjetas esperados</li><li>Alineaciones, previa, forma y cara a cara</li><li>10 lecturas de capturas por día</li></ul>${plOpciones("")}${p&&p.prueba_disponible?`<button type="button" class="pltry" data-pltry>Probar ${PL.precio.prueba_dias} días gratis</button>`:!plSes()&&plCuentas()?`<p class="am">Gratis: creá tu cuenta y mirá ${PL.precio.gratis_dia} análisis completos por día, más ${PL.precio.prueba_dias} días de Plus de prueba.</p>`:""}<p class="am">${plTasaTxt()}</p>`;
  const side=document.querySelector("aside.side");if(side){let c=$("plside");if(!c){c=document.createElement("section");c.id="plside";c.className="plside";side.prepend(c)}c.innerHTML=html}
  const fx=$("fx");if(fx&&!(p&&p.plus)){let c=$("plmob");if(!c){c=document.createElement("div");c.id="plmob";c.className="plmob";fx.before(c)}const m=plBs(PL.precio.mes_usd);c.innerHTML=`<span class="plt">Plus</span> <span>Todos los análisis completos desde <b>${plUsd(PL.precio.mes_usd)} USD</b>${m?` (≈ ${m} Bs)`:""} al mes</span><button type="button" data-plans>Ver planes</button>`;c.hidden=false}else if($("plmob"))$("plmob").hidden=true}
@@ -2160,7 +2160,7 @@ function plDraw(){const d=plDlg("pld"),s=plSes(),p=PL.plan||{},P=PL.precio;let x
 <form data-plpay><input id="plop" required minlength="3" maxlength="60" placeholder="Número de transacción" aria-label="Número de transacción del comprobante" autocomplete="off"><button type="submit"${PL.busy?" disabled":""}>Ya pagué</button></form>
 <p class="am">Revisamos el pago y activamos tu Plus, normalmente el mismo día. Te avisamos en el panel.</p></div></div><div class="ab"><button type="button" class="sec" data-plback>Volver</button></div>`}}
  else{x+=`<h3>Planes de xGol+</h3>`;
-  if(p.plus)x+=`<p class="amsg">Tenés <b>${plNombre(p.plan)}</b> hasta el <b>${plFecha(p.vence)}</b>.${p.plan==="prueba"?"":" Si renovás ahora, los días se suman."}</p>`;
+  if(p.plus)x+=`<p class="amsg">Tenés <b>${plNombre(p.plan)}</b>${p.vence?` hasta el <b>${plFecha(p.vence)}</b>`:", sin vencimiento"}.${p.plan==="prueba"||p.plan==="dueno"?"":" Si renovás ahora, los días se suman."}</p>`;
   else if(p.estado==="vencida")x+=`<p class="amsg">Tu Plus venció el ${plFecha(p.vence)}. Estás en el plan Gratis.</p>`;
   if(p.pendiente)x+=`<p class="amsg">Tenés un pago avisado esperando revisión.</p>`;
   x+=plPasos(0)+plOpciones(PL.planSel)+`<p class="am">${plTasaTxt()}</p>
@@ -2228,7 +2228,7 @@ window.plOnUI=()=>{plLoad(false);plHead();const d=$("acctd");if(!d||!d.open)retu
   const sb=d.querySelector("form[data-sbf] button[type=submit]");if(sb&&!sb.disabled)sb.textContent=crear?"Crear mi cuenta":"Enviarme el enlace";
   const kids=[...d.children],fi=kids.findIndex(k=>k.matches("form[data-sbf]")),last=kids[kids.length-1];if(fi>=0)kids.slice(fi+1).forEach(k=>{if(k===last||k.matches(".amsg")||(k.matches(".ab")&&k.querySelector("[data-sb=google]")))return;k.style.display="none"});d.querySelectorAll("[data-sb=nt],[data-sb=noan]").forEach(x=>{(x.closest(".ab")||x).style.display="none"})}return}
  if(!d.querySelector(".plbox")){const p=PL.plan||{},b=document.createElement("div");b.className="plbox";
-  b.innerHTML=`<p><b>Mi plan:</b> ${p.plus?`${plNombre(p.plan)} hasta el ${plFecha(p.vence)}`:"Gratis"}${p.estado==="vencida"?` (Plus venció el ${plFecha(p.vence)})`:""}</p><div class="ab"><button type="button" data-plans>${p.plus?"Gestionar plan":"Ver planes"}</button>${p.admin?`<button type="button" class="sec" data-pladm>Panel del dueño${p.pendientes_admin?` (${p.pendientes_admin})`:""}</button>`:""}</div>`;
+  b.innerHTML=`<p><b>Mi plan:</b> ${p.plus?`${plNombre(p.plan)}${p.vence?` hasta el ${plFecha(p.vence)}`:", sin vencimiento"}`:"Gratis"}${p.estado==="vencida"?` (Plus venció el ${plFecha(p.vence)})`:""}</p><div class="ab"><button type="button" data-plans>${p.plus?"Gestionar plan":"Ver planes"}</button>${p.admin?`<button type="button" class="sec" data-pladm>Panel del dueño${p.pendientes_admin?` (${p.pendientes_admin})`:""}</button>`:""}</div>`;
   const h=d.querySelector("h3");if(h)h.after(b);else d.prepend(b)}};
 setTimeout(()=>{plPaint();plAjustes();plLoad(true)},800);
 
