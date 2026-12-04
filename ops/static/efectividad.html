@@ -37,7 +37,7 @@ section{padding:28px 0;border-bottom:1px solid var(--line)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 select,input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
-table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}table.simple{min-width:0}table.simple td:last-child{width:45%}
 th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{background:var(--soft);font-weight:600;position:sticky;top:0}
 tr:last-child td{border-bottom:0}
@@ -72,9 +72,9 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13.5px}
 
 <section><div class="wrap">
 <h2>Partido por partido</h2>
-<p class="sub">Los más recientes primero. ✓ se cumplió · ✗ no se cumplió.</p>
+<p class="sub">Los más recientes primero. Al lado de cada partido, lo que el panel veía más probable: ✓ se cumplió · ✗ no se cumplió.</p>
 <div class="tools"><select id="fl" aria-label="Filtrar por liga"><option value="">Todas las ligas</option></select><input id="fq" type="search" placeholder="Buscar equipo" aria-label="Buscar equipo"></div>
-<div class="tbl"><table><thead><tr><th>Partido</th><th>Congelado</th><th>Resultado (1/X/2)</th><th>Goles (2,5)</th><th>Ambos marcan</th><th>Marcador probable</th><th>Final</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="tbl"><table class="simple"><thead><tr><th>Partido</th><th>Probabilidad más alta</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="muted" id="cnt"></p>
 </div></section>
 
@@ -150,14 +150,8 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(fu
   var L=fl.value,q=fq.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""),T=document.getElementById("rows");T.innerHTML="";var n=0;
   all.forEach(function(x){var m=x.m;if(L&&m.comp!==L)return;if(q&&(m.home+" "+m.away).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(q)<0)return;n++;
    var tr=el("tr");
-   var fz=isFinite(x.at)?new Date(x.at).toLocaleString("es-BO",{timeZone:"America/La_Paz",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
    tr.innerHTML="<td><b>"+esc(m.home)+"</b> – <b>"+esc(m.away)+"</b><br><span class=\"muted\">"+esc(m.comp)+" · "+m.date.split("-").reverse().join("/")+" "+esc(m.time||"")+"</span>"+(x.valid?"":'<br><span class="tag">no cuenta: '+esc(x.why)+"</span>")+"</td>"
-    +'<td class="n">'+fz+(x.onGH?'<br><span class="tag">en GitHub</span>':"")+"</td>"
-    +"<td>"+cell(x.R)+(x.top===x.R?'<br><span class="tag">más firme</span>':"")+"</td>"
-    +"<td>"+cell(x.G)+(x.top===x.G?'<br><span class="tag">más firme</span>':"")+"</td>"
-    +"<td>"+cell(x.B)+(x.top===x.B?'<br><span class="tag">más firme</span>':"")+"</td>"
-    +'<td class="n">'+(x.sc?'<span class="'+(x.scHit?"ok":"bad")+'">'+(x.scHit?"✓":"✗")+"</span> "+x.sc[0]+"-"+x.sc[1]:"—")+"</td>"
-    +'<td class="n"><b>'+esc(m.score)+"</b></td>";
+    +"<td>"+cell(x.top===x.B?{hit:x.B.hit,p:x.B.p,lab:"Ambos marcan: "+x.B.lab}:x.top)+"</td>";
    T.appendChild(tr)});
   document.getElementById("cnt").textContent=n+" partidos en la lista.";
  }
