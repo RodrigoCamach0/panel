@@ -1029,6 +1029,7 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 .pladtb{width:100%;border-collapse:collapse;font-size:.9rem;margin:4px 0 12px}.pladtb th,.pladtb td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.pladtb th{color:var(--mute);font-weight:600}.pladw{max-height:55vh;overflow:auto}.plmsg{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}#pladm{max-width:min(760px,96vw);width:760px}
 .altsec{-webkit-text-security:disc;text-security:disc}
 .plref{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0 12px;display:grid;gap:8px}.plref code{word-break:break-all;font-size:.95rem}.plwa{display:inline-flex;align-items:center;padding:8px 14px;border-radius:10px;background:#1c8a4d;color:#fff;font-weight:700;text-decoration:none}
+.plrefn{display:grid;gap:4px;margin:8px 0;width:100%}.plrefn input{width:100%}
 </style>
 </head>
 <body>
@@ -2179,7 +2180,12 @@ function plCuenta(modo){PL.modo=modo||"";const d=$("pld");if(d&&d.open)d.close()
 // administración: pagos de Yape y cambio del día
 // colaboradores y afiliados (ops/supabase-9.sql): enlace ?ref=CODIGO, paneles propios y rol elegido por el dueño
 (function(){try{const u=new URL(location.href),r=(u.searchParams.get("ref")||"").trim().toUpperCase();if(/^[A-Z0-9]{4,12}$/.test(r)){localStorage.setItem("xg-ref",r);u.searchParams.delete("ref");history.replaceState(null,"",u.pathname+(u.searchParams.toString()?"?"+u.searchParams:"")+u.hash)}}catch(e){}})();
-async function plRef(){let r=null;try{r=localStorage.getItem("xg-ref")}catch(e){}if(!r||!PL.plan)return;await plRpc("registrar_ref",{p_codigo:r});try{localStorage.removeItem("xg-ref")}catch(e){}}
+async function plRef(){if(!PL.plan)return;let c=null;try{c=localStorage.getItem("xg-ref")}catch(e){}
+ if(c){const r=await plRpc("usar_codigo",{p_codigo:c});if(r.status===404)await plRpc("registrar_ref",{p_codigo:c});else if(r.status===200)tst(`Listo: tu cuenta quedó con el código de afiliado ${c}.`);else if(!/ya tiene|equipo/.test((r.j&&r.j.message)||""))tst((r.j&&r.j.message)||"No se pudo cargar el código de afiliado.");try{localStorage.removeItem("xg-ref")}catch(e){}}
+ const m=await plRpc("mi_ref");PL.ref=m.status===200?m.j:null;const x=$("plrefbox");if(x)x.innerHTML=plRefBox()}
+function plRefBox(){const r=PL.ref;if(!r||plRolDe())return "";if(r.codigo)return `<p class="am">Tu cuenta tiene el código de afiliado <b>${plEsc(r.codigo)}</b>.</p>`;
+ return r.puede?`<form data-plrefu class="pltf"><label>¿Te pasó un código un afiliado? <input id="plrefc" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej.: AB12CD" required></label><button type="submit">Aplicar</button></form>`:""}
+document.addEventListener("input",e=>{const t=e.target;if(!t||t.id!=="plrefn")return;const v=t.value.replace(/\s/g,"").toUpperCase();try{if(/^[A-Z0-9]{4,12}$/.test(v))localStorage.setItem("xg-ref",v);else localStorage.removeItem("xg-ref")}catch(e){}});
 // un solo «Panel del equipo»: las pestañas dependen de quién entra (dueño, colaborador o afiliado); los clientes no lo ven
 function plRolDe(){const p=PL.plan;return !p?"":p.admin?"dueno":p.rol||""}
 const PL_TABS={dueno:[["resumen","Resumen"],["pagos","Pagos"],["cuentas","Cuentas"],["equipo","Equipo"],["mensajes","Mensajes"]],colaborador:[["colab","Resumen"],["mensajes","Mensajes"]],afiliado:[["afiliado","Mi enlace"]]};
@@ -2255,15 +2261,17 @@ document.addEventListener("submit",async e=>{const f=e.target;if(!f||!f.matches)
   let r=await plRpc("avisar_pago",{p_plan:M.plan||PL.planSel,p_operacion:op,p_monto_bs:M.bs||null,p_tasa:M.tasa||null});
   if(r.status===404)r=await plRpc("avisar_pago",{p_plan:M.plan||PL.planSel,p_operacion:op});PL.busy=false;
   if(r.status===200&&r.j){PL.plan=r.j;PL.paso="";PL.msg="Recibimos tu aviso. Apenas confirmemos el pago se activa tu Plus y lo vas a ver acá.";plPaint()}else PL.msg=(r.j&&r.j.message)||"No se pudo enviar. Probá de nuevo.";plDraw();return}
+ if(f.matches("[data-plrefu]")){e.preventDefault();const bt=f.querySelector("button");if(bt)bt.disabled=true;const r=await plRpc("usar_codigo",{p_codigo:$("plrefc").value});if(r.status===200){PL.ref=r.j;tst("Listo: código de afiliado aplicado.")}else{tst(r.status===404?"Todavía no se puede: falta correr ops/supabase-10.sql en Supabase.":(r.j&&r.j.message)||"No se pudo aplicar el código.");if(bt)bt.disabled=false;return}const x=$("plrefbox");if(x)x.innerHTML=plRefBox();return}
  if(f.matches("[data-pltasa]")){e.preventDefault();const v=+$("pltasa").value;const r=await plRpc("admin_tasa",{p_tasa:v});if(r.status===200||r.status===204){PL.tasaAdm={bs:v,fecha:new Date().toISOString()};plPaint();tst("Cambio guardado.")}else tst((r.j&&r.j.message)||"No se pudo guardar.")}});
 // diálogo de cuenta: textos de "crear cuenta" y el bloque de mi plan
 window.plOnUI=()=>{plLoad(false);plHead();const d=$("acctd");if(!d||!d.open)return;
  if(!plSes()){const h=d.querySelector("h3");if(h){const crear=PL.modo==="crear";h.textContent=crear?"Creá tu cuenta gratis":"Iniciar sesión";
   const p=h.nextElementSibling;if(p&&p.tagName==="P"&&!p.dataset.pl){p.dataset.pl="1";p.innerHTML=crear?`Escribí tu correo y te mandamos un enlace para activar tu cuenta: sin contraseña. Con tu cuenta ves <b>${PL.precio.gratis_dia} análisis completos por día</b>, tenés <b>${PL.precio.prueba_dias} días de Plus gratis</b> y tus favoritos se guardan en todos tus dispositivos.`:`Escribí el correo de tu cuenta y te mandamos un enlace para entrar, sin contraseña. Si todavía no tenés cuenta, se crea sola.`}
   const sb=d.querySelector("form[data-sbf] button[type=submit]");if(sb&&!sb.disabled)sb.textContent=crear?"Crear mi cuenta":"Enviarme el enlace";
+  if(sb&&!d.querySelector("#plrefn")){let v="";try{v=localStorage.getItem("xg-ref")||""}catch(e){}const w=document.createElement("label");w.className="plrefn";w.innerHTML=`<span class="am">Código de afiliado (opcional)</span><input id="plrefn" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Si alguien te pasó uno" value="${plEsc(v)}">`;sb.parentNode.insertBefore(w,sb)}
   const kids=[...d.children],fi=kids.findIndex(k=>k.matches("form[data-sbf]")),last=kids[kids.length-1];if(fi>=0)kids.slice(fi+1).forEach(k=>{if(k===last||k.matches(".amsg")||(k.matches(".ab")&&k.querySelector("[data-sb=google]")))return;k.style.display="none"});d.querySelectorAll("[data-sb=nt],[data-sb=noan]").forEach(x=>{(x.closest(".ab")||x).style.display="none"})}return}
  if(!d.querySelector(".plbox")){const p=PL.plan||{},b=document.createElement("div");b.className="plbox";
-  b.innerHTML=`<p><b>Mi plan:</b> ${p.plus?`${plNombre(p.plan)}${p.vence?` hasta el ${plFecha(p.vence)}`:", sin vencimiento"}`:"Gratis"}${p.estado==="vencida"?` (Plus venció el ${plFecha(p.vence)})`:""}</p><div class="ab"><button type="button" data-plans>${p.plus?"Gestionar plan":"Ver planes"}</button>${plRolDe()?`<button type="button" class="sec" data-pladm>Panel del equipo${p.admin&&p.pendientes_admin?` (${p.pendientes_admin})`:""}</button>`:""}</div>`;
+  b.innerHTML=`<p><b>Mi plan:</b> ${p.plus?`${plNombre(p.plan)}${p.vence?` hasta el ${plFecha(p.vence)}`:", sin vencimiento"}`:"Gratis"}${p.estado==="vencida"?` (Plus venció el ${plFecha(p.vence)})`:""}</p><div class="ab"><button type="button" data-plans>${p.plus?"Gestionar plan":"Ver planes"}</button>${plRolDe()?`<button type="button" class="sec" data-pladm>Panel del equipo${p.admin&&p.pendientes_admin?` (${p.pendientes_admin})`:""}</button>`:""}</div><div id="plrefbox">${plRefBox()}</div>`;
   const h=d.querySelector("h3");if(h)h.after(b);else d.prepend(b)}};
 setTimeout(()=>{plPaint();plAjustes();plLoad(true)},800);
 
