@@ -20,4 +20,12 @@ t('tiros al arco del local más de 4.5 con 5 se cumple',L.tvTest('th_o_4')(0,0,S
 t('sin estadísticas no se califica (null)',L.tvTest('k_o_9')(1,0,null)===null);t('suma de tarjetas incluye rojas',L.statSum(S,'cards')===6);
 // 4) Distribución de conteos: más línea, menos probabilidad
 t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.4,10,1.5));
+// 5) Plan Plus: la web pública no lleva el análisis completo y el paquete de Supabase lo trae entero
+{const P=require('./premium.js');const D={teamStats:{Liga:{'Atlético':{corners:5},'Otro':{corners:3}}},teamForm:{'Atletico':{games:[1]}},matches:[{date:'2026-12-03',comp:'Liga',home:'Atlético',away:'Otro',pred:{H:.5,D:.3,A:.2,lh:1.4,score:[1,0]},script:{preview:'x'},lineups:{xi:1},h2h:[{score:'1-0'}]}]};
+ const b=P.bundle(D.matches[0],D),S=P.strip(JSON.parse(JSON.stringify(D)));
+ t('plus: el paquete trae pronóstico, previa, alineaciones y cara a cara',b.pred.lh===1.4&&b.script.preview==='x'&&b.lineups.xi===1&&b.h2h.length===1);
+ t('plus: el paquete trae promedios de los dos equipos y la forma (nombre sin tilde)',b.ts['Atlético'].corners===5&&b.ts.Otro.corners===3&&b.tf['Atlético'].games.length===1);
+ t('plus: la versión pública deja solo 1X2',JSON.stringify(S.matches[0].pred)==='{"H":0.5,"D":0.3,"A":0.2}'&&!S.matches[0].script&&!S.matches[0].lineups&&!S.matches[0].h2h);
+ t('plus: la versión pública no lleva promedios ni forma',!S.teamStats&&!S.teamForm&&S.premium===true);
+ t('plus: la clave coincide con la del panel',P.key(D.matches[0])==='2026-12-03|Atlético|Otro')}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);

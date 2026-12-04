@@ -81,7 +81,17 @@ jobs:
           git commit -m "Datos actualizados $(date -u +'%Y-%m-%d %H:%M') UTC" || echo "Sin cambios en los datos"
           git push
 
+      # Plan Plus: el análisis completo va a Supabase (tabla analisis) con la clave secreta guardada como secreto del repo.
+      - name: Subir el análisis Plus a Supabase
+        id: subir
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node ops/subir-analisis.js || true
+
       - name: Armar la versión web
+        env:
+          # la web pública lleva solo lo gratis si la variable PREMIUM=1 y el análisis se subió bien en esta corrida
+          PREMIUM: ${{ vars.PREMIUM == '1' && steps.subir.outputs.subido == '1' && '1' || '' }}
         run: node ops/build-web.js
 
       - name: Elegir dónde publicar

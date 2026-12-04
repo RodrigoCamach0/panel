@@ -1,7 +1,7 @@
 // xGol+ · Edge Function "claude": lee capturas de partidos con la API de Claude, del lado del servidor.
 // Uso: supabase functions deploy claude   ·   supabase secrets set ANTHROPIC_API_KEY=...   (la clave nunca va al navegador ni al repo)
-// Opcionales: CLAUDE_MODEL (por defecto claude-sonnet-5-5), CLAUDE_LIMITE_DIA (por defecto 10), ORIGENES (lista separada por comas).
-// Exige sesión iniciada (JWT de Supabase) y cuenta los usos por usuario y por día con la función claude_sumar_uso() de supabase-4.sql.
+// Opcionales: CLAUDE_MODEL (por defecto claude-sonnet-5-5), CLAUDE_LIMITE_DIA (tope máximo, por defecto 10), ORIGENES (lista separada por comas).
+// Exige sesión iniciada (JWT de Supabase) y cuenta los usos por usuario y por día con claude_uso() de supabase-5.sql (gratis 1, Plus 10).
 // No es un proxy general de Claude: el texto del pedido está fijo acá; el navegador solo manda la imagen.
 
 const KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
@@ -39,16 +39,18 @@ Deno.serve(async (req) => {
   if (!/^Bearer\s+\S+/.test(auth)) return out(401, { error: "sesion", msg: "Iniciá sesión para leer capturas." }, h);
 
   // 2) límite diario: suma 1 con la sesión del propio usuario (no hace falta service_role)
-  const r = await fetch(`${SB_URL}/rest/v1/rpc/claude_sumar_uso`, {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/claude_uso`, {
     method: "POST",
     headers: { apikey: SB_ANON, Authorization: auth, "Content-Type": "application/json" },
     body: "{}",
   });
   if (r.status === 401 || r.status === 403) return out(401, { error: "sesion", msg: "La sesión venció: volvé a entrar." }, h);
   if (!r.ok) return out(500, { error: "uso", msg: "No se pudo revisar tu límite. Probá en un rato." }, h);
-  const usos = Number(await r.json());
-  if (usos > LIMITE) {
-    return out(429, { error: "limite", msg: `Llegaste al límite de ${LIMITE} lecturas por día. Mañana se renueva.`, usos, limite: LIMITE }, h);
+  const u = await r.json() as { usos: number; limite: number; plus: boolean };
+  const usos = Number(u.usos), limite = Math.min(Number(u.limite) || 1, LIMITE);
+  if (usos > limite) {
+    const msg = u.plus ? `Llegaste al límite de ${limite} lecturas por día. Mañana se renueva.` : `Con el plan Gratis tenés ${limite} lectura por día. Con Plus, ${LIMITE}.`;
+    return out(429, { error: "limite", msg, usos, limite, plus: u.plus }, h);
   }
 
   // 3) la imagen
@@ -79,5 +81,5 @@ Deno.serve(async (req) => {
   const m = txt.match(/\{[\s\S]*\}/);
   let items: unknown[] = [];
   try { items = m ? (JSON.parse(m[0]).items ?? []) : []; } catch { items = []; }
-  return out(200, { items: Array.isArray(items) ? items.slice(0, 40) : [], usos, limite: LIMITE }, h);
+  return out(200, { items: Array.isArray(items) ? items.slice(0, 40) : [], usos, limite }, h);
 });

@@ -958,6 +958,30 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 .dby{background:#b3261e!important}
 .tm{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}
 .exp .mpx{min-height:48px}
+.plk{margin:12px 16px 16px;padding:12px 14px;border:1px dashed var(--accln,var(--line));border-radius:12px;background:var(--accbg,transparent)}
+.plk p{margin:6px 0;line-height:1.45;font-size:14px}
+.plt{display:inline-block;font:800 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--acc,#3B1A8C);color:#fff}
+.plk .ab,.pld .ab,.plbox .ab{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.plk button,.pld button,.plbox button,.pld form button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--accln,var(--line));background:var(--acc,#3B1A8C);color:#fff;font-weight:700;cursor:pointer}
+.plk button.sec,.pld button.sec,.plbox button.sec{background:transparent;color:var(--ink)}
+.plg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.plc{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.plc h4{margin:0 0 6px;font-size:17px}
+.plc ul{margin:0;padding-left:18px;line-height:1.45;font-size:14px}
+.plc.plp{border-color:var(--acc,#3B1A8C);box-shadow:0 0 0 1px var(--acc,#3B1A8C) inset}
+.plq{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:start;margin:10px 0}
+.plq img{width:220px;height:220px;border-radius:12px;background:#fff;object-fit:contain}
+.plq form,.pltf{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.plq input,.plq select,.pltf input{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.plq input{flex:1 1 160px}
+.pladl{display:grid;gap:8px;margin:10px 0;max-height:50vh;overflow:auto}
+.plar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.plar.pen{border-color:var(--acc,#3B1A8C)}
+.pltf label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.plbar{position:sticky;top:0;z-index:50;padding:8px 14px;background:#ffe9a8;color:#3a2a00;font-size:14px;text-align:center}
+.plbar a{color:inherit;font-weight:700}
+.plbox{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+@media (max-width:560px){.plg,.plq{grid-template-columns:1fr}.plq img{margin:0 auto}}
 </style>
 </head>
 <body>
@@ -1198,7 +1222,8 @@ const one=(t,b)=>{const s=S[t],l=last3(m,t).slice().reverse();
 const fm=l.length?`<span class="fm" title="Últimos ${l.length} de liga, del más antiguo al más reciente">${l.map(g=>{const r=g.gf>g.ga?"W":g.gf<g.ga?"L":"D";return `<i class="${r}">${r==="W"?"G":r==="L"?"P":"E"}</i>`}).join("")}</span>`:"";
 return `<span><b>${esc(t)}</b>${s&&s.pos?` ${esc(s.pos)}.º · ${esc(s.pts)} pts`:""}${fm}${b&&b.text&&!/^sin bajas/i.test(b.text)?`<span class="bj">Bajas: ${esc(b.text)}</span>`:""}</span>`};
 return `<div class="ctx">${one(m.home,AB.home)}${one(m.away,AB.away)}</div>`}
-function row(m){
+function row(m){return plLock(m,row0(m))}
+function row0(m){
 const k=mk(m),now=Date.now(),t=kick(m),live=isLive(m),done=m.status==="final";
 const u=safeUrl(m.url)||LIVE[m.comp]||"https://www.sofascore.com/";
 const hmU=new Date(data.updated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),conf=m.status==="en juego";
@@ -1953,6 +1978,95 @@ function lzWatch(fx){if(!("IntersectionObserver" in window)){fx.querySelectorAll
  if(!LZ.io)LZ.io=new IntersectionObserver(es=>{let any=false;es.forEach(e=>{if(e.isIntersecting){LZ.rev.add(e.target.dataset.k);LZ.io.unobserve(e.target);any=true}});if(any&&!LZ.t)LZ.t=setTimeout(()=>{LZ.t=null;try{fixtures()}catch(x){}},60)},{rootMargin:"900px 0px"});
  fx.querySelectorAll("article[data-lz]").forEach(a=>LZ.io.observe(a))}
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-goto],[data-mego]");if(!t)return;const k=t.dataset.goto||t.dataset.mego;if(k&&!LZ.rev.has(k)){LZ.rev.add(k);try{fixtures()}catch(x){}}},true);
+/* paquete 13: plan Plus (análisis completo desde Supabase, pago con Yape, mi plan y administración) */
+const PL={plan:null,cache:{},uid:null,precio:{mes_usd:5,anio_usd:40,prueba_dias:7,gratis_dia:3},tasa:null,busy:false,msg:"",paso:"",admin:null};
+const plOn=()=>!!(data&&data.premium);
+const plRpc=(n,b)=>window.__sbrpc?window.__sbrpc(n,b||{}):Promise.resolve({status:0,j:{}});
+const plSes=()=>window.__sbses?window.__sbses():null;
+const plEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const plFecha=v=>{try{return new Date(v).toLocaleDateString("es-BO",{day:"numeric",month:"long",year:"numeric"})}catch(e){return String(v||"")}};
+function plApply(D,k,b){const m=(D.matches||[]).find(x=>mk(x)===k);if(!m||!b)return false;
+ if(b.pred)m.pred={...(m.pred||{}),...b.pred};if(b.script)m.script=b.script;if(b.lineups)m.lineups=b.lineups;if(b.h2h)m.h2h=b.h2h;
+ if(b.ts){D.teamStats=D.teamStats||{};const t=D.teamStats[m.comp]=D.teamStats[m.comp]||{};for(const [n,v] of Object.entries(b.ts))if(v)t[n]=v}
+ if(b.tf){D.teamForm=D.teamForm||{};for(const [n,v] of Object.entries(b.tf))if(v)D.teamForm[n]=v}return true}
+function plMerge(obj){let n=0;for(const [k,b] of Object.entries(obj||{})){PL.cache[k]=b;if(plApply(data,k,b))n++}
+ if(n){try{buildForm()}catch(e){}try{fixtures()}catch(e){}}return n}
+window.plReapply=D=>{if(!D||!D.premium)return;for(const [k,b] of Object.entries(PL.cache))plApply(D,k,b)};
+const plGot=m=>!!PL.cache[mk(m)];
+const plPlus=()=>!!(PL.plan&&PL.plan.plus);
+const plBs=usd=>PL.tasa?Math.ceil(usd*PL.tasa):null;
+const plPrecio=(usd,per)=>{const bs=plBs(usd);return `<b>${usd} USD</b>${per}${bs?` <span class="am">(${bs} Bs al paralelo)</span>`:` <span class="am">(en Bs al cambio paralelo del día)</span>`}`};
+// candado en la tarjeta del partido
+function plLock(m,html){if(!plOn()||plGot(m)||m.status==="final")return html;
+ const k=mk(m),s=plSes(),p=PL.plan,lim=(p&&p.limite)||PL.precio.gratis_dia,us=(p&&p.usados)||0;let t,b;
+ if(!s){t=`El análisis completo (marcador probable, goles, córners y tarjetas esperados, alineaciones, previa y forma) es para cuentas. Con una cuenta gratis ves ${lim} partidos por día.`;b=`<button type="button" data-plin>Entrar gratis</button><button type="button" class="sec" data-plans>Ver planes</button>`}
+ else if(us>=lim){t=`Ya viste tus ${lim} análisis gratis de hoy. Mañana se renuevan, o con Plus ves todos.`;b=`<button type="button" data-plans>Pasar a Plus</button>`}
+ else{t=`Análisis completo de este partido: marcador probable, goles, córners y tarjetas esperados, alineaciones y previa. Te quedan ${lim-us} de ${lim} hoy.`;b=`<button type="button" data-plv="${plEsc(k)}">Ver el análisis completo</button><button type="button" class="sec" data-plans>Pasar a Plus</button>`}
+ const box=`<div class="plk" role="note"><span class="plt">Plus</span><p>${t}</p><div class="ab">${b}</div></div>`;
+ const i=html.lastIndexOf("</article>");return i<0?html:html.slice(0,i)+box+html.slice(i)}
+// carga del plan y de lo que ya se puede ver
+async function plLoad(force){const s=plSes();const uid=s?s.uid:null;if(!force&&uid===PL.uid)return;PL.uid=uid;
+ if(!uid){PL.plan=null;plBar();try{if(plOn())fixtures()}catch(e){}return}
+ const r=await plRpc("mi_plan");if(r.status!==200||!r.j||r.j.sesion===false){PL.plan=null;plBar();return}PL.plan=r.j;plBar();
+ if(plOn()){const v=await plRpc("ver_analisis",{});if(v.status===200&&v.j&&v.j.d){if(!plMerge(v.j.d))try{fixtures()}catch(e){}}}}
+async function plAjustes(){try{const r=await fetch(SB.url+"/rest/v1/ajustes?select=k,v",{headers:{apikey:SB.key}});if(!r.ok)return;for(const x of await r.json()){if(x.k==="precio")PL.precio={...PL.precio,...x.v};if(x.k==="tasa"&&x.v&&+x.v.bs)PL.tasa=+x.v.bs}}catch(e){}}
+// aviso arriba: vence pronto, venció o hay pagos por revisar
+function plBar(){let el=$("plbar");const p=PL.plan;let t="";
+ if(p&&p.plus&&p.vence){const d=(new Date(p.vence)-Date.now())/864e5;if(d<=3)t=`Tu ${p.plan==="prueba"?"prueba de Plus":"plan Plus"} vence el ${plFecha(p.vence)}. <a href="#" data-plans>Renovar</a>`}
+ else if(p&&p.estado==="vencida")t=`Tu plan Plus venció el ${plFecha(p.vence)}: volviste al plan Gratis. <a href="#" data-plans>Renovar</a>`;
+ if(p&&p.admin&&p.pendientes_admin)t+=(t?" · ":"")+`${p.pendientes_admin} pago${p.pendientes_admin>1?"s":""} de Yape por revisar. <a href="#" data-pladm>Revisar</a>`;
+ if(!t){if(el)el.hidden=true;return}
+ if(!el){el=document.createElement("div");el.id="plbar";el.className="plbar";el.setAttribute("role","status");document.body.prepend(el)}el.innerHTML=t;el.hidden=false}
+// pantalla de planes
+function plDlg(id){let d=$(id);if(!d){d=document.createElement("dialog");d.id=id;d.className="acctd medl pld";document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d)d.close()})}return d}
+function plDraw(){const d=plDlg("pld"),s=plSes(),p=PL.plan||{},P=PL.precio;let x=`<h3>Planes de xGol+</h3>`;
+ if(p.plus)x+=`<p class="amsg">Tenés <b>${p.plan==="prueba"?"la prueba de Plus":p.plan==="plus_anio"?"Plus anual":"Plus mensual"}</b> hasta el <b>${plFecha(p.vence)}</b>.</p>`;
+ else if(p.estado==="vencida")x+=`<p class="amsg">Tu Plus venció el ${plFecha(p.vence)}. Estás en el plan Gratis.</p>`;
+ x+=`<div class="plg"><div class="plc"><h4>Gratis</h4><ul><li>Todos los partidos con probabilidades 1X2 y resultados en vivo</li><li>Análisis completo de <b>${P.gratis_dia} partidos por día</b> (con cuenta)</li><li>Historial público de efectividad y chat del partido</li><li>Leer capturas: 1 por día</li></ul></div>
+<div class="plc plp"><h4>Plus</h4><ul><li>Análisis completo de <b>todos</b> los partidos: marcador probable, goles, córners y tarjetas esperados, alineaciones, previa y forma</li><li>Leer capturas: 10 por día</li><li>${P.prueba_dias} días de prueba gratis, una vez por cuenta</li></ul><p>${plPrecio(P.mes_usd," al mes")}<br>${plPrecio(P.anio_usd," al año")}</p></div></div>`;
+ if(!s)x+=`<p>Para probar o pasarte a Plus, primero entrá con tu correo (es gratis).</p><div class="ab"><button type="button" data-plin>Entrar</button></div>`;
+ else if(PL.paso==="yape"){const plan=PL.planSel||"plus_mes",usd=plan==="plus_anio"?P.anio_usd:P.mes_usd,bs=plBs(usd);
+  x+=`<div class="plq"><img src="img/yape-qr.png" alt="QR de Yape para pagar xGol+ Plus" width="220" height="220"><div><p><b>1.</b> Elegí el plan: <select id="plsel"><option value="plus_mes"${plan==="plus_mes"?" selected":""}>Mensual · ${P.mes_usd} USD</option><option value="plus_anio"${plan==="plus_anio"?" selected":""}>Anual · ${P.anio_usd} USD</option></select></p>
+<p><b>2.</b> Pagá con Yape ${bs?`<b>${bs} Bs</b> (${usd} USD al paralelo)`:`el equivalente a <b>${usd} USD</b> al cambio paralelo del día`}. En el mensaje del Yape poné tu correo: <b>${plEsc(s.email)}</b>.</p>
+<p><b>3.</b> Escribí el número de operación que te da Yape y tocá «Ya pagué». Lo revisamos y activamos tu Plus (normalmente el mismo día).</p>
+<form data-plpay><input id="plop" required minlength="3" maxlength="60" placeholder="Número de operación" autocomplete="off"><button type="submit"${PL.busy?" disabled":""}>Ya pagué</button></form></div></div>`}
+ else{x+=`<div class="ab">`;if(p.prueba_disponible)x+=`<button type="button" data-pltry${PL.busy?" disabled":""}>Probar Plus ${P.prueba_dias} días gratis</button>`;
+  x+=`<button type="button"${p.prueba_disponible?' class="sec"':""} data-plyape>${p.plus?"Renovar con Yape":"Pagar con Yape"}</button></div>`;
+  if(p.pendiente)x+=`<p class="am">Tenés un pago avisado esperando revisión.</p>`}
+ if(PL.msg)x+=`<p class="amsg" role="status">${plEsc(PL.msg)}</p>`;
+ x+=`<p class="am">Con Yape no hay cobro automático: si no renovás, al vencer volvés al plan Gratis sin perder nada. Para cancelar no hace falta hacer nada; si pagaste por error, <a href="#" data-ct>escribinos</a> dentro de los 7 días y te devolvemos el pago. Es análisis estadístico: no es un servicio de apuestas y no garantiza resultados. <a href="https://rodrigocamach0.github.io/panel/terminos.html" target="_blank" rel="noopener">Términos</a>.</p>`;
+ x+=`<div class="ab">${p.admin?`<button type="button" class="sec" data-pladm>Administrar pagos</button>`:""}<button type="button" class="sec" data-plclose>Cerrar</button></div>`;
+ d.innerHTML=x;const im=d.querySelector(".plq img");if(im)im.onerror=()=>{const p=document.createElement("p");p.textContent="El QR todavía no está cargado. Escribinos y te lo mandamos.";im.replaceWith(p)};return d}
+function plOpen(){PL.msg="";PL.paso="";plAjustes().then(()=>{if($("pld")&&$("pld").open)plDraw()});const d=plDraw();if(!d.open)d.showModal();plLoad(true).then(()=>{if(d.open)plDraw()})}
+// administración: pagos de Yape y cambio del día
+async function plAdmDraw(){const d=plDlg("pladm");d.innerHTML=`<h3>Pagos de Yape</h3><p class="am">Cargando…</p>`;if(!d.open)d.showModal();
+ const r=await plRpc("admin_pagos");if(r.status!==200){d.innerHTML=`<h3>Pagos de Yape</h3><p class="amsg">${plEsc((r.j&&r.j.message)||"No se pudo cargar.")}</p><div class="ab"><button type="button" class="sec" data-plclose>Cerrar</button></div>`;return}
+ const L=Array.isArray(r.j)?r.j:[];
+ d.innerHTML=`<h3>Pagos de Yape</h3><p class="am">Revisá en tu app de Yape que el pago llegó (monto y número de operación) antes de activar.</p>`+
+ (L.length?`<div class="pladl">${L.map(p=>`<div class="plar${p.estado==="pendiente"?" pen":""}"><div><b>${plEsc(p.email)}</b><br><span class="am">${p.plan==="plus_anio"?"Anual":"Mensual"} · operación <b>${plEsc(p.operacion)}</b> · ${plFecha(p.creado)}${p.vence?` · vence hoy: ${plFecha(p.vence)}`:""}</span></div>${p.estado==="pendiente"?`<div class="ab"><button type="button" data-plok="${+p.id}">Activar</button><button type="button" class="sec" data-plno="${+p.id}">Rechazar</button></div>`:`<span class="am">${p.estado}</span>`}</div>`).join("")}</div>`:`<p>No hay pagos todavía.</p>`)+
+ `<form data-pltasa class="pltf"><label>Dólar paralelo hoy (Bs por 1 USD) <input id="pltasa" type="number" step="0.01" min="1" max="100" value="${PL.tasa||""}" required></label><button type="submit">Guardar</button></form><div class="ab"><button type="button" class="sec" data-plclose>Cerrar</button></div>`}
+document.addEventListener("click",async e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-plv],[data-plans],[data-plin],[data-pltry],[data-plyape],[data-plclose],[data-pladm],[data-plok],[data-plno]");if(!t)return;e.preventDefault();
+ if(t.matches("[data-plclose]")){const d=t.closest("dialog");if(d)d.close();return}
+ if(t.matches("[data-plans]")){plOpen();return}
+ if(t.matches("[data-plin]")){const d=$("pld");if(d&&d.open)d.close();const b=$("acctb");if(b)b.click();return}
+ if(t.matches("[data-pladm]")){const d=$("pld");if(d&&d.open)d.close();plAdmDraw();return}
+ if(t.matches("[data-plyape]")){PL.paso="yape";PL.msg="";plDraw();return}
+ if(t.matches("[data-pltry]")){PL.busy=true;plDraw();const r=await plRpc("iniciar_prueba");PL.busy=false;if(r.status===200&&r.j){PL.plan=r.j;PL.msg=`Listo: tenés Plus hasta el ${plFecha(r.j.vence)}.`;plBar();const v=await plRpc("ver_analisis",{});if(v.status===200&&v.j)plMerge(v.j.d)}else PL.msg=(r.j&&r.j.message)||"No se pudo empezar la prueba.";plDraw();return}
+ if(t.matches("[data-plv]")){const k=t.dataset.plv;t.disabled=true;t.textContent="Cargando…";const r=await plRpc("ver_analisis",{ks:[k]});
+  if(r.status===200&&r.j){if(PL.plan){PL.plan.usados=r.j.usados;PL.plan.limite=r.j.limite}if(!plMerge(r.j.d)){try{fixtures()}catch(x){}tst(r.j.sin_cupo?"Ya usaste tus análisis gratis de hoy.":"Este partido todavía no tiene análisis completo.")}}
+  else{tst((r.j&&r.j.message)||"No se pudo cargar el análisis. Probá de nuevo.");try{fixtures()}catch(x){}}return}
+ if(t.matches("[data-plok],[data-plno]")){t.disabled=true;const ok=t.matches("[data-plok]"),r=await plRpc(ok?"admin_activar":"admin_rechazar",{p_pago:+(t.dataset.plok||t.dataset.plno)});if(r.status!==200)tst((r.j&&r.j.message)||"No se pudo.");else tst(ok?"Plus activado.":"Pago rechazado.");plAdmDraw();plLoad(true)}});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="plsel"){PL.planSel=e.target.value;plDraw()}});
+document.addEventListener("submit",async e=>{const f=e.target;if(!f||!f.matches)return;
+ if(f.matches("[data-plpay]")){e.preventDefault();const op=($("plop").value||"").trim();PL.busy=true;plDraw();const r=await plRpc("avisar_pago",{p_plan:PL.planSel||"plus_mes",p_operacion:op});PL.busy=false;
+  if(r.status===200&&r.j){PL.plan=r.j;PL.paso="";PL.msg="Recibimos tu aviso. Apenas confirmemos el pago se activa tu Plus y lo vas a ver acá."}else PL.msg=(r.j&&r.j.message)||"No se pudo enviar. Probá de nuevo.";plDraw();return}
+ if(f.matches("[data-pltasa]")){e.preventDefault();const v=+$("pltasa").value;const r=await plRpc("admin_tasa",{p_tasa:v});if(r.status===200||r.status===204){PL.tasa=v;tst("Cambio guardado.")}else tst((r.j&&r.j.message)||"No se pudo guardar.")}});
+// sesión: se revisa al abrir y cada vez que cambia la cuenta
+window.plOnUI=()=>{plLoad(false);const d=$("acctd");if(d&&d.open&&plSes()&&!d.querySelector(".plbox")){const p=PL.plan||{},b=document.createElement("div");b.className="plbox";
+ b.innerHTML=`<p><b>Mi plan:</b> ${p.plus?(p.plan==="prueba"?"Prueba de Plus":"Plus")+` hasta el ${plFecha(p.vence)}`:"Gratis"}${p.estado==="vencida"?` (Plus venció el ${plFecha(p.vence)})`:""}</p><div class="ab"><button type="button" data-plans>${p.plus?"Gestionar plan":"Ver planes"}</button>${p.admin?`<button type="button" class="sec" data-pladm>Pagos de Yape${p.pendientes_admin?` (${p.pendientes_admin})`:""}</button>`:""}</div>`;
+ const h=d.querySelector("h3");if(h)h.after(b);else d.prepend(b)}};
+setTimeout(()=>{plAjustes();plLoad(true)},1200);
+
 /* paquete 3: zona horaria y mis ligas */
 const TZL=[["America/La_Paz","Bolivia"],["America/Argentina/Buenos_Aires","Argentina"],["America/Sao_Paulo","Brasil (Brasilia)"],["America/Santiago","Chile"],["America/Bogota","Colombia"],["America/Guayaquil","Ecuador"],["America/Asuncion","Paraguay"],["America/Lima","Perú"],["America/Montevideo","Uruguay"],["America/Caracas","Venezuela"],["America/Mexico_City","México (centro)"],["America/New_York","EE. UU. (este)"],["America/Los_Angeles","EE. UU. (oeste)"],["Europe/Madrid","España"],["Europe/London","Reino Unido"]];
 function tzOk(z){try{new Intl.DateTimeFormat("en",{timeZone:z});return true}catch(e){return false}}
@@ -2850,6 +2964,8 @@ async function sbUser(at){const u=await sbReq("/auth/v1/user",{headers:{Authoriz
 async function sbFromHash(){const hs=location.hash||"";if(!/access_token=|error_description=/.test(hs))return;const p=new URLSearchParams(hs.slice(1));history.replaceState(null,"",location.pathname+location.search);
  if(p.get("error_description")){SBST.msg="No se pudo entrar: "+p.get("error_description").replace(/\+/g," ")+". Pedí un enlace nuevo.";return}
  const at=p.get("access_token"),rt=p.get("refresh_token"),ex=+p.get("expires_in")||3600;try{const u=await sbUser(at);SBS={at,rt,exp:Date.now()+ex*1000,email:u.email,uid:u.id};sbSave();SBST.msg="Listo: entraste como "+u.email+"."}catch(e){SBST.msg="No se pudo confirmar la sesión. Pedí un enlace nuevo."}}
+window.__sbses=()=>SBS?{email:SBS.email,uid:SBS.uid}:null;
+window.__sbrpc=async(name,body)=>{if(!SBS)return{status:401,j:{message:"Iniciá sesión."}};await sbFresh();if(!SBS)return{status:401,j:{message:"La sesión venció: volvé a entrar."}};const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);try{const r=await fetch(SB.url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SBS.at,"Content-Type":"application/json"},body:JSON.stringify(body||{}),signal:ac.signal});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}return{status:r.status,j}}catch(e){return{status:0,j:{message:"Sin conexión."}}}finally{clearTimeout(to)}};
 window.__sbfn=async(path,body)=>{if(!SBS)return{status:401,j:{msg:"Iniciá sesión (Mi cuenta) para leer capturas."}};await sbFresh();if(!SBS)return{status:401,j:{msg:"La sesión venció: volvé a entrar."}};const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);try{const r=await fetch(SB.url+"/functions/v1/"+path,{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+SBS.at,"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac.signal});let j={};try{j=await r.json()}catch(e){}return{status:r.status,j}}catch(e){return{status:0,j:{}}}finally{clearTimeout(to)}};
 async function sbFresh(){if(!SBS)return false;if(SBS.exp-60e3>Date.now())return true;try{const j=await sbReq("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:SBS.rt})},false);SBS={...SBS,at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};sbSave();return true}catch(e){if(e.status&&e.status<500){SBS=null;sbSave();SBST.msg="La sesión venció: volvé a entrar."}return false}}
 function sbPack(){const o={};BKK.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});return o}
@@ -2868,7 +2984,7 @@ async function sbSync(){if(!sbHere()||!SBS||SBST.busy)return;SBST.busy=true;sbUI
 async function sbLogin(email){email=String(email||"").trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){SBST.msg="Escribí un correo válido.";sbUI();return}SBST.busy=true;sbUI();try{await sbReq("/auth/v1/otp?redirect_to="+encodeURIComponent(sbBack()),{method:"POST",body:JSON.stringify({email,create_user:true})},false);SBST.msg="Te mandamos un enlace a "+email+". Abrilo en este mismo navegador para entrar (revisá también el correo no deseado)."}catch(e){SBST.msg=e.status===429?"Ya pediste un enlace hace poco: esperá un minuto y probá de nuevo.":"No se pudo enviar el enlace ("+e.message+")."}finally{SBST.busy=false;sbUI()}}
 async function sbLogout(){try{if(SBS&&await sbFresh())await sbReq("/auth/v1/logout",{method:"POST"})}catch(e){}SBS=null;sbSave();localStorage.removeItem("panel-sync-uid");localStorage.removeItem("panel-sync-hash");localStorage.removeItem("panel-sync-at");SBST.at=null;SBST.msg="Saliste de tu cuenta. Lo guardado en este navegador se queda acá.";sbUI()}
 function sbAgo(t){if(!t)return"todavía no";const m=Math.round((Date.now()-Date.parse(t))/60e3);return m<1?"recién":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":"hace "+Math.round(m/1440)+" días"}
-function sbUI(){const b=$("acctb");if(b){b.textContent=SBS?"Mi cuenta":"Entrar";b.hidden=!sbOk()}const d=$("acctd");if(!d||!d.open)return;const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);let x='<h3>'+(SBS?"Mi cuenta":"Entrar al panel")+'</h3>';
+function sbUI(){setTimeout(()=>{try{window.plOnUI&&window.plOnUI()}catch(e){}},0);const b=$("acctb");if(b){b.textContent=SBS?"Mi cuenta":"Entrar";b.hidden=!sbOk()}const d=$("acctd");if(!d||!d.open)return;const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);let x='<h3>'+(SBS?"Mi cuenta":"Entrar al panel")+'</h3>';
  if(!sbHere()){x+='<p>Las cuentas funcionan en la versión web del panel: <a href="https://rodrigocamach0.github.io/panel/" target="_blank" rel="noopener">rodrigocamach0.github.io/panel</a>.</p>'}
  else if(SBS){x+='<p>Conectado como <b>'+esc(SBS.email)+'</b>.</p><p class="am">Última sincronización: '+sbAgo(SBST.at)+'.</p><div class="ab"><button type="button" data-sb="sync"'+(SBST.busy?" disabled":"")+'>'+(SBST.busy?"Sincronizando…":"Sincronizar ahora")+'</button><button type="button" data-sb="out" class="sec">Salir</button></div>'}
  else{x+='<p>Con una cuenta tus equipos favoritos, chats, aprendizajes y marcas se guardan y aparecen en todos tus dispositivos. Sin contraseña: te llega un enlace al correo.</p><form data-sbf><input type="email" id="acctm" placeholder="tu correo" autocomplete="email" required><button type="submit"'+(SBST.busy?" disabled":"")+'>'+(SBST.busy?"Enviando…":"Enviarme el enlace")+'</button></form>'+(SB.google?'<div class="ab"><button type="button" data-sb="google" class="sec">Entrar con Google</button></div>':"")}
@@ -3071,7 +3187,7 @@ if(data&&d.updated===data.updated){
  if(manual&&!after&&SS.s("panel-reload","1")){CHK.st="Cargando la última versión publicada…";setTimeout(()=>{SS.s("panel-reload",null);CHK.st=msg;chkUI()},4000);try{location.reload()}catch(e){}return}
  if(manual||after)CHK.st=msg;
  tick();return}
-prev=data;data=d;
+prev=data;data=d;try{window.plReapply&&window.plReapply(d)}catch(e){}
 if(!seen){seen=snap(d);store.set("panel-seen",seen)}
 setSince();
 fresh=new Set();
@@ -3112,7 +3228,7 @@ const poll=setInterval(()=>{if(document.hidden||!data)return;const iv=+store.get
 const espnFirst=setInterval(()=>{if(data){clearInterval(espnFirst);altUI();discUI();if(altKey())altStatus();autoCycle(false)}},500);setInterval(()=>{if(data)freshness()},5000);
 }
 </script>
-<footer class="ftr" id="pie"><div class="wrap"><div><div class="fl"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 340 120" height="30" width="108" role="img" aria-label="xGol+"><title>xGol+</title><g stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="48" x2="48" y2="92" stroke="#F4F8F5"/><line x1="48" y1="48" x2="8" y2="92" stroke="#F4F8F5"/><path d="M158.0 50.0A42 42 0 1 1 148.2 23.0" fill="none" stroke="#C6FF3D"/><line x1="124" y1="50" x2="158" y2="50" stroke="#C6FF3D"/><circle cx="204" cy="70" r="22" fill="none" stroke="#C6FF3D"/><line x1="252" y1="8" x2="252" y2="92" stroke="#C6FF3D"/><line x1="276" y1="24" x2="308" y2="24" stroke="#C6FF3D"/><line x1="292" y1="8" x2="292" y2="40" stroke="#C6FF3D"/></g></svg></div><p>Lo más probable de cada partido, antes de que empiece. Probabilidades calculadas con datos deportivos públicos y un historial público de cómo resultaron.</p><p class="fm">Análisis estadístico, sin garantía de resultados. No es un servicio de apuestas.</p></div><div><nav aria-label="Enlaces del pie"><a href="https://rodrigocamach0.github.io/panel/presentacion.html" target="_blank" rel="noopener">Cómo funciona</a><a href="https://rodrigocamach0.github.io/panel/efectividad.html" target="_blank" rel="noopener">Efectividad</a><a href="#" data-ct>Escribinos</a><a href="#" data-aj>Mis ligas y horario</a><a href="#" data-tour>Cómo leer una tarjeta</a><a href="#" data-glo>Glosario</a><a href="https://rodrigocamach0.github.io/panel/quienes-somos.html" target="_blank" rel="noopener">Quiénes somos</a><a href="https://rodrigocamach0.github.io/panel/novedades.html" target="_blank" rel="noopener">Novedades</a><a href="#" data-me>Mis equipos</a><a href="#" data-big>Pantalla grande</a><a href="#" data-shp>Compartir e insertar</a><span class="flg notr"><a href="#" data-lang="es" lang="es">Español</a><a href="#" data-lang="en" lang="en">English</a><a href="#" data-lang="pt" lang="pt">Português</a></span><a href="mailto:xgolplus.soporte@gmail.com">Correo</a><a href="https://rodrigocamach0.github.io/panel/privacidad.html" target="_blank" rel="noopener">Privacidad</a><a href="https://rodrigocamach0.github.io/panel/terminos.html" target="_blank" rel="noopener">Términos</a></nav><p><button type="button" class="hzinst" data-inst hidden>Instalar la app</button></p><p class="fm">© 2026 xGol+ · Datos de ESPN, FotMob y Open-Meteo.</p></div></div></footer>
+<footer class="ftr" id="pie"><div class="wrap"><div><div class="fl"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 340 120" height="30" width="108" role="img" aria-label="xGol+"><title>xGol+</title><g stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="48" x2="48" y2="92" stroke="#F4F8F5"/><line x1="48" y1="48" x2="8" y2="92" stroke="#F4F8F5"/><path d="M158.0 50.0A42 42 0 1 1 148.2 23.0" fill="none" stroke="#C6FF3D"/><line x1="124" y1="50" x2="158" y2="50" stroke="#C6FF3D"/><circle cx="204" cy="70" r="22" fill="none" stroke="#C6FF3D"/><line x1="252" y1="8" x2="252" y2="92" stroke="#C6FF3D"/><line x1="276" y1="24" x2="308" y2="24" stroke="#C6FF3D"/><line x1="292" y1="8" x2="292" y2="40" stroke="#C6FF3D"/></g></svg></div><p>Lo más probable de cada partido, antes de que empiece. Probabilidades calculadas con datos deportivos públicos y un historial público de cómo resultaron.</p><p class="fm">Análisis estadístico, sin garantía de resultados. No es un servicio de apuestas.</p></div><div><nav aria-label="Enlaces del pie"><a href="https://rodrigocamach0.github.io/panel/presentacion.html" target="_blank" rel="noopener">Cómo funciona</a><a href="https://rodrigocamach0.github.io/panel/efectividad.html" target="_blank" rel="noopener">Efectividad</a><a href="#" data-ct>Escribinos</a><a href="#" data-aj>Mis ligas y horario</a><a href="#" data-tour>Cómo leer una tarjeta</a><a href="#" data-glo>Glosario</a><a href="https://rodrigocamach0.github.io/panel/quienes-somos.html" target="_blank" rel="noopener">Quiénes somos</a><a href="https://rodrigocamach0.github.io/panel/novedades.html" target="_blank" rel="noopener">Novedades</a><a href="#" data-plans>Plus</a><a href="#" data-me>Mis equipos</a><a href="#" data-big>Pantalla grande</a><a href="#" data-shp>Compartir e insertar</a><span class="flg notr"><a href="#" data-lang="es" lang="es">Español</a><a href="#" data-lang="en" lang="en">English</a><a href="#" data-lang="pt" lang="pt">Português</a></span><a href="mailto:xgolplus.soporte@gmail.com">Correo</a><a href="https://rodrigocamach0.github.io/panel/privacidad.html" target="_blank" rel="noopener">Privacidad</a><a href="https://rodrigocamach0.github.io/panel/terminos.html" target="_blank" rel="noopener">Términos</a></nav><p><button type="button" class="hzinst" data-inst hidden>Instalar la app</button></p><p class="fm">© 2026 xGol+ · Datos de ESPN, FotMob y Open-Meteo.</p></div></div></footer>
 <script>/* Leer capturas usa Claude, que solo existe dentro de claude.ai: en la web propia se esconde la sección en vez de dar error */
 (function(){var c=window.claude&&typeof window.claude.use==="function";if(c||/claude\.ai|claudeusercontent/.test(location.hostname)||/^https?:$/.test(location.protocol))return;var s=document.getElementById("shotsec");if(s)s.hidden=true;document.querySelectorAll('a[href="#shotsec"]').forEach(function(a){(a.closest("li")||a).hidden=true})})();</script>
 </body>
