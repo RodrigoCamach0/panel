@@ -1241,7 +1241,7 @@ const k=mk(m),t=kick(m),done=m.status==="final",conf=m.status==="en juego",live=
 const hmU=new Date(data.updated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),mn=m.stats&&m.stats.minute!=null?`${esc(m.stats.minute)}'`:"";
 const sc=m.score&&(done||conf)?esc(m.score):"–";
 const st=done?`Final${m.scoreNote?" · "+esc(m.scoreNote):""}`:conf?`En juego${mn?" · "+mn:""} · ${esc(srcT(m))}`:`Empezó ${esc(hT(m))} · sin marcador todavía`;
-const g=done&&m.pred?gradeChip(m):"";
+const g=done?(m.pred?gradeChip(m):`<span class="gr pd" title="Este partido no tuvo pronóstico guardado antes de empezar, así que no se califica.">Sin pronóstico</span>`):"";
 return `<article class="m mc${done?" dn":""}${favs.has(m.home)||favs.has(m.away)?" fav":""}${fresh.has(k)?" isnew":""}"><div class="mcr"><span class="mct">${esc(hT(m))}</span><span class="mcn">${team(m.home)}<b class="mcs${done?"":conf?" lv":" wt"}">${sc}</b>${conf?`<i class="mmn">${(()=>{const S=m.stats||{};return S.minute!=null&&S.minute!==""?esc(S.minute)+"′":"~"+Math.round(pjMinute(m,S))+"′"})()}</i>`:""}${team(m.away)}</span><a class="mcst" href="${esc(u)}">${st}</a>${g}<span class="mcc">${esc(m.comp)} ${espnChip(m)}</span></div><details class="det" data-pj="${esc("det|"+k)}"${openPj.has("det|"+k)?" open":""}><summary>Ver estadísticas y pronóstico</summary>${openPj.has("det|"+k)?detFullC(m):`<div class="detlazy" data-detk="${esc(k)}" data-detc="1"></div>`}</details>${chatHtml(m)}</article>`}
 function team(n){return `<button class="tm${favs.has(n)?" on":""}" type="button" data-fav="${esc(n)}" aria-pressed="${favs.has(n)}" title="Marcar como mi equipo">${tmBadge(n)}${esc(n)}${STAR}</button>`}
 function gapInfo(m){const k=mk(m);if(GAPC.has(k))return GAPC.get(k);let out=null;

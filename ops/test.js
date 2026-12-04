@@ -27,6 +27,7 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('plus: el paquete trae promedios de los dos equipos y la forma (nombre sin tilde)',b.ts['Atlético'].corners===5&&b.ts.Otro.corners===3&&b.tf['Atlético'].games.length===1);
  t('plus: la versión pública deja solo 1X2',JSON.stringify(S.matches[0].pred)==='{"H":0.5,"D":0.3,"A":0.2}'&&!S.matches[0].script&&!S.matches[0].lineups&&!S.matches[0].h2h);
  t('plus: la versión pública no lleva promedios ni forma',!S.teamStats&&!S.teamForm&&S.premium===true);
+ {const F=P.strip({matches:[{status:'final',score:'2-1',pred:{H:.5,D:.3,A:.2,lh:1.4,B:.4}}]});t('plus: un partido terminado conserva el pronóstico completo para calificarlo',F.matches[0].pred.lh===1.4&&F.matches[0].pred.B===.4)}
  t('plus: la clave coincide con la del panel',P.key(D.matches[0])==='2026-12-03|Atlético|Otro')}
 // 6) Dólar paralelo: mediana de los mercados, sin ofertas raras
 {const Q=require('./dolar.js');
