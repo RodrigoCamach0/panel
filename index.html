@@ -2694,7 +2694,7 @@ else out.push("Cada probabilidad de goles o resultado sale de combinar esos gole
 const tv=M.TV.top;out.push(`La variable de mayor probabilidad del partido es «${esc(tv.l)}» (${chP(tv.p)}), y es la que decide la revisión post-partido (70 % de la relevancia; el marcador, 30 %).`);
 return{t:"Por qué:<ul>"+out.map(x=>"<li>"+x+"</li>").join("")+"</ul>",f}}
 // chat: corrige errores de tipeo (palabras del fútbol), preguntas de otros equipos y ligas, primer tiro/córner/tarjeta, apuestas y temas que no son fútbol
-const CHVOC=("quien quienes que cual cuales cuando cuanto cuantos cuanta cuantas como donde porque hace hacen hara haran mete meten marca marcan anota anotan "+
+const CHVOC=("hora horas empieza arranca comienza estadio quien quienes que cual cuales cuando cuanto cuantos cuanta cuantas como donde porque hace hacen hara haran mete meten marca marcan anota anotan "+
  "primer primero primera primeros segundo segunda tiempo minuto minutos partido partidos juega juegan jugar jugara proximo proxima ultimo ultima ultimos ultimas "+
  "gol goles golea gana ganar ganara gane ganan pierde perder pierda empate empata empatan empatar resultado marcador termina terminar queda quedo salio "+
  "probable probabilidad probabilidades porcentaje chance posible mas menos mayor menor ambos los dos local visitante visita casa fuera equipo equipos "+
@@ -2712,11 +2712,35 @@ const CHFUT=/futbol|partido|gol|equipo|liga|copa|torneo|jugador|arbitro|tabla|co
 function chTeamsAll(){const S=new Set();(data.matches||[]).forEach(x=>{S.add(x.home);S.add(x.away)});Object.values(data.standings||{}).forEach(t=>{if(t&&typeof t==="object")Object.keys(t).forEach(n=>{if(n.length>2&&!/^(src|updated)/.test(n))S.add(n)})});return[...S]}
 function chCompOf(q){const A={"premier":"Premier League","inglaterra":"Premier League","laliga":"LaLiga","la liga":"LaLiga","espana":"LaLiga","serie a":"Serie A","italia":"Serie A","bundesliga":"Bundesliga","alemania":"Bundesliga","ligue 1":"Ligue 1","francia":"Ligue 1","liga mx":"Liga MX","mexico":"Liga MX","mls":"MLS","brasileirao":"Brasileirão","brasil":"Brasileirão","champions":"Champions League","portugal":"Liga Portugal","argentina":"Liga Argentina","colombia":"Liga Colombia","chile":"Liga Chile","peru":"Liga Perú","ecuador":"Liga Ecuador","uruguay":"Liga Uruguay","paraguay":"Liga Paraguay","bolivia":"División Profesional","division profesional":"División Profesional"};
  for(const c of Object.keys(data.standings||{}))if(c.length>3&&q.includes(chN(c)))return c;for(const[k,v]of Object.entries(A))if(q.includes(k))return v;return null}
-function chFindTeam(q){const G=new Set(["fc","cf","club","de","del","la","el","los","ac","sc","cd","ud","sd","afc","cp","fk","sk","ca","the"]),QW=q.split(/[^a-z0-9ñ]+/).filter(w=>w.length>=3);let best=null,bs=0,bm=0;
- for(const t of chTeamsAll()){const TW=chN(t).split(/[^a-z0-9ñ]+/).filter(w=>w.length>=3&&!G.has(w));if(!TW.length)continue;let mt=0,long=false;
-  for(const tw of TW){if((CHVS.has(tw)||CHSTOP.has(tw))&&!new RegExp("(^| )(el|al|del) "+tw+"( |$)").test(q))continue;if(QW.some(qw=>qw===tw||(tw.length>=5&&qw.length>=4&&(tw.startsWith(qw)||qw.startsWith(tw)))||(tw.length>=6&&chLev(qw,tw)<=1))){mt++;if(tw.length>=4)long=true}}
-  const sc=mt/TW.length;if(!mt||!long||sc<0.5)continue;if(sc>bs||(sc===bs&&mt>bm)){best=t;bs=sc;bm=mt}}return best}
-function chGen(m,q){const H=m.home,A=m.away,T0=chFindTeam(q),T=T0===H||T0===A?null:T0,C=chCompOf(q),R1=t=>({t,f:null});
+function chFindTeam(q){return chTeamsIn(q)[0]||null}
+function chTeamsIn(q){const G=new Set(["fc","cf","club","de","del","la","el","los","ac","sc","cd","ud","sd","afc","cp","fk","sk","ca","the"]),QW=q.split(/[^a-z0-9ñ]+/).filter(w=>w.length>=3),R=[];
+ const RK=["Premier League","LaLiga","Serie A","Bundesliga","Ligue 1","Champions League","Liga Portugal","Brasileirão","Liga Argentina","División Profesional","Liga MX","MLS"],rank=t=>{const s=chStand(t);const k=s?RK.indexOf(s.comp):-1;return k<0?99:k};
+ for(const t of chTeamsAll()){const TW=chN(t).split(/[^a-z0-9ñ]+/).filter(w=>w.length>=3&&!G.has(w));if(!TW.length)continue;let mt=0,long=false,first=false;const used=new Set();
+  TW.forEach((tw,ix)=>{if((CHVS.has(tw)||CHSTOP.has(tw))&&!new RegExp("(^| )(el|al|del) "+tw+"( |$)").test(q))return;const qw=QW.find(qw=>qw===tw||(tw.length>=5&&qw.length>=4&&(tw.startsWith(qw)||qw.startsWith(tw)))||(tw.length>=6&&chLev(qw,tw)<=1));if(qw){mt++;used.add(qw);if(tw.length>=4)long=true;if(!ix)first=true}});
+  const sc=mt/TW.length;if(!mt||!long||sc<0.5)continue;R.push({t,sc,mt,used,first,rk:rank(t)})}
+ R.sort((a,b)=>b.sc-a.sc||(b.first-a.first)||a.rk-b.rk||b.mt-a.mt||a.t.length-b.t.length);
+ // un segundo equipo solo cuenta si se nombró con otras palabras (Real Madrid no trae también a Atlético de Madrid)
+ const out=[],taken=new Set();for(const r of R){if([...r.used].every(w=>taken.has(w)))continue;out.push(r.t);r.used.forEach(w=>taken.add(w))}return out}
+function chStand(t){for(const[c,S]of Object.entries(data.standings||{})){const v=S&&S[t];if(v&&v.pos)return Object.assign({comp:c},v)}return null}
+function chForm(t,n){n=n||5;const L=[...(data.leagueResults||[]),...(data.matches||[]).filter(x=>x.status==="final"&&x.score)].filter(x=>(x.home===t||x.away===t)&&/^\d+-\d+$/.test(String(x.score))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));const seen=new Set(),out=[];
+ for(const x of L){const k=x.date+x.home+x.away;if(seen.has(k))continue;seen.add(k);const[g1,g2]=String(x.score).split("-").map(Number),gf=x.home===t?g1:g2,ga=x.home===t?g2:g1;out.push({r:gf>ga?"G":gf<ga?"P":"E",gf,ga,x});if(out.length>=n)break}return out}
+function chTeamTxt(t){const s=chStand(t),f=chForm(t),fx=f.length?`forma ${f.map(o=>o.r).join("")} (${f.reduce((a,o)=>a+o.gf,0)}-${f.reduce((a,o)=>a+o.ga,0)} en los últimos ${f.length})`:"";
+ return `<b>${esc(t)}</b>: ${s?`${s.pos}.º en ${esc(s.comp)}, ${s.pts} pts en ${s.gp} PJ, ${chF1(s.gf/s.gp)} goles a favor y ${chF1(s.ga/s.gp)} en contra por partido${s.xg!=null?` (goles esperados ${chF1(s.xg/s.gp)} y ${chF1(s.xga/s.gp)})`:""}`:"sin tabla cargada"}${fx?`; ${fx}`:""}.`}
+function chDayList(q){const off=/manana/.test(q)?1:0,day=new Date(Date.now()+off*864e5).toLocaleDateString("en-CA",{timeZone:"America/La_Paz"}),L=(data.matches||[]).filter(x=>x.date===day).sort((a,b)=>kick(a)-kick(b));return{day,off,L}}
+function chFavTxt(x){if(!x.pred||x.pred.H==null)return"";const o=[["H",+x.pred.H,"Gana "+x.home],["D",+x.pred.D,"Empate"],["A",+x.pred.A,"Gana "+x.away]].sort((a,b)=>b[1]-a[1])[0];return `${esc(o[2])} ${chP(o[1])}`}
+function chGen(m,q){const H=m.home,A=m.away,R1=t=>({t,f:null}),TT=chTeamsIn(q);
+ // partidos de hoy o mañana
+ if(!TT.length&&/(partidos|que hay|quien juega|quienes juegan|juegan|agenda|programacion)/.test(q)&&/hoy|manana|partidos de|que partidos/.test(q)){const{off,L}=chDayList(q);if(!L.length)return R1(`No tengo partidos ${off?"para mañana":"para hoy"}.`);
+  return R1(`${off?"Mañana":"Hoy"} hay ${L.length} partido${L.length>1?"s":""}:<ul>${L.slice(0,10).map(x=>`<li>${esc(x.time||"")} · <b>${esc(x.home)} vs ${esc(x.away)}</b> (${esc(x.comp)})${x.status==="final"?` · terminó ${esc(x.score)}`:chFavTxt(x)?` · ${chFavTxt(x)}`:""}</li>`).join("")}</ul>${L.length>10?`Y ${L.length-10} más en la lista de partidos.`:""}`)}
+ // el más claro de hoy
+ if(!TT.length&&/mas claro|mas probable de hoy|favorito de hoy|el mas favorito|partido mas facil|mas claro de|mejor partido/.test(q)){const{off,L}=chDayList(q),P=L.filter(x=>x.status!=="final"&&x.pred&&x.pred.H!=null).map(x=>({x,p:Math.max(+x.pred.H,+x.pred.D,+x.pred.A)})).sort((a,b)=>b.p-a.p);if(!P.length)return R1(`No hay partidos por jugarse ${off?"mañana":"hoy"} con pronóstico.`);
+  return R1(`El más claro ${off?"de mañana":"de hoy"}: <b>${esc(P[0].x.home)} vs ${esc(P[0].x.away)}</b> (${esc(P[0].x.comp)}, ${esc(P[0].x.time||"")}): ${chFavTxt(P[0].x)}.${P[1]?` Le siguen ${P.slice(1,3).map(o=>`${esc(o.x.home)} vs ${esc(o.x.away)} (${chFavTxt(o.x)})`).join(" y ")}.`:""} Es una probabilidad, no una garantía.`)}
+ // comparar dos equipos (si no son los de este partido)
+ if(TT.length>=2&&!(TT.slice(0,2).includes(H)&&TT.slice(0,2).includes(A))){const[a,b]=TT;const sa=chStand(a),sb=chStand(b);let v="";if(sa&&sb){const ra=sa.pts/sa.gp,rb=sb.pts/sb.gp,da=(sa.gf-sa.ga)/sa.gp,db=(sb.gf-sb.ga)/sb.gp,w=ra+da*0.5>=rb+db*0.5?a:b;v=`<br>Por números de la temporada llega mejor <b>${esc(w)}</b> (${chF1(Math.max(ra,rb))} puntos por partido contra ${chF1(Math.min(ra,rb))}).${sa.comp!==sb.comp?" Ojo: juegan en ligas distintas, así que la comparación es orientativa.":""}`}
+  const nx=(data.matches||[]).find(x=>x.status!=="final"&&((x.home===a&&x.away===b)||(x.home===b&&x.away===a)));
+  return R1(`${chTeamTxt(a)}<br>${chTeamTxt(b)}${v}${nx?`<br>Se enfrentan el ${esc(nx.date.split("-").reverse().join("/"))}: ${chFavTxt(nx)}.`:""}`)}
+ const T0=TT[0]||null,T=T0===H||T0===A?null:T0,C=chCompOf(q);
+ if((T0===H||T0===A||!T0)&&/cuando juega|cuando es|a que hora|que hora|que dia|cuando empieza|donde juega|en que estadio/.test(q))return R1(`<b>${esc(H)} vs ${esc(A)}</b> se juega el ${esc(m.date.split("-").reverse().join("/"))} a las ${esc(m.time||"—")} (hora de Bolivia)${m.venue?`, en ${esc(m.venue)}`:""}, por ${esc(m.comp)}.`);
  if(!T&&!(C&&(C!==m.comp||/lider|puntero|descenso|primeros|clasificacion/.test(q))))return null;
  const pr=x=>x.pred&&x.pred.H!=null?` Probabilidades: ${esc(x.home)} ${chP(+x.pred.H)} · empate ${chP(+x.pred.D)} · ${esc(x.away)} ${chP(+x.pred.A)}.`:"";
  if(C&&/tabla|posicion|lider|puntero|primero|descenso|clasificacion|como va|como esta/.test(q)){const S=(data.standings||{})[C];if(!S)return R1(`No tengo la tabla de ${esc(C)} cargada.`);const L=Object.entries(S).filter(([,v])=>v&&v.pos).sort((a,b)=>a[1].pos-b[1].pos);if(!L.length)return R1(`No tengo la tabla de ${esc(C)} cargada.`);
@@ -2726,9 +2750,12 @@ function chGen(m,q){const H=m.home,A=m.away,T0=chFindTeam(q),T=T0===H||T0===A?nu
  const st=(()=>{for(const[c,S]of Object.entries(data.standings||{})){if(S&&S[T]&&S[T].pos)return `${esc(T)} va ${S[T].pos}.º en ${esc(c)} con ${S[T].pts} pts.`}return""})();
  const nxT=nx?`Próximo partido de ${esc(T)}: <b>${esc(nx.home)} vs ${esc(nx.away)}</b>, ${esc(nx.date.split("-").reverse().join("/"))} ${esc(nx.time||"")} (${esc(nx.comp)}).${pr(nx)}`:`No tengo un próximo partido de ${esc(T)} en los próximos días.`;
  const lsT=ls?`Último resultado de ${esc(T)}: <b>${esc(ls.home)} ${esc(ls.score)} ${esc(ls.away)}</b>${ls.date?` (${esc(String(ls.date).split("-").reverse().join("/"))})`:""}.`:`No tengo resultados recientes de ${esc(T)}.`;
- if(/cuando|proximo|juega|contra quien|rival|hoy|manana/.test(q))return R1(nxT);
+ if(/cuando|proximo|contra quien|rival|hoy|manana/.test(q)||(/juega/.test(q)&&!/como juega/.test(q)))return R1(nxT);
+ if(/forma|racha|ultimos|como viene|como llega|momento/.test(q)){const f=chForm(T,5);return R1(f.length?`Últimos ${f.length} de ${esc(T)}: <ul>${f.map(o=>`<li>${o.r==="G"?"✓ ganó":o.r==="P"?"✗ perdió":"= empató"} · ${esc(o.x.home)} ${esc(o.x.score)} ${esc(o.x.away)} (${esc(String(o.x.date).split("-").reverse().join("/"))})</li>`).join("")}</ul>`:`No tengo resultados recientes de ${esc(T)}.`)}
+ if(/goles|mete|hace|anota|defensa|recibe|como juega|promedio|estadistic|numeros|de local|de visita/.test(q)){const s=chStand(T);if(!s)return R1(`No tengo estadísticas de temporada de ${esc(T)}.`);
+  return R1(`${chTeamTxt(T)}${s.hgp?`<br>De local: ${chF1(s.hgf/s.hgp)} a favor y ${chF1(s.hga/s.hgp)} en contra por partido (${s.hgp} PJ). De visita: ${chF1(s.agf/s.agp)} y ${chF1(s.aga/s.agp)} (${s.agp} PJ).`:""}`)}
  if(/salio|quedo|resultado|ultimo|le fue|termino|gano|perdio/.test(q))return R1(lsT);
- return R1([st,lsT,nxT].filter(Boolean).join("<br>"))}
+ return R1([chTeamTxt(T),lsT,nxT].filter(Boolean).join("<br>"))}
 function chFirst(M,m,q){const k=/corner/.test(q)?["corners","córner"]:/tarjeta|amarilla|roja/.test(q)?["cards","tarjeta"]:/falta/.test(q)?["fouls","falta"]:/tiro|disparo|remate|alarco/.test(q)?["shots","tiro"]:null;if(!k)return null;
  if(!M)return{t:"No tengo datos suficientes de este partido para estimarlo.",f:null};const ST=chStats(M,m),a=+ST.ph[k[0]],b=+ST.pa[k[0]];if(!(a>0&&b>0))return{t:`No tengo promedios de ${k[1]}s de estos equipos para estimarlo.`,f:null};
  const p=a/(a+b),H=m.home,A=m.away,w=p>=.5?H:A;return{t:`El primer ${k[1]} del partido es más probable que sea de <b>${esc(w)}</b>: <b>${chP(Math.max(p,1-p))}</b>. Se estima con lo que hace cada uno por partido (${esc(H)} ${chF1(a)} · ${esc(A)} ${chF1(b)}); no hay datos del minuto exacto de cada ${k[1]}, así que es aproximado.`,f:null}}
