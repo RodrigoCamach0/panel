@@ -1029,7 +1029,7 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 .pladtb{width:100%;border-collapse:collapse;font-size:.9rem;margin:4px 0 12px}.pladtb th,.pladtb td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.pladtb th{color:var(--mute);font-weight:600}.pladw{max-height:55vh;overflow:auto}.plmsg{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}#pladm{max-width:min(760px,96vw);width:760px}
 .altsec{-webkit-text-security:disc;text-security:disc}
 .plref{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0 12px;display:grid;gap:8px}.plref code{word-break:break-all;font-size:.95rem}.plwa{display:inline-flex;align-items:center;padding:8px 14px;border-radius:10px;background:#1c8a4d;color:#fff;font-weight:700;text-decoration:none}
-.plrefn{display:grid;gap:4px;margin:8px 0;width:100%}.plrefn input{width:100%}
+.plrefn{display:grid;gap:4px;margin:10px 0}.plcodr{display:flex;gap:8px}.plcodr input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -2153,7 +2153,7 @@ function plDraw(){const d=plDlg("pld"),s=plSes(),p=PL.plan||{},P=PL.precio;let x
   if(!s){x+=`<h3>Creá tu cuenta para seguir</h3>${plPasos(1)}<p>Elegiste <b>${plNombre(plan)}</b> (${plUsd(usd)} USD${bs?`, ≈ ${bs} Bs`:""}). Para activarlo necesitamos tu cuenta: te mandamos un enlace al correo y volvés directo a este paso.</p><div class="ab"><button type="button" data-plnew>Crear cuenta gratis</button><button type="button" class="sec" data-plin>Ya tengo cuenta</button><button type="button" class="sec" data-plback>Volver</button></div>`}
   else if(PL.paso==="confirmar"){PL.monto={plan,usd,bs,tasa:t?t.bs:null};
    x+=`<h3>Confirmá tu compra</h3>${plPasos(1)}<div class="plres"><div><span>Plan</span><b>${plNombre(plan)}</b><small>${plan==="plus_anio"?"365 días":"30 días"} de análisis completo</small></div><div><span>Precio</span><b>${plUsd(usd)} USD</b><small>${t?`× ${plUsd(t.bs)} Bs (dólar paralelo)`:""}</small></div><div class="tot"><span>Total a pagar</span><b>${bs?bs+" Bs":plUsd(usd)+" USD al paralelo"}</b><small>con Yape, en un solo pago</small></div></div>
-<p class="am">${plTasaTxt()} Sin cobro automático: al terminar el plazo volvés al plan Gratis si no renovás.</p><div class="ab"><button type="button" data-plqr>Ver el QR para pagar ${bs?bs+" Bs":""}</button><button type="button" class="sec" data-plback>Cambiar plan</button></div>`}
+<p class="am">${plTasaTxt()} Sin cobro automático: al terminar el plazo volvés al plan Gratis si no renovás.</p>${plCodBox()}<div class="ab"><button type="button" data-plqr>Ver el QR para pagar ${bs?bs+" Bs":""}</button><button type="button" class="sec" data-plback>Cambiar plan</button></div>`}
   else{const M=PL.monto||{plan,usd,bs,tasa:t?t.bs:null},det=`xGol+ ${M.plan==="plus_anio"?"Anual":"Mensual"} ${s.email}`;
    x+=`<h3>Pagá con Yape</h3>${plPasos(2)}<div class="plq"><img src="img/yape-qr.png" alt="QR de Yape para pagar xGol+ Plus" width="240" height="240"><div>
 <p class="plmonto">Pagá exactamente <b>${M.bs?M.bs+" Bs":plUsd(M.usd)+" USD al paralelo"}</b></p>
@@ -2184,8 +2184,13 @@ async function plRef(){if(!PL.plan)return;let c=null;try{c=localStorage.getItem(
  if(c){const r=await plRpc("usar_codigo",{p_codigo:c});if(r.status===404)await plRpc("registrar_ref",{p_codigo:c});else if(r.status===200)tst(`Listo: tu cuenta quedó con el código de afiliado ${c}.`);else if(!/ya tiene|equipo/.test((r.j&&r.j.message)||""))tst((r.j&&r.j.message)||"No se pudo cargar el código de afiliado.");try{localStorage.removeItem("xg-ref")}catch(e){}}
  const m=await plRpc("mi_ref");PL.ref=m.status===200?m.j:null;const x=$("plrefbox");if(x)x.innerHTML=plRefBox()}
 function plRefBox(){const r=PL.ref;if(!r||plRolDe())return "";if(r.codigo)return `<p class="am">Tu cuenta tiene el código de afiliado <b>${plEsc(r.codigo)}</b>.</p>`;
- return r.puede?`<form data-plrefu class="pltf"><label>¿Te pasó un código un afiliado? <input id="plrefc" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej.: AB12CD" required></label><button type="submit">Aplicar</button></form>`:""}
-document.addEventListener("input",e=>{const t=e.target;if(!t||t.id!=="plrefn")return;const v=t.value.replace(/\s/g,"").toUpperCase();try{if(/^[A-Z0-9]{4,12}$/.test(v))localStorage.setItem("xg-ref",v);else localStorage.removeItem("xg-ref")}catch(e){}});
+ return ""}
+function plCodBox(){const r=PL.ref;if(plRolDe())return "";if(r&&r.codigo)return `<p class="am">Código de afiliado aplicado: <b>${plEsc(r.codigo)}</b>.</p>`;let v="";try{v=localStorage.getItem("xg-ref")||""}catch(e){}
+ return `<div class="plrefn"><label for="plcod" class="am">¿Tenés un código de afiliado? (opcional)</label><div class="plcodr"><input id="plcod" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej.: AB12CD" value="${plEsc(v)}"><button type="button" class="sec" data-plcodap>Aplicar</button></div></div>`}
+async function plCodAp(v){const r=await plRpc("usar_codigo",{p_codigo:v});if(r.status===200){PL.ref=r.j;try{localStorage.removeItem("xg-ref")}catch(e){}tst("Listo: código de afiliado aplicado.");return true}
+ if(r.status===404)return true;tst((r.j&&r.j.message)||"No se pudo aplicar el código.");return false}
+document.addEventListener("click",async e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-plcodap]");if(!t)return;e.preventDefault();const i=$("plcod");if(!i||!i.value.trim()){tst("Escribí el código.");return}t.disabled=true;if(await plCodAp(i.value))plDraw();else t.disabled=false});
+
 // un solo «Panel del equipo»: las pestañas dependen de quién entra (dueño, colaborador o afiliado); los clientes no lo ven
 function plRolDe(){const p=PL.plan;return !p?"":p.admin?"dueno":p.rol||""}
 const PL_TABS={dueno:[["resumen","Resumen"],["pagos","Pagos"],["cuentas","Cuentas"],["equipo","Equipo"],["mensajes","Mensajes"]],colaborador:[["colab","Resumen"],["mensajes","Mensajes"]],afiliado:[["afiliado","Mi enlace"]]};
@@ -2247,7 +2252,7 @@ document.addEventListener("click",async e=>{const t=e.target&&e.target.closest&&
  if(t.matches("[data-pladm]")){const d=$("pld");if(d&&d.open)d.close();plAdmDraw(t.getAttribute("data-pladm")||"");return}
  if(t.matches("[data-plbuy]")){PL.planSel=t.dataset.plbuy;const d=$("pld");if(d&&d.open&&!PL.paso){plDraw();return}plOpen("confirmar");return}
  if(t.matches("[data-plnext]")){PL.paso="confirmar";PL.msg="";plDraw();return}
- if(t.matches("[data-plqr]")){PL.paso="yape";PL.msg="";plDraw();return}
+ if(t.matches("[data-plqr]")){const ci=$("plcod");if(ci&&ci.value.trim()&&!(PL.ref&&PL.ref.codigo)&&!await plCodAp(ci.value))return;PL.paso="yape";PL.msg="";plDraw();return}
  if(t.matches("[data-plback]")){PL.paso=PL.paso==="yape"?"confirmar":"";PL.msg="";plDraw();return}
  if(t.matches("[data-plcp]")){try{await navigator.clipboard.writeText(t.dataset.plcp);t.textContent="Copiado"}catch(x){t.textContent="Copialo a mano"}return}
  if(t.matches("[data-pltry]")){if(!plSes()){plCuenta("crear");return}PL.busy=true;if($("pld")&&$("pld").open)plDraw();const r=await plRpc("iniciar_prueba");PL.busy=false;
@@ -2268,7 +2273,6 @@ window.plOnUI=()=>{plLoad(false);plHead();const d=$("acctd");if(!d||!d.open)retu
  if(!plSes()){const h=d.querySelector("h3");if(h){const crear=PL.modo==="crear";h.textContent=crear?"Creá tu cuenta gratis":"Iniciar sesión";
   const p=h.nextElementSibling;if(p&&p.tagName==="P"&&!p.dataset.pl){p.dataset.pl="1";p.innerHTML=crear?`Escribí tu correo y te mandamos un enlace para activar tu cuenta: sin contraseña. Con tu cuenta ves <b>${PL.precio.gratis_dia} análisis completos por día</b>, tenés <b>${PL.precio.prueba_dias} días de Plus gratis</b> y tus favoritos se guardan en todos tus dispositivos.`:`Escribí el correo de tu cuenta y te mandamos un enlace para entrar, sin contraseña. Si todavía no tenés cuenta, se crea sola.`}
   const sb=d.querySelector("form[data-sbf] button[type=submit]");if(sb&&!sb.disabled)sb.textContent=crear?"Crear mi cuenta":"Enviarme el enlace";
-  if(sb&&!d.querySelector("#plrefn")){let v="";try{v=localStorage.getItem("xg-ref")||""}catch(e){}const w=document.createElement("label");w.className="plrefn";w.innerHTML=`<span class="am">Código de afiliado (opcional)</span><input id="plrefn" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Si alguien te pasó uno" value="${plEsc(v)}">`;sb.parentNode.insertBefore(w,sb)}
   const kids=[...d.children],fi=kids.findIndex(k=>k.matches("form[data-sbf]")),last=kids[kids.length-1];if(fi>=0)kids.slice(fi+1).forEach(k=>{if(k===last||k.matches(".amsg")||(k.matches(".ab")&&k.querySelector("[data-sb=google]")))return;k.style.display="none"});d.querySelectorAll("[data-sb=nt],[data-sb=noan]").forEach(x=>{(x.closest(".ab")||x).style.display="none"})}return}
  if(!d.querySelector(".plbox")){const p=PL.plan||{},b=document.createElement("div");b.className="plbox";
   b.innerHTML=`<p><b>Mi plan:</b> ${p.plus?`${plNombre(p.plan)}${p.vence?` hasta el ${plFecha(p.vence)}`:", sin vencimiento"}`:"Gratis"}${p.estado==="vencida"?` (Plus venció el ${plFecha(p.vence)})`:""}</p><div class="ab"><button type="button" data-plans>${p.plus?"Gestionar plan":"Ver planes"}</button>${plRolDe()?`<button type="button" class="sec" data-pladm>Panel del equipo${p.admin&&p.pendientes_admin?` (${p.pendientes_admin})`:""}</button>`:""}</div><div id="plrefbox">${plRefBox()}</div>`;
