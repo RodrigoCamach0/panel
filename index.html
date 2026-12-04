@@ -1082,6 +1082,41 @@ html:not(.dueno) .solo-dueno{display:none!important}
 .plcmp td:first-child{text-align:left;white-space:normal}
 .plcmp td:last-child,.plcmp th:last-child{color:var(--acc);font-weight:700}
 @media (max-width:640px){.plop.plop3{grid-template-columns:1fr}}
+.mpx.mpxl{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px 18px;border:1px solid color-mix(in srgb,var(--lima) 55%,transparent)!important;border-radius:14px;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--lima) 18%,transparent),transparent 55%),linear-gradient(135deg,#2a1266,#1a0f3d)!important;color:#fff;box-shadow:0 8px 28px rgba(59,26,140,.35)!important;cursor:default;white-space:normal;position:relative;overflow:hidden}
+.exp .mpx.mpxl .mpxm,.exp .mpx.mpxl .mpxa,.exp .mpx.mpxl .mpxd,.exp .mpx.mpxl .mpxf,.exp .mpx.mpxl .mpxk{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;min-height:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;border-radius:0!important;width:auto!important;max-width:none!important}
+.exp .mpx.mpxl .mpxf{white-space:nowrap!important;overflow:hidden!important}
+.mpxl .mpxi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--lima);color:#1F0D52;box-shadow:0 0 0 6px color-mix(in srgb,var(--lima) 18%,transparent)}
+.mpxl .mpxi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mpxl .mpxm{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mpxl .mpxk{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--lima)}
+.mpxl .mpxf{font:800 30px/1.05 "Barlow Condensed",sans-serif;color:#fff;filter:blur(8px);user-select:none;pointer-events:none;white-space:nowrap;overflow:hidden}
+.mpxl .mpxd{font-size:13px;line-height:1.35;color:#d8cff5;font-weight:500}
+.mpxl .mpxa{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.mpxl .mpxc{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--lima);color:#1F0D52;font:inherit;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 6px 18px color-mix(in srgb,var(--lima) 35%,transparent)}
+.mpxl .mpxc:hover{transform:translateY(-1px)}
+.mpxl .mpxs{background:none;border:0;color:#d8cff5;font:inherit;font-size:12.5px;text-align:center;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.mpxl small.mpxs{text-decoration:none;cursor:default}
+@media (prefers-reduced-motion:no-preference){.mpxl .mpxi{animation:xgPulse 2.4s ease-in-out infinite}}
+@keyframes xgPulse{0%,100%{box-shadow:0 0 0 6px color-mix(in srgb,var(--lima) 18%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--lima) 6%,transparent)}}
+@media (max-width:900px){.mpx.mpxl{grid-template-columns:auto 1fr;padding:14px}.mpxl .mpxa{grid-column:1/-1}.mpxl .mpxf{font-size:26px}}
+.plkb{color:var(--acc)}
+.chlk{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+.chlk .chlkt{font-weight:700}
+.chlk .chlkd{grid-column:1;font-size:13px;color:var(--mute)}
+.chlk button{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--acc);background:var(--accbg);color:var(--acc);font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.chlk button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:560px){.chlk{grid-template-columns:1fr}.chlk button{grid-column:1;grid-row:auto;justify-self:start}}
+.pld .plh{font-size:24px;line-height:1.15;margin:0 0 4px}
+.pld .plsub{color:var(--mute);margin:0 0 10px}
+.acctd .plo.plo3{padding:16px;gap:4px;border-radius:16px}
+.acctd .plo.plo3 b{font-size:34px}
+.acctd .plo.plo3 > span{font-size:15px;color:var(--ink)}
+.acctd .plo.plo3[data-plbuy="pro_mes"]{border:2px solid var(--lima);background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--lima) 14%,transparent),transparent 60%),var(--card);box-shadow:0 10px 30px rgba(59,26,140,.35);transform:translateY(-4px)}
+.acctd .plo.plo3[data-plbuy="pro_mes"] em{background:var(--lima);color:#1F0D52}
+.plo.plo3 .plgo{margin-top:auto;align-self:stretch;text-align:center;font-style:normal;font-weight:800;font-size:14px;padding:10px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+.acctd .plo.plo3{min-height:100%}
+.acctd .plo.plo3.sel .plgo,.acctd .plo.plo3[data-plbuy="pro_mes"] .plgo{background:var(--lima);border-color:var(--lima);color:#1F0D52}
+.plop.plop3{align-items:stretch;gap:12px;margin:12px 0}
 .tbcs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
 .tbc{flex:none;font:600 14px/1 inherit;font-family:inherit;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
 .tbc[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#140d26)}
@@ -1605,7 +1640,7 @@ const P=m.pred,g=done&&P?grade(m):null,regP=P?(()=>{const b=Math.max(P.H,P.D,P.A
 const est=g?(g.main?"ACERTADA":"FALLADA"):"PENDIENTE";
 const tvSrc=P&&P.lh!=null&&(done||inPlay)?tvFrozen(m,P):topVarM(m,LH,LA),TV=tvSrc.top,scD=done?String(m.score||"").split("-").map(Number):null,tvHit=scD&&scD.length===2&&!isNaN(scD[0])&&TV.ok?TV.ok(scD[0],scD[1],m.stats):null;
 const tvTxt=`${TV.l} (${pc(TV.p)} %)`,tvOth=tvSrc.list.filter(x=>x!==TV&&!(x.k==="u35"&&TV.k==="o15")).slice(0,3).map(x=>`${x.l} ${pc(x.p)} %`).join(" · ");
-const tvHtml=`<span class="mp">Mayor probabilidad: <b>${esc(tvTxt)}</b></span>${tvHit!=null?` <span class="gr ${tvHit?"ok":"ko"}">${tvHit?"se cumplió":"no se cumplió"}</span>`:""}<br><span class="src">Le siguen: ${esc(tvOth)}.${esc((()=>{const X=tvSrc.X||{};let ctx=[];try{ctx=[...lgMatchF(m,LH,LA)].map(lgLab)}catch(e){}return " Cómo se elige: la de mayor probabilidad entre resultado, doble oportunidad, goles, goles por equipo, ambos marcan"+(X.cm?", tarjetas":"")+(X.co?", córners":"")+(X.sh?", tiros":"")+"; las de más de 85 % no se usan como eje (casi siempre se cumplen) y en tarjetas, córners y tiros solo cuentan líneas cercanas a lo esperado; con 15 cierres o más de un tipo de variable, también pesa cuánto se cumple ese tipo."+(X.cm?" Tarjetas esperadas ~"+f1(X.cm)+(X.cfn&&X.cfn.length?" (×"+String(Math.round(X.cf*100)/100).replace(".",",")+" por "+X.cfn.join(", ")+")":"")+".":"")+(ctx.length?" Contexto del cruce: "+ctx.join(", ")+".":"")})())}${tvQualHtml(m,tvSrc,LH,LA)} Sale del mismo cálculo de goles que ya incluye los aprendizajes aplicados${done||inPlay?" (con el pronóstico de antes del partido)":""}.</span>`;
+const tvHtml=plMpxLocked(m,done)?`<span class="mp">Mayor probabilidad: <b class="plkb">🔒 con Básico o Pro</b></span> <a href="#" data-plans>Ver planes</a>`:`<span class="mp">Mayor probabilidad: <b>${esc(tvTxt)}</b></span>${tvHit!=null?` <span class="gr ${tvHit?"ok":"ko"}">${tvHit?"se cumplió":"no se cumplió"}</span>`:""}<br><span class="src">Le siguen: ${esc(tvOth)}.${esc((()=>{const X=tvSrc.X||{};let ctx=[];try{ctx=[...lgMatchF(m,LH,LA)].map(lgLab)}catch(e){}return " Cómo se elige: la de mayor probabilidad entre resultado, doble oportunidad, goles, goles por equipo, ambos marcan"+(X.cm?", tarjetas":"")+(X.co?", córners":"")+(X.sh?", tiros":"")+"; las de más de 85 % no se usan como eje (casi siempre se cumplen) y en tarjetas, córners y tiros solo cuentan líneas cercanas a lo esperado; con 15 cierres o más de un tipo de variable, también pesa cuánto se cumple ese tipo."+(X.cm?" Tarjetas esperadas ~"+f1(X.cm)+(X.cfn&&X.cfn.length?" (×"+String(Math.round(X.cf*100)/100).replace(".",",")+" por "+X.cfn.join(", ")+")":"")+".":"")+(ctx.length?" Contexto del cruce: "+ctx.join(", ")+".":"")})())}${tvQualHtml(m,tvSrc,LH,LA)} Sale del mismo cálculo de goles que ya incluye los aprendizajes aplicados${done||inPlay?" (con el pronóstico de antes del partido)":""}.</span>`;
 return `<div class="blk fic"><h5>Ficha de proyección</h5><dl>
 <dt>Partido y fecha</dt><dd>${esc(H)} vs ${esc(A)} | ${esc(fecha)}</dd>
 <dt>Lectura previa</dt><dd>${esc(prev)}</dd>
@@ -1653,7 +1688,7 @@ const LH=Math.max(.15,+ph.xg),LA=Math.max(.15,+pa.xg),rf=inPlay?Math.max(0,(93-m
 const CMx=PFz&&PFz.cm!=null?+PFz.cm:pjNum(ph.cards)&&pjNum(pa.cards)?+ph.cards+ +pa.cards:null,TVs=!inPlay&&!done?topVarM(m,LH,LA).top:null;
 const q0=poisson(LH,LA),q=inPlay?poisson(LH*rf,LA*rf,sc[0],sc[1]):q0,pc=x=>Math.round(x*100);
 const fP=q.fav==="H"?q.H:q.fav==="A"?q.A:q.D,fT=q.fav==="H"?`gana ${esc(m.home)}`:q.fav==="A"?`gana ${esc(m.away)}`:"empate",second=[q.H,q.D,q.A].sort((a,b)=>b-a)[1],tight=fP-second<0.05;
-sum=`<span class="sl">${inPlay?"Pronóstico ahora":"Pronóstico"}:</span> <b>${pc(fP)}%</b> ${fT}${tight?` <span class="sl">(parejo)</span>`:""} · <span class="sl">${inPlay?"final más probable":"marcador"}</span> <b>${q.score[0]}-${q.score[1]}</b>${TVs?` · <span class="sl">mayor probabilidad</span> <b>${esc(TVs.l)} ${pc(TVs.p)}%</b>`:""}`;
+sum=`<span class="sl">${inPlay?"Pronóstico ahora":"Pronóstico"}:</span> <b>${pc(fP)}%</b> ${fT}${tight?` <span class="sl">(parejo)</span>`:""} · <span class="sl">${inPlay?"final más probable":"marcador"}</span> <b>${q.score[0]}-${q.score[1]}</b>${TVs?(plMpxLocked(m,done)?` · <span class="sl">mayor probabilidad</span> <b class="plkb">🔒 Básico o Pro</b>`:` · <span class="sl">mayor probabilidad</span> <b>${esc(TVs.l)} ${pc(TVs.p)}%</b>`):""}`;
 const tot=k=>pjNum(ph[k])&&pjNum(pa[k])?Math.round(+ph[k]+ +pa[k]):null;
 ex=[["shots","tiros"],["onTarget","tiros al arco"],["corners","córners"],["fouls","faltas"],["cards","tarjetas"]].map(([k,t])=>tot(k)!=null?`~${tot(k)} ${t}`:"").filter(Boolean);
 const F=m.forecast||{},ot=inPlay?" otro gol":"";
@@ -2184,7 +2219,7 @@ function lzWatch(fx){if(!("IntersectionObserver" in window)){fx.querySelectorAll
  fx.querySelectorAll("article[data-lz]").forEach(a=>LZ.io.observe(a))}
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-goto],[data-mego]");if(!t)return;const k=t.dataset.goto||t.dataset.mego;if(k&&!LZ.rev.has(k)){LZ.rev.add(k);try{fixtures()}catch(x){}}},true);
 /* paquete 13: plan Plus (análisis completo desde Supabase, pago con Yape, mi plan y administración) · paquete 14: vista para clientes (cuenta arriba, planes al costado, compra en pasos con el monto en Bs) */
-const PL={plan:null,cache:{},uid:null,precio:{mes_usd:4.99,pro_usd:9.99,anio_usd:39.99,prueba_dias:7,gratis_dia:3},tasaAdm:null,busy:false,msg:"",paso:"",planSel:"plus_mes",monto:null,modo:""};
+const PL={plan:null,cache:{},uid:null,precio:{mes_usd:4.99,pro_usd:9.99,anio_usd:39.99,prueba_dias:7,gratis_dia:3},tasaAdm:null,busy:false,msg:"",paso:"",planSel:"pro_mes",monto:null,modo:""};
 const plOn=()=>!!(data&&data.premium);
 const plRpc=(n,b)=>window.__sbrpc?window.__sbrpc(n,b||{}):Promise.resolve({status:0,j:{}});
 const plSes=()=>window.__sbses?window.__sbses():null;
@@ -2211,13 +2246,13 @@ window.plReapply=D=>{if(!D||!D.premium)return;for(const [k,b] of Object.entries(
 const plGot=m=>!!PL.cache[mk(m)];
 // la mayor probabilidad de los partidos por jugarse o en juego es solo para Plus (los terminados se ven, para mostrar los aciertos)
 const plMpxLocked=(m,done)=>plOn()&&!done&&m.status!=="final"&&!(PL.plan&&PL.plan.plus);
-function plMpxBox(){const P=PL.precio;return `<span class="mpx mpxl"><span class="mpxf" aria-hidden="true"><b>00%</b>Variable oculta</span><span class="mpxt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Mayor probabilidad: con Básico o Pro</span><button type="button" class="mpxc" data-plans>Desbloquealo desde ${plUsd(P.mes_usd)} USD/mes</button></span>`}
+function plMpxBox(){const P=PL.precio,p=PL.plan;return `<span class="mpx mpxl"><span class="mpxi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mpxm"><small class="mpxk">La jugada más probable de este partido</small><span class="mpxf" aria-hidden="true">XX% ••••••••••</span><span class="mpxd">Es la variable con más chances según el modelo: puede ser goles, córners, tarjetas o el resultado.</span></span><span class="mpxa"><button type="button" class="mpxc" data-plans>Desbloquear desde ${plUsd(P.mes_usd)} USD/mes</button>${p&&p.prueba_disponible?`<button type="button" class="mpxs" data-pltry>o probá Pro ${P.prueba_dias} días gratis</button>`:`<small class="mpxs">Básico, Pro o Pro anual</small>`}</span></span>`}
 // candado en la tarjeta del partido
 function plLock(m,html){if(!plOn()||plGot(m)||m.status==="final")return html;
  const k=mk(m),s=plSes(),p=PL.plan,lim=(p&&p.limite)||PL.precio.gratis_dia,us=(p&&p.usados)||0;let t,b;
  if(!s){t=`El análisis completo (marcador probable, goles, córners y tarjetas esperados, alineaciones, previa y forma) es para cuentas. Con tu cuenta gratis ves ${lim} partidos por día.`;b=`<button type="button" data-plnew>Crear cuenta gratis</button><button type="button" class="sec" data-plin>Iniciar sesión</button>`}
- else if(us>=lim){t=`Ya viste tus ${lim} análisis gratis de hoy. Mañana se renuevan, o con Plus ves todos.`;b=`<button type="button" data-plans>Pasar a Plus</button>`}
- else{t=`Análisis completo de este partido: marcador probable, goles, córners y tarjetas esperados, alineaciones y previa. Te quedan ${lim-us} de ${lim} hoy.`;b=`<button type="button" data-plv="${plEsc(k)}">Ver el análisis completo</button><button type="button" class="sec" data-plans>Pasar a Plus</button>`}
+ else if(us>=lim){t=`Ya viste tus ${lim} análisis gratis de hoy. Mañana se renuevan, o con Básico o Pro ves todos.`;b=`<button type="button" data-plans>Ver planes</button>`}
+ else{t=`Análisis completo de este partido: marcador probable, goles, córners y tarjetas esperados, alineaciones y previa. Te quedan ${lim-us} de ${lim} hoy.`;b=`<button type="button" data-plv="${plEsc(k)}">Ver el análisis completo</button><button type="button" class="sec" data-plans>Ver planes</button>`}
  const box=`<div class="plk" role="note"><span class="plt">Plus</span><p>${t}</p><div class="ab">${b}</div></div>`;
  const i=html.lastIndexOf("</article>");return i<0?html:html.slice(0,i)+box+html.slice(i)}
 // carga del plan y de lo que ya se puede ver
@@ -2236,8 +2271,8 @@ function plHead(){const hd=document.querySelector(".hd");if(!hd)return;let el=$(
  el.innerHTML=s?`<span class="plchip${p&&p.plus?" on":""}">${p&&p.plus?plNombre(p.plan):"Plan Gratis"}</span>${p&&p.plus?(plNivel()==="basico"?`<button type="button" data-plans>Pasar a Pro</button>`:""):`<button type="button" data-plans>Ver planes</button>`}<button type="button" class="sec" data-placct>Mi cuenta</button>`
   :`<button type="button" class="sec" data-plans>Planes</button><button type="button" class="sec" data-plin>Iniciar sesión</button><button type="button" data-plnew>Crear cuenta</button>`}
 function plOpciones(sel){const P=PL.precio,pro=P.pro_usd||9.99,m=plBs(P.mes_usd),r=plBs(pro),a=plBs(P.anio_usd),ah=Math.round((1-P.anio_usd/(pro*12))*100);
- const o=(id,nom,tag,usd,bs,per,li)=>`<button type="button" class="plo plo3${sel===id?" sel":""}" data-plbuy="${id}"><span>${nom}${tag?` <em>${tag}</em>`:""}</span><b>${plUsd(usd)} USD</b><small>${bs?`≈ ${bs} Bs ${per}`:per}</small><ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul></button>`;
- return `<div class="plop plop3">${o("plus_mes","Básico","",P.mes_usd,m,"por mes",["Mayor probabilidad de todos los partidos","Marcador probable, goles, córners y tarjetas","Leer capturas: 3 por día"])}${o("pro_mes","Pro","el más completo",pro,r,"por mes",["Todo lo del Básico","Alineaciones y cómo cambian la probabilidad","Investigación previa y cara a cara","Leer capturas: 10 por día"])}${o("plus_anio","Pro anual",`ahorrás ${ah} %`,P.anio_usd,a,"por año",["Todo lo de Pro, 12 meses","Equivale a "+plUsd(P.anio_usd/12)+" USD por mes"])}</div>`}
+ const o=(id,nom,tag,usd,bs,per,li)=>`<button type="button" class="plo plo3${sel===id?" sel":""}" data-plbuy="${id}"><span>${nom}${tag?` <em>${tag}</em>`:""}</span><b>${plUsd(usd)} USD</b><small>${bs?`≈ ${bs} Bs ${per}`:per}</small><ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul><i class="plgo">${sel===id?"Elegido ✓":"Elegir "+nom}</i></button>`;
+ return `<div class="plop plop3">${o("plus_mes","Básico","",P.mes_usd,m,"por mes",["Mayor probabilidad de todos los partidos","Marcador probable, goles, córners y tarjetas","Leer capturas: 3 por día"])}${o("pro_mes","Pro","recomendado",pro,r,"por mes",["Todo lo del Básico","Chat de cada partido","Probabilidad actualizada con las alineaciones confirmadas","Investigación previa y cara a cara","Leer capturas: 10 por día"])}${o("plus_anio","Pro anual",`ahorrás ${ah} %`,P.anio_usd,a,"por año",["Todo lo de Pro, 12 meses","Equivale a "+plUsd(P.anio_usd/12)+" USD por mes"])}</div>`}
 const plTasaTxt=()=>{const t=plTasa();return t?`Dólar paralelo: 1 USD = ${plUsd(t.bs)} Bs (${plEsc(t.fuente)}, ${ago(t.fecha)}).`:"El monto en Bs se calcula con el dólar paralelo del día."};
 function plSide(){const p=PL.plan,html=p&&p.plus?`<h3>Tu plan: ${plNombre(p.plan)}</h3><p>${p.vence?`Activo hasta el <b>${plFecha(p.vence)}</b>`:"Sin vencimiento"}. ${plNivel()==="basico"?`Ves la mayor probabilidad y el análisis de todos los partidos. <a href="#" data-plans>Pasá a Pro</a> para sumar alineaciones, previa y cara a cara.`:"Ves el análisis completo de todos los partidos."}</p><div class="ab">${plRolDe()?`<button type="button" data-pladm>Panel del equipo</button>`:`<button type="button" class="sec" data-plans>Gestionar plan</button>`}</div>`
  :`<span class="plt">Planes</span><h3>La mayor probabilidad de cada partido</h3><ul><li><b>Básico</b> · ${plUsd(PL.precio.mes_usd)} USD/mes: mayor probabilidad, marcador, goles, córners y tarjetas</li><li><b>Pro</b> · ${plUsd(PL.precio.pro_usd||9.99)} USD/mes: todo, más alineaciones, previa y cara a cara</li><li><b>Pro anual</b> · ${plUsd(PL.precio.anio_usd)} USD/año</li></ul><div class="ab"><button type="button" data-plans>Ver planes</button></div>${p&&p.prueba_disponible?`<button type="button" class="pltry" data-pltry>Probar ${PL.precio.prueba_dias} días gratis</button>`:!plSes()&&plCuentas()?`<p class="am">Gratis: creá tu cuenta y mirá ${PL.precio.gratis_dia} análisis completos por día, más ${PL.precio.prueba_dias} días de Plus de prueba.</p>`:""}<p class="am">${plTasaTxt()}</p>`;
@@ -2267,7 +2302,7 @@ function plDraw(){const d=plDlg("pld"),s=plSes(),p=PL.plan||{},P=PL.precio;let x
 <p><b>3.</b> Cuando termines, copiá el <b>número de transacción</b> del comprobante de Yape (en algunos bancos dice «número de operación»: es lo mismo) y tocá «Ya pagué».</p>
 <form data-plpay><input id="plop" required minlength="3" maxlength="60" placeholder="Número de transacción" aria-label="Número de transacción del comprobante" autocomplete="off"><button type="submit"${PL.busy?" disabled":""}>Ya pagué</button></form>
 <p class="am">Revisamos el pago y activamos tu plan, normalmente el mismo día. Te avisamos en el panel.</p></div></div><div class="ab"><button type="button" class="sec" data-plback>Volver</button></div>`}}
- else{x+=`<h3>Planes de xGol+</h3>`;
+ else{x+=`<h3 class="plh">Elegí cómo querés ver cada partido</h3><p class="plsub">La mayor probabilidad, el análisis completo y el chat de cada partido, desde ${plUsd(P.mes_usd)} USD al mes.</p>`;
   if(p.plus)x+=`<p class="amsg">Tenés <b>${plNombre(p.plan)}</b>${p.vence?` hasta el <b>${plFecha(p.vence)}</b>`:", sin vencimiento"}.${p.plan==="prueba"||p.plan==="dueno"?"":" Si renovás ahora, los días se suman."}</p>`;
   else if(p.estado==="vencida")x+=`<p class="amsg">Tu plan venció el ${plFecha(p.vence)}. Estás en el plan Gratis.</p>`;
   if(p.pendiente)x+=`<p class="amsg">Tenés un pago avisado esperando revisión.</p>`;
@@ -2278,6 +2313,7 @@ function plDraw(){const d=plDlg("pld"),s=plSes(),p=PL.plan||{},P=PL.precio;let x
 <tr><td>Marcador probable, goles, córners y tarjetas esperados</td><td>${P.gratis_dia} por día</td><td>✓</td><td>✓</td></tr>
 <tr><td>Alineaciones y su efecto en la probabilidad</td><td>${P.gratis_dia} por día</td><td>—</td><td>✓</td></tr>
 <tr><td>Investigación previa y cara a cara</td><td>${P.gratis_dia} por día</td><td>—</td><td>✓</td></tr>
+<tr><td>Chat de cada partido</td><td>—</td><td>—</td><td>✓</td></tr>
 <tr><td>Leer capturas por día</td><td>1</td><td>3</td><td>10</td></tr>
 </tbody></table><p class="am">Lo de Gratis «por día» es con cuenta. La prueba de ${P.prueba_dias} días es de Pro, una vez por cuenta.</p>
 <div class="ab"><button type="button" data-plnext>Continuar con ${plNombre(PL.planSel)}</button>${p.prueba_disponible?`<button type="button" class="sec" data-pltry${PL.busy?" disabled":""}>Probar ${P.prueba_dias} días gratis</button>`:""}</div>`}
@@ -2936,7 +2972,8 @@ return R1(`No entendí bien la pregunta. Puedo responder sobre este partido: qui
 
 const CHQ=["¿Es más probable que gane el local o que empaten?","¿Más de 0.5 goles?","¿Ambos marcan?","¿Cuál es la mayor probabilidad?","¿Qué aprendizajes se aplican?"];
 function chatLog(k){const L=CHAT[k]||[];let fx=false;L.forEach((x,i)=>{if(x.r==="a"&&/\d+\/100|\bde 70\b|\bde 30\b|70 puntos/.test(x.t)&&i>0&&L[i-1].r==="u"&&data){const m=(data.matches||[]).find(y=>mk(y)===k);if(m){try{x.t=chAnswer(m,L[i-1].t).t;fx=true}catch(e){}}}});if(fx)chatSave();return L.length?L.map(x=>`<div class="chm ${x.r}">${x.r==="u"?esc(x.t):x.t+`<span class="chact"><button type="button" data-chcopy>Copiar</button><button type="button" data-chsay>Escuchar</button></span>`}</div>`).join(""):`<p class="src">Preguntá algo puntual de este partido: quién gana, goles, córners, tarjetas o cómo llega cada equipo. Las respuestas salen al instante de los datos del panel.</p>`}
-function chatHtml(m){const k=mk(m),pk="chat|"+k,n=(CHAT[k]||[]).filter(x=>x.r==="u").length;
+function chatHtml(m){if(plNivel()!=="pro")return `<div class="chlk"><span class="chlkt">Preguntale a este partido</span><span class="chlkd">Preguntá lo que quieras: quién gana, goles, córners, tarjetas, cómo llega cada equipo. Respuestas al instante.</span><button type="button" data-plans><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Solo Pro · ${plUsd(PL.precio.pro_usd||9.99)} USD/mes</button></div>`;return chatHtml0(m)}
+function chatHtml0(m){const k=mk(m),pk="chat|"+k,n=(CHAT[k]||[]).filter(x=>x.r==="u").length;
 return `<details class="chat" data-pj="${esc(pk)}"${openPj.has(pk)?" open":""}><summary>Preguntale a este partido <span class="sl" data-chn="${esc(k)}">${n?`${n} pregunta${n>1?"s":""}`:"respuestas al instante"}</span></summary><div class="chlog" data-chlog="${esc(k)}">${chatLog(k)}</div><div class="chq">${chSug(m).map(t=>`<button type="button" data-chq="${esc(t)}" data-chk="${esc(k)}">${esc(t.replace("el local",m.home))}</button>`).join("")}</div><form class="chf" data-chat="${esc(k)}"><input data-chatin="${esc(k)}" maxlength="200" autocomplete="off" placeholder="Ej.: ¿${esc(m.home)} gana o empata?" value="${esc(CHD[k]||"")}" aria-label="Pregunta sobre ${esc(m.home)} vs ${esc(m.away)}"><button type="submit">Preguntar</button></form>${n?`<p class="src"><button type="button" class="rsbtn" data-chclr="${esc(k)}">Borrar el historial de este partido</button></p>`:""}</details>`}
 function chatAsk(k,t){t=String(t||"").trim().slice(0,200);if(!t||!data)return;const m=(data.matches||[]).find(x=>mk(x)===k);if(!m)return;const prev=(CHAT[k]||[]).slice().reverse().find(x=>x.r==="a"&&x.f);let a,fr=null;try{const o=chAnswer(m,t,prev&&prev.f);a=String(o.t).replace(/<b>(\d+) %<\/b>/,(z,n)=>z+`<span class="chbar"><s style="width:${n}%"></s></span>`);fr=o.f}catch(e){a="No pude calcular esa respuesta con los datos de este partido."}
 (CHAT[k]=CHAT[k]||[]).push({r:"u",t,at:Date.now()},Object.assign({r:"a",t:a,at:Date.now()},fr?{f:fr}:{}));chatSave();CHD[k]="";chatPaint(k,true)}
@@ -3595,7 +3632,7 @@ const kick2=()=>{if(dirty&&data&&(near("histsec")||near("eqsec"))){dirty=false;t
 if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))kick2()},{rootMargin:"600px 0px"});setTimeout(()=>{["histsec","eqsec"].forEach(id=>{const el=$(id);if(el)io.observe(el)})},0)}else addEventListener("scroll",kick2,{passive:true});
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-mnav="hist"]');if(t)setTimeout(kick2,350)})}
 
-function detFull(m){const done=m.status==="final",live=isLive(m),f3=done?"":form3(m);return ctx(m)+gapLine(m,gapInfo(m))+(m.info?'<div class="info">'+esc(m.info)+'</div>':"")+(f3?'<div class="mb">'+f3+'</div>':"")+trends(m)+(done?"":plNivel()==="basico"?"":research(m))+proj(m,done,live)+(!done&&plNivel()==="basico"?plProBox():lineup(m,done,live))}
+function detFull(m){const done=m.status==="final",live=isLive(m),f3=done?"":form3(m);return ctx(m)+gapLine(m,gapInfo(m))+(m.info?'<div class="info">'+esc(m.info)+'</div>':"")+proj(m,done,live)+(f3?'<div class="mb">'+f3+'</div>':"")+trends(m)+(done?"":plNivel()==="basico"?"":research(m))+(!done&&plNivel()==="basico"?plProBox():lineup(m,done,live))}
 function plProBox(){return `<div class="plk plkp" role="note"><span class="plt">Pro</span><p>Alineaciones con su efecto en la probabilidad, investigación previa y cara a cara son del plan <b>Pro</b> (${plUsd(PL.precio.pro_usd||9.99)} USD/mes o ${plUsd(PL.precio.anio_usd)} USD/año).</p><div class="ab"><button type="button" data-plans>Pasar a Pro</button></div></div>`}
 function detFullC(m){const done=m.status==="final",live=!done;return execSum(m,done,live)+liveBox(m,done,live)+ctx(m)+(m.info?'<div class="info">'+esc(m.info)+'</div>':"")+proj(m,done,live)+lineup(m,done,live)}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches||!d.matches("details.det")||!d.open||!data)return;const z=d.querySelector(":scope>.detlazy");if(!z)return;const m=(data.matches||[]).find(x=>mk(x)===z.dataset.detk);if(!m)return;try{z.outerHTML=z.dataset.detc?detFullC(m):detFull(m)}catch(x){z.textContent="No se pudo armar el detalle."}},true);
