@@ -25,7 +25,7 @@ Panel de proyecciones de fútbol. Una sola página (`index.html`), datos en `dat
 - Claude: el chat y la lectura de capturas usan `window.claude`, que solo existe dentro de claude.ai. Fuera de ahí → Edge Function de Supabase con la clave de la API de Claude **del lado del servidor**, nunca en el navegador.
 - Hosting: GitHub Pages no admite uso comercial → Cloudflare Pages / Netlify (`web/` ya trae `_headers`).
 - Repo público con `LICENSE` de todos los derechos reservados (decidido: público para que el robot siga cada hora gratis). Hosting en Cloudflare Pages: https://xgolplus.pages.dev/
-- Supabase: `ops/supabase.sql` (cuentas y visitas) → `supabase-2.sql` → `supabase-3.sql` → `supabase-4.sql` (seguridad) → `supabase-5.sql` (plan Plus, ver `SUSCRIPCION.md`) → `supabase-6.sql` → `supabase-7.sql` (panel del dueño) → `supabase-8.sql` (el dueño siempre es Plus). Lo Plus se define en `ops/premium.js`: no sumar campos del análisis a `data.json` sin pasarlos por ahí. La clave en `index.html` es la pública (publishable); la `service_role` jamás va al repo.
+- Supabase: `ops/supabase.sql` (cuentas y visitas) → `supabase-2.sql` → `supabase-3.sql` → `supabase-4.sql` (seguridad) → `supabase-5.sql` (plan Plus, ver `SUSCRIPCION.md`) → `supabase-6.sql` → `supabase-7.sql` (panel del dueño) → `supabase-8.sql` (el dueño siempre es Plus) → `supabase-9.sql` (colaboradores y afiliados). Lo Plus se define en `ops/premium.js`: no sumar campos del análisis a `data.json` sin pasarlos por ahí. La clave en `index.html` es la pública (publishable); la `service_role` jamás va al repo.
 
 ## Skills del repo
 
