@@ -41,4 +41,9 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t("lector: equipos en dos líneas reconocidos con los nombres del panel",f("Bayern Múnich\nBorussia Dortmund\nResultado final\nBayern Múnich\nChelsea FC x Tottenham\nEmpate o Tottenham",[["Bayern Munich","Borussia Dortmund"],["Chelsea","Tottenham Hotspur"]])==="Bayern Munich|Borussia Dortmund|1|;Chelsea|Tottenham Hotspur|X2|");
  t("lector: la selección en la misma línea que la cuota (y 1X leído como IX)",f("Aurora - Independiente Petrolero\nDoble oportunidad\nIX          1.70")==="Aurora|Independiente Petrolero|1X|");
  t("lector: sin partidos no inventa filas",sp("Cuota total 3.14\nApostar",null).length===0)}
+// chat: corrector de tipeo (no toca equipos ni palabras comunes)
+{const i=html.indexOf('const CHVOC='),j=html.indexOf('function chTeamWords(',i);const fx=new Function('chTeamWords',html.slice(i,j)+grab("chLev")+';'+grab("chFix")+';return chFix')(()=>new Set(["bayern","roma"]));
+ t("chat: corrige «quin hzce el primer dizpzro»",fx("quin hzce el primer dizpzro")==="quien hace el primer disparo");
+ t("chat: no cambia nombres de equipos («roma» no pasa a «roja»)",fx("gana la roma")==="gana la roma");
+ t("chat: no cambia palabras comunes («cuotas», «puedo»)",fx("puedo ver las cuotas")==="puedo ver las cuotas")}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
