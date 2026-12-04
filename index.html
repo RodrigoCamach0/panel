@@ -1027,6 +1027,7 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 .pladt{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.pladt button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}.pladt button.on{background:var(--lima);color:#16101f;border-color:transparent}
 .pladks{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:6px 0 14px}.pladk{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--soft)}.pladk b{display:block;font-size:1.4rem}.pladk span{color:var(--mute);font-size:.85rem}
 .pladtb{width:100%;border-collapse:collapse;font-size:.9rem;margin:4px 0 12px}.pladtb th,.pladtb td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.pladtb th{color:var(--mute);font-weight:600}.pladw{max-height:55vh;overflow:auto}.plmsg{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}#pladm{max-width:min(760px,96vw);width:760px}
+.altsec{-webkit-text-security:disc;text-security:disc}
 </style>
 </head>
 <body>
@@ -1060,7 +1061,7 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 <span class="sep"></span>
 <div class="filters frow"><button class="chip" id="favf" type="button" aria-pressed="false">Mis equipos</button>
 <button class="chip" id="gapf" type="button" aria-pressed="false" title="Partidos con una diferencia de nivel marcada entre los equipos">Con desnivel</button>
-<input class="search" id="q" type="search" placeholder="Buscar equipo o liga" aria-label="Buscar equipo o liga"></div>
+<input class="search" id="q" type="search" name="xg-buscar" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Buscar equipo o liga" aria-label="Buscar equipo o liga"></div>
 </div>
 </div>
 </header>
@@ -1080,7 +1081,7 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 <h5 class="alth">Fuente alternativa: API-Football</h5>
 <p>Si ESPN falla o no trae un partido que está por empezar, en juego o recién terminado, el navegador intenta con API-Football usando <b>tu propia clave gratuita</b> (plan gratis: 100 consultas por día). La clave se guarda solo en este navegador: no se publica ni la ve nadie más, y no usa Claude. Se consulta como máximo cada 5 minutos, además de cuando tocas «Actualizar ahora».</p>
 <p class="src">Crea la clave gratis en dashboard.api-football.com (registro con correo) y pégala aquí. football-data.org no sirve para esto: su servidor solo acepta consultas desde páginas locales y el navegador la bloquea en el panel publicado.</p>
-<div class="altf"><label for="altkey">Clave de API-Football</label><input id="altkey" type="password" autocomplete="off" spellcheck="false" placeholder="Pega tu clave"><button type="button" id="altsave">Guardar y probar</button><button type="button" id="altdel" hidden>Quitar clave</button></div>
+<div class="altf"><label for="altkey">Clave de API-Football</label><input id="altkey" class="altsec" type="text" name="xg-apikey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Pega tu clave"><button type="button" id="altsave">Guardar y probar</button><button type="button" id="altdel" hidden>Quitar clave</button></div>
 <p id="altst" class="altst" role="status">Sin clave configurada: solo se usa ESPN.</p></details>
 <div id="fx"><div class="skl" aria-label="Cargando partidos"><i></i><i></i><i></i></div></div>
 </div>
@@ -3105,7 +3106,7 @@ function cdAdd(){document.querySelectorAll(".ex2 .exp").forEach(ex=>{if(ex.datas
 /* paquete 2: barra fija al bajar (logo, búsqueda y hoy) */
 {const top=document.querySelector("header.top"),lg=document.querySelector("header .brand svg");if(top&&"IntersectionObserver" in window){
  const b=document.createElement("div");b.id="sbar";b.setAttribute("aria-label","Barra rápida");
- b.innerHTML='<button type="button" class="sbl" title="Volver arriba" aria-label="Volver arriba">'+(lg?lg.outerHTML:"xGol+")+'</button><input type="search" placeholder="Buscar equipo o liga" aria-label="Buscar equipo o liga"><button type="button" class="sbb sbt">Partidos</button><button type="button" class="sbb sbu">Arriba</button>';
+ b.innerHTML='<button type="button" class="sbl" title="Volver arriba" aria-label="Volver arriba">'+(lg?lg.outerHTML:"xGol+")+'</button><input type="search" name="xg-buscar2" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Buscar equipo o liga" aria-label="Buscar equipo o liga"><button type="button" class="sbb sbt">Partidos</button><button type="button" class="sbb sbu">Arriba</button>';
  document.body.appendChild(b);const inp=b.querySelector("input"),q=$("q");
  inp.addEventListener("input",()=>{if(!q)return;q.value=inp.value;q.dispatchEvent(new Event("input",{bubbles:true}));const f=$("fx");if(f){const y=(f.closest("section")||f).getBoundingClientRect().top+scrollY-60;if(scrollY<y)scrollTo({top:y,behavior:"smooth"})}});
  if(q)q.addEventListener("input",()=>{if(document.activeElement!==inp)inp.value=q.value});
