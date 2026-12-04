@@ -1092,7 +1092,7 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 <section class="band" id="shotsec">
 <div class="wrap">
 <h2 class="sec">Analizar un screenshot de partidos</h2>
-<p class="lead">Pega, arrastra o sube una captura con varios partidos y sus condiciones. Claude lee la imagen, tú confirmas o corriges lo leído, y el panel calcula la probabilidad de cada condición y de que se cumpla toda la secuencia, con su propio modelo.</p>
+<p class="lead">Pega, arrastra o sube una captura con varios partidos y sus condiciones. El panel lee la imagen en tu navegador, gratis; vos confirmás o corregís lo leído, y el panel calcula la probabilidad de cada condición y de que se cumpla toda la secuencia, con su propio modelo.</p>
 <div id="shotbox"></div>
 </div>
 </section>
@@ -1683,14 +1683,14 @@ switch(t){case"1":ok=x>y;break;case"X":ok=x===y;break;case"2":ok=y>x;break;case"
 case"tot_over":ok=x+y>n;break;case"tot_under":ok=x+y<n;break;case"home_over":ok=x>n;break;case"away_over":ok=y>n;break;case"home_under":ok=x<n;break;case"away_under":ok=y<n;break;
 case"btts_yes":ok=x>0&&y>0;break;case"btts_no":ok=!(x>0&&y>0);break;default:return null}if(ok)P+=v}return{p:P/T,live:!!live}}
 function shotUI(){const box=$("shotbox");if(!box)return;
-box.innerHTML=`<div class="drop" id="shotdrop" tabindex="0"><p><b>Pega (Ctrl+V), arrastra o sube</b> un screenshot con los partidos y las condiciones.</p><p class="src">La imagen se analiza con Claude solo cuando tocas «Leer screenshot». Solo se leen los partidos y las condiciones; el resto de la imagen se ignora.</p><input type="file" id="shotfile" accept="image/*" hidden><button class="more" type="button" id="shotpick">Elegir imagen</button><img id="shotprev" alt="" hidden></div><div class="shact"><button class="btn2" type="button" id="shotread" disabled>Leer screenshot</button><span class="src" id="shotmsg"></span></div><div id="shotrows"></div><div id="shotres"></div>`;
+box.innerHTML=`<div class="drop" id="shotdrop" tabindex="0"><p><b>Pega (Ctrl+V), arrastra o sube</b> un screenshot con los partidos y las condiciones.</p><p class="src">La imagen se lee en tu propio navegador cuando tocás «Leer screenshot»: no se sube a ningún lado. Solo se toman los partidos y las condiciones; montos y cuotas se ignoran.</p><input type="file" id="shotfile" accept="image/*" hidden><button class="more" type="button" id="shotpick">Elegir imagen</button><img id="shotprev" alt="" hidden></div><div class="shact"><button class="btn2" type="button" id="shotread" disabled>Leer screenshot</button><button class="more" type="button" id="shotaddm">Agregar a mano</button><span class="src" id="shotmsg"></span></div><div id="shotrows"></div><div id="shotres"></div>`;
 const set=b=>{if(!b||!/^image\//.test(b.type))return;SHOT.blob=b;const im=$("shotprev");im.src=URL.createObjectURL(b);im.hidden=false;$("shotread").disabled=false;$("shotmsg").textContent="Imagen lista.";};
 $("shotpick").onclick=()=>$("shotfile").click();$("shotfile").onchange=e=>set(e.target.files[0]);
 const d=$("shotdrop");d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("on")});d.addEventListener("dragleave",()=>d.classList.remove("on"));d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("on");set(e.dataTransfer.files[0])});
 document.addEventListener("paste",e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>/^image\//.test(i.type));if(it){set(it.getAsFile());$("shotsec").scrollIntoView({behavior:"smooth"})}});
-$("shotread").onclick=shotRead;}
+$("shotread").onclick=shotRead;$("shotaddm").onclick=()=>{SHOT.rows.push({home:"",away:"",date:"",time:"",condition:"",type:"1",line:"",unclear:""});shotRows();$("shotmsg").textContent="Escribí los equipos como figuran en el panel y elegí la condición.";};}
 async function shotRead(){const msg=$("shotmsg");let sample=null;try{sample=await claude.use("sample")}catch(e){}
-if(!sample){return shotFn()}
+if(!sample){return shotOCR()}
 let lim={};try{lim=await sample.limits()}catch(e){}if(!lim.images){msg.textContent="Esta vista no permite enviar imágenes a Claude.";return}
 $("shotread").disabled=true;msg.textContent="Leyendo el screenshot…";
 const prompt=`Eres un lector de capturas de pantalla de partidos de fútbol. Extrae CADA partido y la condición que aparece para él. Ignora montos de dinero, cuotas, "posible ganancia" y botones. Devuelve SOLO JSON con esta forma: {"items":[{"home":"equipo local tal como aparece","away":"equipo visitante","date":"DD/MM/AAAA o vacío","time":"HH:MM o vacío","condition":"la condición tal como aparece (texto)","type":"uno de: 1, X, 2, 1X, X2, 12, tot_over, tot_under, home_over, away_over, home_under, away_under, btts_yes, btts_no, other","line":número de la línea si la hay (ej. 0.5, 2.5) o null,"unclear":"qué no se ve claro, o vacío"}]}. Reglas: "Doble oportunidad 1X" es 1X; "Total de goles del <equipo>: Más de 0.5" es home_over o away_over según si ese equipo es local o visitante, con line 0.5; "Más de 2.5 goles" es tot_over con line 2.5; "Ambos equipos marcan: Sí" es btts_yes. Si una condición no encaja, usa "other". No inventes nada que no se vea.`;
@@ -1699,6 +1699,64 @@ SHOT.rows=items.map(x=>({home:String(x.home||""),away:String(x.away||""),date:St
 msg.textContent=SHOT.rows.length?`Encontré ${SHOT.rows.length} partido${SHOT.rows.length>1?"s":""}. Revisá y corregí si algo está mal, y tocá «Calcular».`:"No encontré partidos en la imagen. Prueba con una captura más nítida.";shotRows()}
 catch(e){msg.textContent=e&&e.code==="rate_limited"?"Demasiados pedidos seguidos: esperá un momento y volvé a intentar.":e&&e.code==="not_granted"?"No se dio permiso para usar Claude desde esta página.":"No se pudo leer la imagen. Intenta de nuevo."}
 $("shotread").disabled=false}
+// lee el texto de una captura (OCR) y arma las filas: partido + condición. pairs: [[local,visitante],...] del panel (opcional)
+function shotParse(txt,pairs){
+const N=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9.,+ ]/g," ").replace(/\s+/g," ").trim();
+const T=s=>N(s).replace(/[.,+]/g," ").replace(/\b(fc|cf|club|sc|ac|cd|de|the)\b/g," ").replace(/\s+/g," ").trim();
+const DT=/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b|\b\d{1,2}[.-]\d{1,2}[.-]\d{2,4}\b/,TM=/\b\d{1,2}:\d{2}\b/;
+const MK=/doble oportunidad|ambos (equipos )?(marcan|anotan)|btts|total de goles|\bgoles\b|mas de|menos de|\bover\b|\bunder\b|resultado|1x2|ganador|empate|handicap|tarjeta|corner|tiros|\b1x\b|\bx2\b/;
+const junk=l=>{const n=N(l),r=l.trim().replace(/\s*@?\s*\d+[.,]\d{2}\s*$/,"").replace(/^[il|](?=x\b)/i,"1");if(!r)return true;if(DT.test(r)||TM.test(r))return false;if(/cuota|ganancia|apuesta|importe|monto|pago|retiro|cash ?out|\bbs\b|\busd\b|\bbob\b|combinada|simple|eliminar|borrar/.test(n)||/[$€]/.test(r))return true;return /^[\d.,\s@x×:\/-]+$/i.test(r)&&!/^(1x|x2|12|1|x|2)$/i.test(r)};
+const has=(t,x)=>{if(!x)return false;if((" "+t+" ").includes(" "+x+" "))return true;return x.split(" ").some(w=>w.length>=5&&t.includes(w))};
+const clean=l=>l.replace(DT," ").replace(TM," ").replace(/\s*@?\s*\d+[.,]\d{2}\s*$/," ").replace(/@/g," ").replace(/\s+/g," ").trim();
+const known=s=>{if(!pairs)return null;const t=T(s);for(const p of pairs){const a=T(p[0]),b=T(p[1]);if(a&&b&&a!==b&&has(t,a)&&has(t,b))return{home:p[0],away:p[1]}}return null};
+const generic=s=>{const m=s.match(/^(.*?[a-zà-ÿ].*?)\s+(?:-|–|—|vs\.?|v\.?|x)\s+(.*?[a-zà-ÿ].*?)$/i);if(!m)return null;const a=m[1].trim(),b=m[2].trim();
+ if(MK.test(N(s))||/\d[.,]5/.test(s)||a.replace(/[^a-zà-ÿ]/gi,"").length<3||b.replace(/[^a-zà-ÿ]/gi,"").length<3)return null;return{home:a,away:b}};
+const L=String(txt||"").split(/\r?\n/).map(l=>l.replace(/[|_~«»"“”]+/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+const it=[];for(let i=0;i<L.length;i++){const l=L[i];if(junk(l))continue;const dt=(l.match(DT)||[""])[0],tm=(l.match(TM)||[""])[0],c=clean(l);
+ let hd=known(c)||(MK.test(N(c))?null:generic(c));
+ if(!hd&&i+1<L.length&&!MK.test(N(c))&&!MK.test(N(L[i+1]))&&!junk(L[i+1])&&!known(clean(L[i+1]))&&!generic(clean(L[i+1]))){const j=known(c+" "+clean(L[i+1]));if(j){hd=j;i++}}
+ if(hd){it.push({k:"h",home:hd.home,away:hd.away,date:dt,time:tm});continue}
+ if(!c){if((dt||tm)&&it.length){const p=it[it.length-1];if(p.k==="h"){p.date=p.date||dt;p.time=p.time||tm}}continue}
+ it.push({k:"c",t:[c],date:dt,time:tm})}
+const hi=it.findIndex(x=>x.k==="h"),ci=it.findIndex(x=>x.k==="c");if(hi<0)return[];
+const before=ci>=0&&ci<hi,G=[];let cur=null,pend=[];
+for(const x of it){if(x.k==="h"){if(before){cur={h:x,c:pend};pend=[];G.push(cur)}else{cur={h:x,c:[]};G.push(cur)}}else if(before)pend.push(x);else if(cur)cur.c.push(x)}
+if(before&&pend.length&&G.length)G[G.length-1].c.push(...pend);
+const cls=(raw,hd)=>{const t=N(raw).replace(DT," ").replace(TM," ").replace(/\b[il]x\b/g,"1x"),th=T(hd.home),ta=T(hd.away),hh=has(T(raw),th),ha=has(T(raw),ta);
+ const m=t.match(/(\d+)[.,](\d)/),line=m?m[1]+"."+m[2]:"";
+ if(/ambos (equipos )?(marcan|anotan)|btts/.test(t))return{type:/\bno\b/.test(t)?"btts_no":"btts_yes",line:""};
+ if(/tarjeta|corner|tiros|handicap|primer tiempo|1er tiempo|mitad|minuto|jugador|marca en cualquier|exacto/.test(t))return{type:"other",line};
+ if(/doble oportunidad|\b1x\b|\bx2\b|\b12\b/.test(t)||(/\bo\b/.test(t)&&(/empate/.test(t)||hh&&ha))){
+  if(/\b1 ?x\b/.test(t))return{type:"1X",line:""};if(/\bx ?2\b/.test(t))return{type:"X2",line:""};if(/\b12\b/.test(t))return{type:"12",line:""};
+  if(/empate/.test(t)&&hh&&!ha)return{type:"1X",line:""};if(/empate/.test(t)&&ha&&!hh)return{type:"X2",line:""};if(hh&&ha)return{type:"12",line:""};return{type:"other",line:""}}
+ const ov=/mas de|\bover\b|\+ ?\d/.test(t),un=/menos de|\bunder\b/.test(t);
+ if((ov||un)&&line){const w=ov?"over":"under";if(hh&&!ha)return{type:"home_"+w,line};if(ha&&!hh)return{type:"away_"+w,line};return{type:"tot_"+w,line}}
+ if(/\bempate\b/.test(t)&&!hh&&!ha)return{type:"X",line:""};
+ if(/resultado|1x2|ganador|gana|final|\b1\b|\bx\b|\b2\b/.test(t)||hh!==ha){if(hh&&!ha)return{type:"1",line:""};if(ha&&!hh)return{type:"2",line:""};
+  const s=t.replace(/resultado( final)?|1x2|ganador( del partido)?|tiempo reglamentario/g," ").trim();if(/^1$/.test(s))return{type:"1",line:""};if(/^x$/.test(s))return{type:"X",line:""};if(/^2$/.test(s))return{type:"2",line:""}}
+ return{type:"other",line}};
+const rows=[];for(const g of G){const hd=g.h,cs=[];
+ for(const c of g.c){const p=cs[cs.length-1];if(p&&(cls(p.t.join(" "),hd).type==="other"||cls(c.t.join(" "),hd).type==="other"))p.t.push(...c.t),p.date=p.date||c.date,p.time=p.time||c.time;else cs.push({t:[...c.t],date:c.date,time:c.time})}
+ if(!cs.length)cs.push(null);
+ for(const c of cs){const raw=c?c.t.join(" · "):"",k=c?cls(raw,hd):{type:"other",line:""};
+  rows.push({home:hd.home,away:hd.away,date:hd.date||(c&&c.date)||"",time:hd.time||(c&&c.time)||"",condition:raw,type:k.type,line:k.line,unclear:c?"":"No se leyó la condición"})}}
+return rows}
+// lector gratis: la imagen se lee en el navegador con Tesseract (ocr/), sin servidor ni clave
+let OCRW=null;
+async function shotPrep(b){const bm=await createImageBitmap(b),sc=bm.width<1400?Math.min(2.5,1800/bm.width):1,cv=document.createElement("canvas");cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);
+const x=cv.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(bm,0,0,cv.width,cv.height);const im=x.getImageData(0,0,cv.width,cv.height),d=im.data;let s=0;
+for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2];d[i]=d[i+1]=d[i+2]=g;s+=g}if(s/(d.length/4)<128)for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=255-d[i];x.putImageData(im,0,0);return cv}
+async function shotOCR(){const msg=$("shotmsg"),btn=$("shotread");btn.disabled=true;
+try{msg.textContent="Preparando el lector… (la primera vez baja unos 6 MB)";const base=new URL("ocr/",location.href).href;
+if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement("script");s.src=base+"tesseract.min.js";s.onload=ok;s.onerror=()=>no(new Error("carga"));document.head.appendChild(s)});
+if(!OCRW)OCRW=await window.Tesseract.createWorker("spa",1,{workerPath:base+"worker.min.js",corePath:base+"core",langPath:base+"lang",workerBlobURL:false,logger:m=>{if(m&&m.status==="recognizing text")msg.textContent=`Leyendo el screenshot… ${Math.round((m.progress||0)*100)} %`}});
+msg.textContent="Leyendo el screenshot…";const cv=await shotPrep(SHOT.blob),r=await OCRW.recognize(cv),txt=(r&&r.data&&r.data.text)||"";
+const pairs=(data.matches||[]).filter(m=>m.status!=="final"||Date.now()-kick(m)<6*3600e3).map(m=>[m.home,m.away]);
+SHOT.rows=shotParse(txt,pairs).map(x=>({...x,type:condTypes.some(c=>c[0]===x.type)?x.type:"other"}));
+msg.textContent=SHOT.rows.length?`Encontré ${SHOT.rows.length} condici${SHOT.rows.length>1?"ones":"ón"}. El lector gratis puede confundir alguna letra: revisá, corregí y tocá «Calcular».`:"No reconocí partidos en la imagen. Probá con una captura más nítida o agregalos a mano.";shotRows()}
+catch(e){msg.textContent="No se pudo leer la imagen en este navegador. Podés agregar los partidos a mano."}
+finally{btn.disabled=false}}
+// lectura con Claude desde Supabase (queda para cuando se active la función "claude"; hoy se usa el lector gratis)
 async function shotFn(){const msg=$("shotmsg");if(!window.__sbfn){msg.textContent="La lectura de capturas no está disponible en esta vista.";return}
 $("shotread").disabled=true;msg.textContent="Leyendo el screenshot…";
 try{const b=SHOT.blob,tipo=/^image\/(png|jpeg|webp|gif)$/.test(b.type)?b.type:"image/png";if(b.size>3.3e6){msg.textContent="La imagen pesa más de 3 MB: recortala o mandá una captura más chica.";return}
@@ -2094,7 +2152,7 @@ function plDraw(){const d=plDlg("pld"),s=plSes(),p=PL.plan||{},P=PL.precio;let x
    x+=`<h3>Pagá con Yape</h3>${plPasos(2)}<div class="plq"><img src="img/yape-qr.png" alt="QR de Yape para pagar xGol+ Plus" width="240" height="240"><div>
 <p class="plmonto">Pagá exactamente <b>${M.bs?M.bs+" Bs":plUsd(M.usd)+" USD al paralelo"}</b></p>
 <p><b>1.</b> Escaneá el QR con tu app de Yape (o la de tu banco) y poné el monto completo: <b>${M.bs?M.bs+" Bs":""}</b>.</p>
-<p><b>2.</b> En el detalle o glosa del pago escribí:<br><code class="pldet">${plEsc(det)}</code> <button type="button" class="sec plcp" data-plcp="${plEsc(det)}">Copiar</button></p>
+<p><b>2.</b> En el detalle o glosa del pago escribí esto (tu plan y el correo con el que entraste, para encontrar tu pago):<br><code class="pldet">${plEsc(det)}</code> <button type="button" class="sec plcp" data-plcp="${plEsc(det)}">Copiar</button></p>
 <p><b>3.</b> Cuando termines, escribí el número de operación que te da Yape y tocá «Ya pagué».</p>
 <form data-plpay><input id="plop" required minlength="3" maxlength="60" placeholder="Número de operación" autocomplete="off" inputmode="numeric"><button type="submit"${PL.busy?" disabled":""}>Ya pagué</button></form>
 <p class="am">Revisamos el pago y activamos tu Plus, normalmente el mismo día. Te avisamos en el panel.</p></div></div><div class="ab"><button type="button" class="sec" data-plback>Volver</button></div>`}}
@@ -2107,7 +2165,7 @@ function plDraw(){const d=plDlg("pld"),s=plSes(),p=PL.plan||{},P=PL.precio;let x
 <div class="plc plp"><h4>Plus</h4><ul><li>Análisis completo de <b>todos</b> los partidos: marcador probable, goles, córners y tarjetas esperados, alineaciones, previa y forma</li><li>Leer capturas: 10 por día</li><li>${P.prueba_dias} días de prueba gratis, una vez por cuenta</li></ul></div></div>
 <div class="ab"><button type="button" data-plnext>Continuar con ${plNombre(PL.planSel)}</button>${p.prueba_disponible?`<button type="button" class="sec" data-pltry${PL.busy?" disabled":""}>Probar ${P.prueba_dias} días gratis</button>`:""}</div>`}
  if(PL.msg)x+=`<p class="amsg" role="status">${plEsc(PL.msg)}</p>`;
- x+=`<p class="am">Para cancelar no hace falta hacer nada. Si pagaste por error, <a href="#" data-ct>escribinos</a> dentro de los 7 días y te devolvemos el pago. Es análisis estadístico: no es un servicio de apuestas y no garantiza resultados. <a href="terminos.html" target="_blank" rel="noopener">Términos</a>.</p>`;
+ x+=`<p class="am">Para cancelar no hace falta hacer nada. Si pagaste por error, <a href="#" data-ct>escribinos</a> o mandá un correo a <a href="mailto:xgolplus.soporte@gmail.com">xgolplus.soporte@gmail.com</a> dentro de los 7 días y te devolvemos el pago. Es análisis estadístico: no es un servicio de apuestas y no garantiza resultados. <a href="terminos.html" target="_blank" rel="noopener">Términos</a>.</p>`;
  x+=`<div class="ab">${p.admin?`<button type="button" class="sec" data-pladm>Administrar pagos</button>`:""}<button type="button" class="sec" data-plclose>Cerrar</button></div>`;
  d.innerHTML=x;const im=d.querySelector(".plq img");if(im)im.onerror=()=>{const q=document.createElement("p");q.className="amsg";q.textContent="El QR todavía no está cargado. Escribinos y te lo mandamos.";im.replaceWith(q)};return d}
 function plOpen(paso){PL.msg="";PL.paso=paso||"";const d=plDraw();if(!d.open)d.showModal();plAjustes().then(()=>{if(d.open)plDraw()});if(plSes())plLoad(true).then(()=>{if(d.open&&!PL.busy)plDraw()})}
