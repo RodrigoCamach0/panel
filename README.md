@@ -4,8 +4,8 @@
 
 ### Proyecciones de fútbol con estadística de verdad, en vivo y con historial público.
 
-[![Abrir xGol+](https://img.shields.io/badge/▶_Abrir_xGol+-3B1A8C?style=for-the-badge)](https://rodrigocamach0.github.io/panel/)
-[![Historial de efectividad](https://img.shields.io/badge/Historial_público-C6FF3D?style=for-the-badge&labelColor=3B1A8C)](https://rodrigocamach0.github.io/panel/efectividad.html)
+[![Abrir xGol+](https://img.shields.io/badge/▶_Abrir_xGol+-3B1A8C?style=for-the-badge)](https://xgolplus.pages.dev/)
+[![Historial de efectividad](https://img.shields.io/badge/Historial_público-C6FF3D?style=for-the-badge&labelColor=3B1A8C)](https://xgolplus.pages.dev/efectividad.html)
 ![Se instala en el teléfono](https://img.shields.io/badge/App_instalable-ffd21f?style=for-the-badge)
 
 <img src="ops/static/img/panel-escritorio.jpg" alt="xGol+ en la computadora" width="68%">&nbsp;
@@ -44,7 +44,7 @@ Los datos se actualizan solos cada hora.
 
 xGol+ es **análisis estadístico e información**. No es un servicio de apuestas, no recomienda jugar y no garantiza ningún resultado: el fútbol siempre puede sorprender.
 
-[Términos de uso](https://rodrigocamach0.github.io/panel/terminos.html) · [Privacidad](https://rodrigocamach0.github.io/panel/privacidad.html)
+[Términos de uso](https://xgolplus.pages.dev/terminos.html) · [Privacidad](https://xgolplus.pages.dev/privacidad.html)
 
 ## Contacto
 

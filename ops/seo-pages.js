@@ -2,7 +2,7 @@
 // Las llama build-web.js; escriben en web/liga/, web/partido/ y regeneran web/sitemap.xml.
 const fs=require('fs'),path=require('path');
 module.exports=function(root,out){
- const D=JSON.parse(fs.readFileSync(path.join(root,'data.json'),'utf8')),SITE='https://rodrigocamach0.github.io/panel/';
+ const D=JSON.parse(fs.readFileSync(path.join(root,'data.json'),'utf8')),SITE='https://xgolplus.pages.dev/';
  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
  const slug=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ñ/g,'n').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  const DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];

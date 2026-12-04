@@ -115,13 +115,26 @@ jobs:
           npx -y wrangler@3 pages project create "$CF_PROJECT" --production-branch=main >/dev/null 2>&1 || true
           npx -y wrangler@3 pages deploy web --project-name="$CF_PROJECT" --branch=main --commit-dirty=true
 
+      - name: Armar la redirección de GitHub Pages a la dirección principal
+        if: steps.destino.outputs.github_pages == 'true' && env.CF_TOKEN != '' && env.SITE_URL != ''
+        run: |
+          # con Cloudflare, el enlace viejo (github.io/panel/...) lleva a la misma página en la dirección principal
+          mkdir -p redir
+          for f in index.html 404.html; do cat > "redir/$f" <<HTML
+          <!doctype html><html lang="es"><head><meta charset="utf-8"><title>xGol+</title><meta name="robots" content="noindex">
+          <link rel="canonical" href="$SITE_URL"><meta http-equiv="refresh" content="0;url=$SITE_URL">
+          <script>location.replace("$SITE_URL"+location.pathname.replace(/^\/panel\/?/,"")+location.search+location.hash)</script>
+          </head><body><p>xGol+ se mudó a <a href="$SITE_URL">$SITE_URL</a></p></body></html>
+          HTML
+          done
+
       - uses: actions/configure-pages@v5
         if: steps.destino.outputs.github_pages == 'true'
 
       - uses: actions/upload-pages-artifact@v3
         if: steps.destino.outputs.github_pages == 'true'
         with:
-          path: web
+          path: ${{ (env.CF_TOKEN != '' && env.SITE_URL != '') && 'redir' || 'web' }}
 
   publicar:
     needs: actualizar
