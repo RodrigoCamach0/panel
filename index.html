@@ -1100,6 +1100,14 @@ html:not(.dueno) .solo-dueno{display:none!important}
 @keyframes xgPulse{0%,100%{box-shadow:0 0 0 6px color-mix(in srgb,var(--lima) 18%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--lima) 6%,transparent)}}
 @media (max-width:900px){.mpx.mpxl{grid-template-columns:auto 1fr;padding:14px}.mpxl .mpxa{grid-column:1/-1}.mpxl .mpxf{font-size:26px}}
 .plkb{color:var(--acc)}
+.pjlk{border-top:1px solid var(--line);padding:12px 18px 16px}
+.pjlkh{font-size:15px;margin-bottom:10px}.pjlkh b{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.pjlkb{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--lima) 55%,transparent);background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--lima) 16%,transparent),transparent 55%),linear-gradient(135deg,#2a1266,#1a0f3d);color:#fff}
+.pjlkb .mpxi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--lima);color:#1F0D52}
+.pjlkb .mpxi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pjlkb p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#d8cff5}
+.pjlkb .mpxc{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--lima);color:#1F0D52;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+@media (max-width:760px){.pjlkb{grid-template-columns:auto 1fr}.pjlkb .mpxc{grid-column:1/-1}}
 .chlk{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
 .chlk .chlkt{font-weight:700}
 .chlk .chlkd{grid-column:1;font-size:13px;color:var(--mute)}
@@ -1669,7 +1677,10 @@ ph.xg=+lh;pa.xg=+la;const lx=R0&&R0.lx,lr=lx&&(lx.notes||[]).some(n=>n[2]!==0)&&
 return{fH,fA,dp,cf,cfn,orig,lr,lx:lx?(lx.notes||[]).filter(n=>n[2]!==0).map(n=>n[0]):[]}}
 // tarjetas esperadas ya recalibradas: alimentan la variable de mayor probabilidad
 function cardsCal(m,lh,la,R0){const B=baseStats(m);if(!pjNum(B.ph.cards)||!pjNum(B.pa.cards))return null;statCal(m,lh,la,R0,B.ph,B.pa);return Math.round((+B.ph.cards+ +B.pa.cards)*1000)/1000}
-function proj(m,done,live){
+function proj(m,done,live){if(plMpxLocked(m,done))return plProjLock(m);return proj0(m,done,live)}
+function plProjLock(m){const P=PL.precio,q=m.pred&&m.pred.H!=null?m.pred:null,f=q?[["H",+q.H,"gana "+m.home],["D",+q.D,"empate"],["A",+q.A,"gana "+m.away]].sort((a,b)=>b[1]-a[1])[0]:null;
+ return `<div class="pjlk"><div class="pjlkh"><b>Pronóstico completo</b></div><div class="pjlkb"><span class="mpxi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><b>El análisis de xGol+ para este partido</b><p>Marcador probable, guion del partido, escenarios, la jugada más probable y cómo la ajustan los aprendizajes de cada liga. Lo calcula xGol+ con todos los partidos que analiza.</p></div><button type="button" class="mpxc" data-plans>Ver con Básico desde ${plUsd(P.mes_usd)} USD/mes</button></div></div>`}
+function proj0(m,done,live){
 const P=m.projection||{},BS=baseStats(m),ph=BS.ph,pa=BS.pa;let fromTS=BS.fromTS;
 const TSA=data.teamStats||{};
 let auto=false;
@@ -1944,7 +1955,7 @@ const s1=q.score,sorted=cells.slice().sort((a,b)=>b[2]-a[2]),s2c=sorted.find(c=>
 const ini=lh>=la*1.25?m.home:la>=lh*1.25?m.away:null,open=q.O>=0.55?"abierto":q.O<=0.42?"cerrado y de pocas ocasiones":"de ritmo medio";
 const guion=`${live?`En juego (${sc[0]}-${sc[1]}): `:""}${ini?`${ini} debería llevar la iniciativa`:"Ninguno tiene una ventaja clara de iniciativa"}; partido ${open} (3 o más goles: ${pc(q.O)}%, ambos marcan: ${pc(q.B)}%).`;
 const DS=["dom","lun","mar","mié","jue","vie","sáb"],dd=new Date(m.date+"T12:00:00Z"),fecha=`${DS[dd.getUTCDay()]} ${String(dd.getUTCDate()).padStart(2,"0")}/${String(dd.getUTCMonth()+1).padStart(2,"0")}/${dd.getUTCFullYear()} · ${hT(m)} ${tzShort()}`;
-const man=MARKS[mk(m)]||"",estado=man||"PENDIENTE";
+const man=plRolDe()==="dueno"?MARKS[mk(m)]||"":"",estado=man||"PENDIENTE";
 cards.push({m,G,mj,inter,team,R,outs,s1,s2,pS,guion,fecha,estado,lh,la,cells,okCell})}
 // sugerencias: quitar o cambiar condiciones, recalculando el partido completo
 const altOf=c=>{const a={"1":["1X",""],"2":["X2",""],"X":["1X",""],"12":["1X",""],"btts_yes":["tot_over","1.5"]}[c.t];if(a)return{t:a[0],line:a[1]};if(/_over$/.test(c.t)&&+c.line>=1)return{t:c.t,line:String(+c.line-1)};if(/_under$/.test(c.t))return{t:c.t,line:String(+c.line+1)};return null};
@@ -2466,7 +2477,7 @@ else if(q.O>=0.6)risk=`Partido abierto (3 o más goles: ${pc(q.O)} %): ${undT} p
 else if(q.O<=0.42)risk=`Partido cerrado (3 o más goles: ${pc(q.O)} %): si ${favT||"ninguno"} no convierte temprano, el empate gana peso.`;
 else risk=`Que ${undT||"cualquiera"} aguante el arranque: si llega igualado al descanso, el pronóstico se complica.`;
 // estado
-const g=done&&m.pred?grade(m):null,k=mk(m),man=MARKS[k]||"",auto=g?(g.main?"ACERTADA":"FALLADA"):"PENDIENTE",st=man||auto;
+const g=done&&m.pred?grade(m):null,k=mk(m),man=plRolDe()==="dueno"?MARKS[k]||"":"",auto=g?(g.main?"ACERTADA":"FALLADA"):"PENDIENTE",st=man||auto;
 const pr=q.fav==="H"?q.H:q.fav==="A"?q.A:q.D;
 const PF=m.pred&&m.pred.lh!=null&&(done||inPlay)?m.pred:null,TSx=((data.teamStats||{})[m.comp])||{},th2=TSx[H],ta2=TSx[A],cmx=PF?(PF.cm!=null?PF.cm:null):(th2&&ta2&&pjNum(th2.cards)&&pjNum(ta2.cards)?cardsCal(m,L[0],L[1],R):null);
 const TVx=PF?tvFrozen(m,PF).top:topVarM(m,L[0],L[1]).top,scF=done?String(m.score||"").split("-").map(Number):null,tvOk=scF&&scF.length===2&&!isNaN(scF[0])&&TVx.ok?TVx.ok(scF[0],scF[1],m.stats):null;
@@ -2474,8 +2485,8 @@ try{umbChk(m,TVx,done,inPlay)}catch(e){}const QF=(()=>{try{return qConf(m,TVx)}c
 return `<div class="ex2"><div class="exh"><span class="exd">${esc(H)} vs ${esc(A)} · ${esc(fecha)}${m.pred&&m.pred.at&&frzT(m.pred.at)?` <span class="frz" title="El pronóstico quedó guardado antes del partido y no se cambia después: así se califica de forma honesta.">Congelado ${esc(frzT(m.pred.at))}</span>`:""}</span><span class="gr ${st==="ACERTADA"?"ok":st==="FALLADA"?"ko":"pd"}">${st}</span></div>
 ${wxRow(m)}${frmRow(m)}<p class="exl">${esc(lect)}</p>
 <div class="lpb${inPlay?"":" pb0"}" title="${inPlay?"Probabilidad ahora":"Probabilidad"}: gana ${esc(H)} ${pc(q.H)} %, empate ${pc(q.D)} %, gana ${esc(A)} ${pc(q.A)} %"><s style="width:${pc(q.H)}%"></s><s style="width:${pc(q.D)}%"></s><s style="width:${pc(q.A)}%"></s></div><div class="exp"><span class="${q.fav==="H"?"on":""}"><b>${pc(q.H)}%</b>${esc(shortN(H))}</span><span class="${q.fav==="D"?"on":""}"><b>${pc(q.D)}%</b>Empate</span><span class="${q.fav==="A"?"on":""}"><b>${pc(q.A)}%</b>${esc(shortN(A))}</span><span class="sc"><b>${q.score[0]}-${q.score[1]}${s2x?` <i>o</i> ${s2x.s[0]}-${s2x.s[1]}`:""}</b>${inPlay?"final probable":P0?"se pronosticó":"marcadores"}</span>${plMpxLocked(m,done)?plMpxBox():`<span class="mpx${tvOk===true?" ok":tvOk===false?" ko":""}" title="${esc(TVx.l)} ${pc(TVx.p)} %"><b>${pc(TVx.p)}%</b>${esc(TVx.l)}${done||inPlay?(tvOk===true?" ✓":tvOk===false?" ✗":" (previa)"):""}<small class="mpl">mayor probabilidad${QF?` · confianza ${QF.lvl}`:""}</small></span>`}</div>
-${failTxt(m,g,q)}${lgEff(m)}<p class="exr"><b>Riesgo principal:</b> ${esc(risk)}</p>
-${(()=>{const fu=[m.espn||m.stats?"marcadores y estadísticas de ESPN":"",m.lineups&&m.lineups.xi?"alineaciones de "+(m.lineups.xi.src||"FotMob"):"",m.weather?"clima de Open-Meteo":"",(data.standings||{})[m.comp]?"tablas y forma de ESPN y FotMob":""].filter(Boolean);return `<p class="exsrc">Fuentes: ${esc(fu.join(" · ")||"ESPN y FotMob")}. Las probabilidades las calcula xGol+.</p>`})()}<div class="exm"><label>Marcar: <select data-mark="${esc(k)}"><option value=""${!man?" selected":""}>Automático (${auto.toLowerCase()})</option><option value="PENDIENTE"${man==="PENDIENTE"?" selected":""}>Pendiente</option><option value="ACERTADA"${man==="ACERTADA"?" selected":""}>Acertada</option><option value="FALLADA"${man==="FALLADA"?" selected":""}>Fallada</option></select></label>${man?`<span class="src">Marcado por ti (se guarda en este navegador).</span>`:""}</div></div>`}
+${failTxt(m,g,q)}${lgEff(m)}${plMpxLocked(m,done)?`<p class="exr"><b>Riesgo principal:</b> <span class="plkb">🔒 con Básico o Pro</span></p>`:`<p class="exr"><b>Riesgo principal:</b> ${esc(risk)}</p>`}
+${(()=>{const fu=[m.espn||m.stats?"marcadores y estadísticas de ESPN":"",m.lineups&&m.lineups.xi?"alineaciones de "+(m.lineups.xi.src||"FotMob"):"",m.weather?"clima de Open-Meteo":"",(data.standings||{})[m.comp]?"tablas y forma de ESPN y FotMob":""].filter(Boolean);return `<p class="exsrc">Fuentes: ${esc(fu.join(" · ")||"ESPN y FotMob")}. Las probabilidades las calcula xGol+.</p>`})()}<div class="exm solo-dueno"><label>Marcar: <select data-mark="${esc(k)}"><option value=""${!man?" selected":""}>Automático (${auto.toLowerCase()})</option><option value="PENDIENTE"${man==="PENDIENTE"?" selected":""}>Pendiente</option><option value="ACERTADA"${man==="ACERTADA"?" selected":""}>Acertada</option><option value="FALLADA"${man==="FALLADA"?" selected":""}>Fallada</option></select></label>${man?`<span class="src">Marcado por ti (se guarda en este navegador).</span>`:""}</div></div>`}
 function mxTable(m,ph,pa){const ks=PJM.filter(([k])=>pjNum(ph[k])&&pjNum(pa[k])&&varOk(k));if(!ks.length)return"";const fm=(v,k)=>pjFmt(v,k);
 return `<table class="mx"><thead><tr><th></th><th>${esc(m.home)}</th><th>${esc(m.away)}</th><th>Total</th></tr></thead><tbody>${ks.map(([k,t])=>`<tr><td>${esc(t)}${mxBar(ph[k],pa[k],k)}</td><td>${esc(fm(ph[k],k))}</td><td>${esc(fm(pa[k],k))}</td><td>${k==="possession"?"—":esc(fm(+ph[k]+ +pa[k],k))}</td></tr>`).join("")}</tbody></table>`}
 
@@ -2514,6 +2525,8 @@ function fxShort(fx){const box=$("fxmore");if(!fx||!box)return;const A=[...fx.qu
  box.hidden=A.length<=4||!!ui.q;box.classList.toggle("open",!on);$("fxallt").textContent=on?`Ver los ${A.length} partidos`:"Mostrar solo 3";}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#fxall");if(t){const was=FXALL;FXALL=!FXALL;try{fxShort($("fx"))}catch(x){}if(was){const f=$("fx");if(f)(f.closest("section")||f).scrollIntoView({block:"start"})}try{anEv(FXALL?"ver todos los partidos":"ver 3 partidos")}catch(x){}return}
  const g=e.target.closest&&e.target.closest("[data-goto],[data-mego],#heropk");if(g&&!FXALL){FXALL=true;try{fxShort($("fx"))}catch(x){}}},true);
+// enlace directo a los planes (#planes), por ejemplo desde «Cómo funciona»
+if(location.hash==="#planes")setTimeout(()=>{try{plOpen()}catch(e){}},1200);
 function results(){
 const list=(data.results||[]).filter(itemOk).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,24);
 if(!list.length){$("res").innerHTML=`<p class="empty">Sin resultados con estos filtros.</p>`;return}
@@ -3405,7 +3418,7 @@ document.addEventListener("click",e=>{const s=e.target&&e.target.closest&&e.targ
  if(old&&old.dataset.i===String([...ex.children].indexOf(s))){old.remove();s.setAttribute("aria-expanded","false");return}if(old)old.remove();ex.querySelectorAll('[aria-expanded="true"]').forEach(x=>x.setAttribute("aria-expanded","false"));
  const p=document.createElement("p");p.className="exq";p.dataset.i=String([...ex.children].indexOf(s));p.innerHTML=cdTxt(s)+(s.classList.contains("mpx")?calTxt(s):"");ex.after(p);s.setAttribute("aria-expanded","true");try{anEv("explicación: "+(s.classList.contains("mpx")?"mayor probabilidad":s.classList.contains("sc")?"marcadores":"porcentaje"))}catch(x){}});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.matches&&e.target.matches(".ex2 .exp>span")){e.preventDefault();e.target.click()}});
-function cdAdd(){document.querySelectorAll(".ex2 .exp").forEach(ex=>{if(ex.dataset.cd)return;ex.dataset.cd="1";[...ex.children].forEach(s=>{s.tabIndex=0;s.setAttribute("role","button");s.setAttribute("aria-expanded","false");s.title="Tocá para ver qué significa";{const b=(s.querySelector("b")||{}).textContent||"",l=[...s.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(" ").trim(),mp=s.classList.contains("mpx")?"Mayor probabilidad: ":s.classList.contains("sc")?"Marcadores probables: ":"";s.setAttribute("aria-label",mp+b.replace("%"," por ciento")+" "+l+". Tocá para ver qué significa")}})});
+function cdAdd(){document.querySelectorAll(".ex2 .exp").forEach(ex=>{if(ex.dataset.cd)return;ex.dataset.cd="1";[...ex.children].filter(s=>!s.classList.contains("mpxl")).forEach(s=>{s.tabIndex=0;s.setAttribute("role","button");s.setAttribute("aria-expanded","false");s.title="Tocá para ver qué significa";{const b=(s.querySelector("b")||{}).textContent||"",l=[...s.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(" ").trim(),mp=s.classList.contains("mpx")?"Mayor probabilidad: ":s.classList.contains("sc")?"Marcadores probables: ":"";s.setAttribute("aria-label",mp+b.replace("%"," por ciento")+" "+l+". Tocá para ver qué significa")}})});
  const f=document.querySelector("#fx .ex2 .exp");if(f&&!document.querySelector(".exhint")){const t=document.createElement("span");t.className="exhint";t.textContent="Tocá cualquier número para ver qué significa.";f.before(t)}}
 {const fx=$("fx");if(fx&&"MutationObserver" in window){let pend=0;new MutationObserver(()=>{if(pend)return;pend=1;setTimeout(()=>{pend=0;try{cdAdd()}catch(e){}},60)}).observe(fx,{childList:true,subtree:true})}try{cdAdd()}catch(e){}}
 
