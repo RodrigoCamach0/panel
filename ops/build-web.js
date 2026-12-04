@@ -36,12 +36,12 @@ fs.writeFileSync(path.join(out,'_headers'),`/*
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: __CSP__; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
 /embed.html
   ! X-Frame-Options
   ! Content-Security-Policy
-  Content-Security-Policy: base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: __CSP__
 /data.json
   Cache-Control: no-cache
 /data-extra.json
@@ -65,6 +65,16 @@ try{require('./make-icons.js')}catch(e){console.log('íconos: '+e.message)}
 // 7b) dirección propia: con SITE_URL (p. ej. https://xgol.pages.dev/) se cambian los enlaces a rodrigocamach0.github.io/panel en toda la web
 const SITE=(process.env.SITE_URL||'').trim();if(SITE){const nu=SITE.replace(/\/?$/,'/'),host=nu.replace(/^https?:\/\//,'').replace(/\/$/,'');
  const walk=d=>{for(const x of fs.readdirSync(d)){const f=path.join(d,x);if(fs.statSync(f).isDirectory())walk(f);else if(/\.(html|js|css|txt|xml|webmanifest|json)$/.test(x)&&x!=='data.json'){const t=fs.readFileSync(f,'utf8'),r=t.split('https://rodrigocamach0.github.io/panel/').join(nu).split('rodrigocamach0.github.io/panel').join(host);if(r!==t)fs.writeFileSync(f,r)}}};walk(out);console.log('dirección del sitio:',nu)}
+// 7c) política de contenido (CSP): solo scripts propios o con su huella (hash), y conexiones solo a Supabase, ESPN y API-Football.
+//     Se calcula al final porque las huellas dependen del texto final de cada página.
+{const crypto=require('crypto'),hs=new Set(),ev=new Set();
+ const walk=d=>{for(const x of fs.readdirSync(d)){const f=path.join(d,x);if(fs.statSync(f).isDirectory())walk(f);else if(x.endsWith('.html')){const t=fs.readFileSync(f,'utf8');
+  for(const m of t.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)){if(/type=["']?application\/(ld\+)?json/.test(m[1]))continue;hs.add("'sha256-"+crypto.createHash('sha256').update(m[2].replace(/\r\n?/g,'\n'),'utf8').digest('base64')+"'")}
+  for(const m of t.matchAll(/\son[a-z]+="([^"]*)"/g))ev.add("'sha256-"+crypto.createHash('sha256').update(m[1].replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&'),'utf8').digest('base64')+"'")}}};walk(out);
+ const sb='lcvqqmtdeygatosmscxp.supabase.co',script=hs.size+ev.size>80?"'self' 'unsafe-inline'":["'self'",...hs,...(ev.size?["'unsafe-hashes'",...ev]:[])].join(' ');
+ const csp=["default-src 'self'","script-src "+script,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com data:","img-src 'self' data: blob:",
+  "connect-src 'self' https://"+sb+" wss://"+sb+" https://site.api.espn.com https://v3.football.api-sports.io","worker-src 'self'","manifest-src 'self'","base-uri 'self'","object-src 'none'","form-action 'self'","upgrade-insecure-requests"].join('; ');
+ const hf=path.join(out,'_headers');fs.writeFileSync(hf,fs.readFileSync(hf,'utf8').split('__CSP__').join(csp));console.log('CSP: '+hs.size+' scripts y '+ev.size+' atributos con huella')}
 // 8) zip para subir a Netlify: con tar (separadores /), no con Compress-Archive de Windows, que usa \ y Netlify lo rechaza
 try{const zp=path.join(root,'panel-web.zip');if(fs.existsSync(zp))fs.unlinkSync(zp);require('child_process').execFileSync(process.platform==='win32'?'C:/Windows/System32/tar.exe':'tar',['-a','-c','-f',zp,...fs.readdirSync(out)],{cwd:out});console.log('panel-web.zip listo')}catch(e){console.log('No se pudo armar el zip: subí la carpeta web entera.')}
 console.log('web/ lista:',fs.readdirSync(out).join(', '));

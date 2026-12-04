@@ -1,0 +1,6 @@
+# xGol+ · configuración mínima para publicar las Edge Functions con la CLI de Supabase.
+project_id = "lcvqqmtdeygatosmscxp"
+
+[functions.claude]
+# Supabase revisa el JWT antes de llamar a la función: sin sesión iniciada, no entra.
+verify_jwt = true

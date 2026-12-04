@@ -1,0 +1,7 @@
+# Avisos y PR automáticos cuando hay versiones nuevas (o con fallas de seguridad) de las acciones que usa el robot.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
