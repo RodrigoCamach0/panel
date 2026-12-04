@@ -28,4 +28,9 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('plus: la versión pública deja solo 1X2',JSON.stringify(S.matches[0].pred)==='{"H":0.5,"D":0.3,"A":0.2}'&&!S.matches[0].script&&!S.matches[0].lineups&&!S.matches[0].h2h);
  t('plus: la versión pública no lleva promedios ni forma',!S.teamStats&&!S.teamForm&&S.premium===true);
  t('plus: la clave coincide con la del panel',P.key(D.matches[0])==='2026-12-03|Atlético|Otro')}
+// 6) Dólar paralelo: mediana de los mercados, sin ofertas raras
+{const Q=require('./dolar.js');
+ t('dólar: mediana de los ask válidos',Q.cotizar({a:{ask:12.08},b:{ask:12.1},c:{ask:12.2},d:[]})===12.1);
+ t('dólar: descarta una oferta rara (más de 15 % lejos)',Q.cotizar({a:{ask:12},b:{ask:12.2},c:{ask:12.1},d:{ask:30}})===12.1);
+ t('dólar: con menos de 2 mercados no cotiza',Q.cotizar({a:{ask:12}})===null&&Q.cotizar(null)===null)}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
