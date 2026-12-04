@@ -66,7 +66,7 @@ h2{font-size:clamp(32px,4vw,46px);margin-bottom:10px}
 .price{font-family:"Barlow Condensed",sans-serif;font-size:30px;margin:6px 0 12px}
 .plan ul{margin:0 0 16px;padding-left:20px;color:var(--mute)}
 .plan li{margin:4px 0}
-.note{font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}.price small{font-size:16px;color:var(--mute)}.plan ul{flex:1}.plan h3 .note{font-family:inherit;font-size:12px;color:var(--lima,#C6FF3D);margin-left:6px}
 .faq{display:grid;gap:10px}
 .faq details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 18px}
 .faq summary{cursor:pointer;padding:14px 0;font-weight:700}
@@ -85,7 +85,7 @@ footer p{margin:4px 0}
 <p class="lead">Un panel de análisis estadístico que, en cada partido, elige la variable de mayor probabilidad, te dice por qué, muestra si se cumplió y aprende de cada cierre para el próximo.</p>
 <div class="cta"><a class="btn pri" href="index.html">Abrir el panel</a><a class="btn sec" href="#como">Cómo funciona</a>
 <a class="btn sec" href="efectividad.html">Ver la efectividad</a></div>
-<div class="kpis"><div><b>18</b><span>ligas y copas</span></div><div><b>En vivo</b><span>marcadores cada minuto</span></div><div><b>0 cuentas</b><span>funciona en tu navegador</span></div></div>
+<div class="kpis"><div><b>18</b><span>ligas y copas</span></div><div><b>En vivo</b><span>marcadores cada minuto</span></div><div><b>Gratis</b><span>para empezar, sin tarjeta</span></div></div>
 </div>
 <div class="shots"><img src="img/panel-escritorio.jpg" alt="El panel en una computadora: tarjeta de un partido con 1X2, los dos marcadores probables y la variable de mayor probabilidad con su confianza" width="800" height="500"><img class="ph" src="img/panel-telefono.jpg" alt="El panel en un teléfono, con el menú de secciones abajo" width="375" height="812"></div>
 </div>
@@ -135,10 +135,12 @@ footer p{margin:4px 0}
 <section class="band soft">
 <div class="wrap">
 <h2>Planes</h2>
-<p class="sub">Propuesta de lanzamiento.</p>
+<p class="sub">Empezá gratis. Pagás con Yape, sin cobro automático.</p>
 <div class="plans">
-<div class="plan"><h3>Gratis</h3><div class="price">0</div><ul><li>Partidos del día con su variable de mayor probabilidad</li><li>Marcadores en vivo</li><li><a href="efectividad.html">Historial de efectividad</a> público</li></ul><a class="btn sec" style="border-color:var(--line);color:var(--ink)" href="index.html">Empezar</a></div>
-<div class="plan full"><h3>Completo</h3><div class="price">Precio por definir</div><ul><li>Todas las ligas y copas</li><li>Investigación previa, árbitro y contexto</li><li>Chat de cada partido y chat del día</li><li>Equipos, ligas, comparador y calendario</li></ul><span class="note">Suscripción mensual o anual, cuando esté disponible.</span></div>
+<div class="plan"><h3>Gratis</h3><div class="price">0</div><ul><li>Partidos del día con probabilidades 1X2</li><li>Marcadores en vivo</li><li><a href="efectividad.html">Historial de efectividad</a> público</li><li>Con cuenta: 3 análisis por día</li></ul><a class="btn sec" style="border-color:var(--line);color:var(--ink)" href="index.html">Empezar</a></div>
+<div class="plan"><h3>Básico</h3><div class="price">4,99 USD <small>al mes</small></div><ul><li>La jugada más probable de cada partido</li><li>Pronóstico completo: marcador, goles, córners y tarjetas</li><li>Leer capturas: 3 por día</li></ul><a class="btn sec" style="border-color:var(--line);color:var(--ink)" href="index.html#planes">Elegir Básico</a></div>
+<div class="plan full"><h3>Pro <span class="note">recomendado</span></h3><div class="price">9,99 USD <small>al mes</small></div><ul><li>Todo lo del Básico</li><li>Chat de cada partido</li><li>Probabilidad actualizada con las alineaciones confirmadas</li><li>Investigación previa, árbitro y cara a cara</li><li>Leer capturas: 10 por día</li></ul><a class="btn" href="index.html#planes">Elegir Pro</a><span class="note">O Pro anual: 39,99 USD al año (ahorrás 67 %). Prueba de Pro: 7 días gratis, una vez por cuenta.</span></div>
+</div>
 </div>
 </div>
 </section>
