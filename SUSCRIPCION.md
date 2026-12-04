@@ -14,7 +14,7 @@
   - El robot sube esa parte a la tabla `analisis` de Supabase (`ops/subir-analisis.js`).
   - El panel la pide con `ver_analisis()`, que revisa el plan antes de responder.
 - **Pago con Yape, sin cobro automático:**
-  1. El usuario paga con el QR y escribe el número de operación en el panel.
+  1. El usuario paga con el QR y escribe el número de transacción del comprobante en el panel.
   2. Vos lo ves en *Mi cuenta → Pagos de Yape* (o en el aviso amarillo de arriba).
   3. Revisás que el pago llegó en tu app de Yape y tocás «Activar».
   4. Si renueva antes de vencer, los días se suman.
