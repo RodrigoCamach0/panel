@@ -83,7 +83,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13.5px}
 <h2>Cómo se califica</h2>
 <div class="proof">
 <p><b>Qué cuenta.</b> Solo los pronósticos congelados antes del pitazo inicial. Los que se congelaron tarde o se reconstruyeron después aparecen en la tabla con su marca, pero no suman al resumen.</p>
-<p><b>Qué se califica.</b> Tres lecturas que el panel calcula para todos los partidos: el resultado más probable (1, X o 2), si habrá más o menos de 2,5 goles y si marcan los dos equipos. La <b>lectura más firme</b> es la de mayor probabilidad entre esas tres. La variable completa del panel también mira tarjetas, córners y tiros, y se califica dentro del panel.</p>
+<p><b>Qué se califica.</b> Tres lecturas que el panel calcula para todos los partidos: el resultado más probable (1, X o 2), si habrá más o menos de 2,5 goles y si marcan los dos equipos. La <b>mayor probabilidad</b> es la misma que muestra el panel en cada partido: la lectura más probable entre el resultado (1, X o 2), más o menos goles (1,5, 2,5 y 3,5) y si marcan los dos equipos, calculada con los goles esperados congelados antes del partido.</p>
 <p><b>Precisión del resultado (Brier).</b> Mide qué tan cerca estuvieron las probabilidades de 1, X y 2 de lo que pasó: 0 es perfecto y repartir un tercio a cada opción da 0,667. Cuanto más bajo, mejor.</p>
 <p><b>Cómo verificarlo.</b> El robot guarda cada actualización en el repositorio público con fecha y hora. En el <a id="gh" href="#">historial de cambios de data.json</a> se ve cuándo se congeló cada pronóstico, antes de que se jugara el partido. Los partidos anteriores al 3/12/2026 se congelaron en la computadora del autor, antes de que existiera el repositorio.</p>
 <p class="muted">Análisis estadístico, sin garantía de resultados. No es un servicio de apuestas.</p>
@@ -104,6 +104,11 @@ function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function pc(x){return Math.round(x*100)+" %"}
 function num(x,d){return x.toFixed(d).replace(".",",")}
+// la misma «mayor probabilidad» que muestra el panel (topVarL de index.html, sin tarjetas): solo depende de los goles esperados
+function tvl(lh,la,H,A){var f=[1],i,j;for(i=1;i<15;i++)f[i]=f[i-1]*i;function pk(l,k){return Math.exp(-l)*Math.pow(l,k)/f[k]}function le(l,n){var s=0;for(var k=0;k<=n;k++)s+=pk(l,k);return s}
+ var h=0,d=0,a=0,b=0;for(i=0;i<12;i++)for(j=0;j<12;j++){var v=pk(lh,i)*pk(la,j);if(i>j)h+=v;else if(i===j)d+=v;else a+=v;if(i&&j)b+=v}var t=h+d+a,L=lh+la;
+ var V=[{l:"Gana "+H,p:h/t,ok:function(x,y){return x>y}},{l:"Empate",p:d/t,ok:function(x,y){return x===y}},{l:"Gana "+A,p:a/t,ok:function(x,y){return y>x}},{l:"Más de 1,5 goles",p:1-le(L,1),ok:function(x,y){return x+y>=2}},{l:"Más de 2,5 goles",p:1-le(L,2),ok:function(x,y){return x+y>=3}},{l:"Menos de 2,5 goles",p:le(L,2),ok:function(x,y){return x+y<=2}},{l:"Menos de 3,5 goles",p:le(L,3),ok:function(x,y){return x+y<=3}},{l:"Ambos marcan",p:b/t,ok:function(x,y){return x>0&&y>0}},{l:"No marcan los dos",p:1-b/t,ok:function(x,y){return!(x>0&&y>0)}}];
+ V.sort(function(x,y){return y.p-x.p});return V[0]}
 function grade(m){
  var p=m.pred,g=/(\d+)\D+(\d+)/.exec(m.score||"");if(!p||!g)return null;
  var hg=+g[1],ag=+g[2],ko=Date.parse(m.date+"T"+(m.time||"00:00")+":00-04:00"),at=Date.parse(p.at||"");
@@ -114,6 +119,7 @@ function grade(m){
  var G={k:"gol",lab:ov?"Más de 2,5":"Menos de 2,5",p:ov?o:1-o,hit:ov?tot>2:tot<3};
  var B={k:"amb",lab:bs?"Sí":"No",p:bs?b:1-b,hit:bs?both:!both};
  var top=[R,G,B].sort(function(a,b){return b.p-a.p})[0];
+ if(p.lh!=null&&p.la!=null&&isFinite(+p.lh)&&isFinite(+p.la)){var T=tvl(+p.lh,+p.la,m.home,m.away);top={k:"top",lab:T.l,p:T.p,hit:T.ok(hg,ag)}}
  var sc=p.score&&p.score.length===2?p.score:null,scHit=sc&&sc[0]===hg&&sc[1]===ag;
  var oh=act==="1"?1:0,od=act==="X"?1:0,oa=act==="2"?1:0,brier=Math.pow(p.H-oh,2)+Math.pow(p.D-od,2)+Math.pow(p.A-oa,2);
  return{m:m,valid:valid,why:p.rebuilt?"reconstruido":p.late?"congelado tarde":!(at<ko)?"congelado después del inicio":"",onGH:isFinite(at)&&at>=GH_START,R:R,G:G,B:B,top:top,sc:sc,scHit:scHit,brier:brier,ko:ko,at:at};
@@ -132,7 +138,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(fu
  var K=document.getElementById("kpis");
  function kpi(v,l,s){var e=el("div","kpi");e.innerHTML="<b>"+v+"</b><span>"+l+"</span>"+(s?"<small>"+s+"</small>":"");K.appendChild(e)}
  if(V.length){
-  kpi(pc(t.r),"Lectura más firme",t.h+" de "+t.n+" · el panel les daba "+pc(avgTop)+" en promedio");
+  kpi(pc(t.r),"Mayor probabilidad",t.h+" de "+t.n+" · el panel les daba "+pc(avgTop)+" en promedio");
   kpi(pc(re.r),"Resultado más probable",re.h+" de "+re.n);
   kpi(pc(go.r),"Goles (más o menos de 2,5)",go.h+" de "+go.n);
   kpi(pc(am.r),"Ambos marcan",am.h+" de "+am.n);
