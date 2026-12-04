@@ -27,7 +27,9 @@ self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
  const dn=(u.pathname.match(/(data(?:-extra)?[.]json)$/)||[])[1];if(dn){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(dn,cp));return res}).catch(()=>caches.match(dn)));return}
- e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})))});
+ // Cloudflare redirige /x.html a /x: una respuesta redirigida no se puede devolver a una navegación (ERR_FAILED), así que se copia limpia
+ const limpia=res=>res&&res.redirected?res.blob().then(bd=>new Response(bd,{status:res.status,statusText:res.statusText,headers:res.headers})):res;
+ e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})).then(limpia))});
 `);
 // 6b) página para insertar el panel en otros sitios: la misma que index.html, con su propia excepción de cabeceras (abajo)
 try{fs.copyFileSync(path.join(out,'index.html'),path.join(out,'embed.html'))}catch(e){console.log('embed.html: '+e.message)}

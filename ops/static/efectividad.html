@@ -37,7 +37,7 @@ section{padding:28px 0;border-bottom:1px solid var(--line)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 select,input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
-table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}table.simple{min-width:0}table.simple td:last-child{width:45%}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}table.simple{min-width:0}table.simple td:last-child{width:45%}table.simple td.c,table.simple th.c{text-align:center}.fin{display:inline-block;min-width:3.2em;padding:4px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}.pk{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:700;line-height:1.25}.pk.si{background:var(--ok);color:light-dark(#fff,#0c1410)}.pk.no{border:1px solid var(--line);color:var(--mute);font-weight:500}.pk .ic{font-size:1.15em}.pk small{font-weight:600;opacity:.85}tr.hit td:first-child{box-shadow:inset 4px 0 0 var(--ok)}.hits{margin:0 0 18px}.hits h3{margin:0 0 10px;font-size:17px}.hitl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.hc{flex:0 0 230px;scroll-snap-align:start;border:1px solid var(--ok);border-radius:14px;padding:12px 14px;background:var(--soft)}.hc b{display:block}.hc .fin{margin:8px 0;font-size:20px}.hc .pk{font-size:14px}.hc .muted{font-size:13px}
 th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{background:var(--soft);font-weight:600;position:sticky;top:0}
 tr:last-child td{border-bottom:0}
@@ -72,9 +72,10 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13.5px}
 
 <section><div class="wrap">
 <h2>Partido por partido</h2>
-<p class="sub">Los más recientes primero. Al lado de cada partido, lo que el panel veía más probable: ✓ se cumplió · ✗ no se cumplió.</p>
+<p class="sub">Los más recientes primero, con el marcador final y lo que el panel veía más probable antes de empezar: ✓ se cumplió · ✗ no se cumplió.</p>
+<div id="hits" class="hits" hidden><h3>Últimos aciertos</h3><div id="hitl" class="hitl"></div></div>
 <div class="tools"><select id="fl" aria-label="Filtrar por liga"><option value="">Todas las ligas</option></select><input id="fq" type="search" placeholder="Buscar equipo" aria-label="Buscar equipo"></div>
-<div class="tbl"><table class="simple"><thead><tr><th>Partido</th><th>Probabilidad más alta</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="tbl"><table class="simple"><thead><tr><th>Partido</th><th class="c">Final</th><th>Lo más probable según el panel</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="muted" id="cnt"></p>
 </div></section>
 
@@ -117,6 +118,7 @@ function grade(m){
  var oh=act==="1"?1:0,od=act==="X"?1:0,oa=act==="2"?1:0,brier=Math.pow(p.H-oh,2)+Math.pow(p.D-od,2)+Math.pow(p.A-oa,2);
  return{m:m,valid:valid,why:p.rebuilt?"reconstruido":p.late?"congelado tarde":!(at<ko)?"congelado después del inicio":"",onGH:isFinite(at)&&at>=GH_START,R:R,G:G,B:B,top:top,sc:sc,scHit:scHit,brier:brier,ko:ko,at:at};
 }
+function pick(x){var r=x.top===x.B?{hit:x.B.hit,p:x.B.p,lab:"Ambos marcan: "+x.B.lab}:x.top;return '<span class="pk '+(r.hit?"si":"no")+'"><span class="ic">'+(r.hit?"✓":"✗")+"</span>"+esc(r.lab)+" <small>"+pc(r.p)+"</small></span>"}
 function cell(r){return '<span class="'+(r.hit?"ok":"bad")+'">'+(r.hit?"✓":"✗")+"</span> "+esc(r.lab)+' <span class="muted">'+pc(r.p)+"</span>"}
 fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(function(d){
  var all=(d.history||[]).map(grade).filter(Boolean).sort(function(a,b){return b.ko-a.ko});
@@ -151,10 +153,13 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(fu
   all.forEach(function(x){var m=x.m;if(L&&m.comp!==L)return;if(q&&(m.home+" "+m.away).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").indexOf(q)<0)return;n++;
    var tr=el("tr");
    tr.innerHTML="<td><b>"+esc(m.home)+"</b> – <b>"+esc(m.away)+"</b><br><span class=\"muted\">"+esc(m.comp)+" · "+m.date.split("-").reverse().join("/")+" "+esc(m.time||"")+"</span>"+(x.valid?"":'<br><span class="tag">no cuenta: '+esc(x.why)+"</span>")+"</td>"
-    +"<td>"+cell(x.top===x.B?{hit:x.B.hit,p:x.B.p,lab:"Ambos marcan: "+x.B.lab}:x.top)+"</td>";
+    +'<td class="c"><span class="fin">'+esc(m.score||"—")+"</span></td>"
+    +"<td>"+pick(x)+"</td>";
+   if(x.top.hit&&x.valid)tr.className="hit";
    T.appendChild(tr)});
   document.getElementById("cnt").textContent=n+" partidos en la lista.";
  }
+ var H=all.filter(function(x){return x.valid&&x.top.hit}).slice(0,6);if(H.length){document.getElementById("hitl").innerHTML=H.map(function(x){var m=x.m;return '<div class="hc"><b>'+esc(m.home)+" – "+esc(m.away)+'</b><span class="muted">'+esc(m.comp)+" · "+m.date.split("-").reverse().join("/")+'</span><br><span class="fin">'+esc(m.score)+"</span><br>"+pick(x)+"</div>"}).join("");document.getElementById("hits").hidden=false}
  fl.onchange=draw;fq.oninput=draw;draw();
 }).catch(function(){document.getElementById("rango").textContent="No se pudieron cargar los datos. Probá de nuevo en un rato."});
 })();
