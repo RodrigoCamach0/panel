@@ -1708,7 +1708,7 @@ if(status===200){const items=Array.isArray(j.items)?j.items:[];
 SHOT.rows=items.map(x=>({home:String(x.home||""),away:String(x.away||""),date:String(x.date||""),time:String(x.time||""),condition:String(x.condition||""),type:condTypes.some(c=>c[0]===x.type)?x.type:"other",line:x.line==null?"":String(x.line),unclear:String(x.unclear||"")}));
 const quedan=j.limite&&j.usos?Math.max(0,j.limite-j.usos):null;
 msg.textContent=(SHOT.rows.length?`Encontré ${SHOT.rows.length} partido${SHOT.rows.length>1?"s":""}. Revisá y corregí si algo está mal, y tocá «Calcular».`:"No encontré partidos en la imagen. Probá con una captura más nítida.")+(quedan!=null?` Te quedan ${quedan} lecturas hoy.`:"");shotRows();return}
-msg.textContent=status===404?"La lectura de capturas todavía no está activada.":(j&&j.msg)||"No se pudo leer la imagen. Probá de nuevo."}
+msg.textContent=status===404||(status===0&&navigator.onLine!==false)?"La lectura de capturas con Claude todavía no está activada en esta versión. Mientras tanto podés cargar los partidos a mano en la tabla de abajo.":status===0?"Sin conexión: revisá internet y probá de nuevo.":(j&&(j.msg||j.message))||"No se pudo leer la imagen. Probá de nuevo."}
 catch(e){msg.textContent="No se pudo leer la imagen. Probá de nuevo."}finally{$("shotread").disabled=false}}
 function shotRows(){const el=$("shotrows");if(!SHOT.rows.length){el.innerHTML="";return}
 const fms=SHOT.rows.map(r=>findMatch(r.home,r.away)),cnt={};fms.forEach(f=>{if(f){const k=mk(f.m);cnt[k]=(cnt[k]||0)+1}});
