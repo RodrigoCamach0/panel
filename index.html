@@ -589,8 +589,6 @@ body.cmpv #fx .mh{padding:12px 16px 8px}
 .abd dt{font-weight:700;margin-top:8px}
 .abd dd{margin:2px 0 0}
 .abd .draft{color:var(--koc);font-weight:600;font-size:13px}
-#fx article.m{content-visibility:auto;contain-intrinsic-size:auto 460px}
-#fx article.m.mc{contain-intrinsic-size:auto 90px}
 .mnav{display:none}
 @media(max-width:560px){.dgrid{grid-auto-flow:column;grid-auto-columns:80%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}.dgrid::-webkit-scrollbar{display:none}.dcard{scroll-snap-align:start}.uitools .tbtn{font-size:13px}}
 @media(max-width:700px){
@@ -1031,6 +1029,37 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 .plref{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0 12px;display:grid;gap:8px}.plref code{word-break:break-all;font-size:.95rem}.plwa{display:inline-flex;align-items:center;padding:8px 14px;border-radius:10px;background:#1c8a4d;color:#fff;font-weight:700;text-decoration:none}
 .plrefn{display:grid;gap:4px;margin:10px 0}.plcodr{display:flex;gap:8px}.plcodr input{flex:1;min-width:0}
 #fx{overflow-anchor:none}
+.lgl{position:relative;flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);color:#3B1A8C;font:800 12px/1 "Barlow Condensed",sans-serif;font-style:normal;overflow:hidden}
+.lgl img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;filter:var(--logosh)}
+.lgl.lgli{background:none;box-shadow:none;color:transparent}
+.tbc .lgl{width:22px;height:22px;border-radius:6px;margin:-4px 7px -4px -6px;vertical-align:middle}.tbc .lgl img{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
+.tbc{display:inline-flex;align-items:center}
+#ajd .ajq{display:flex;gap:8px;margin:0 0 8px}
+#ajd .ajq button{min-height:34px;font-size:13px;padding:0 12px;border-radius:999px;background:transparent;color:var(--ink);border:1px solid var(--line);text-decoration:none}
+#ajd .ajq button:hover{border-color:var(--acc)}
+.ajl.ajl2{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.ajl.ajl2 label{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;text-align:left;transition:border-color .15s,background .15s}
+.ajl.ajl2 input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none;flex:none;min-height:0;padding:0;border:0}
+.ajl.ajl2 .ajn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ajl.ajl2 .ajn b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ajl.ajl2 .ajn small{font-size:12px;color:var(--mute)}
+.ajl.ajl2 .ajk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal}
+.ajl.ajl2 label:has(input:checked){border-color:var(--acc);background:var(--accbg)}
+.ajl.ajl2 label:has(input:checked) .ajk{background:var(--acc);border-color:var(--acc)}
+.ajl.ajl2 label:has(input:checked) .ajk::after{content:"";width:6px;height:11px;border:solid light-dark(#fff,#140d26);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.ajl.ajl2 label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.fxh{display:none!important}
+section[id]{scroll-margin-top:64px}
+.fxmore{margin:6px 0 4px;text-align:center}
+.fxall{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--acc);background:var(--accbg);color:var(--acc);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.fxall svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.fxmore.open .fxall svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:no-preference){.fxmore:not(.open) .fxall svg{animation:xgBob 1.6s ease-in-out infinite}}
+@keyframes xgBob{0%,100%{translate:0 0}50%{translate:0 3px}}
+.fxgo{margin:12px 0 0;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;align-items:center}
+.fxgo a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;background:var(--card)}
+.fxgo a:hover{border-color:var(--acc)}
+.fxmore.open .fxgo{display:none}
 .tbcs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin}
 .tbc{flex:none;font:600 14px/1 inherit;font-family:inherit;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
 .tbc[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#140d26)}
@@ -1062,7 +1091,8 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 @media (max-width:640px){.mpx b{font-size:32px}}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.mpx.ok,.gr.ok{animation:none}}
-.tb{position:relative;overflow:hidden}.tb.tbl{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);color:transparent}.tb .tbi{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}
+.tb{position:relative;overflow:hidden}.tb.tbl{background:none;box-shadow:none;color:transparent;overflow:visible}.tb .tbi{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:var(--logosh)}
+:root{--logosh:drop-shadow(0 0 1px light-dark(rgba(0,0,0,.35),rgba(255,255,255,.7)))}
 </style>
 </head>
 <body>
@@ -1119,6 +1149,8 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 <div class="altf"><label for="altkey">Clave de API-Football</label><input id="altkey" class="altsec" type="text" name="xg-apikey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Pega tu clave"><button type="button" id="altsave">Guardar y probar</button><button type="button" id="altdel" hidden>Quitar clave</button></div>
 <p id="altst" class="altst" role="status">Sin clave configurada: solo se usa ESPN.</p></details>
 <div id="fx"><div class="skl" aria-label="Cargando partidos"><i></i><i></i><i></i></div></div>
+<div class="fxmore" id="fxmore" hidden><button type="button" class="fxall" id="fxall"><span id="fxallt">Ver más partidos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<p class="fxgo">O seguí con: <a href="#tabsec">Tablas</a><a href="#histsec">Historial</a><a href="#ressec">Resultados</a><a href="#eqsec">Equipos</a><a href="#shotsec">Analizar captura</a></p></div>
 </div>
 <aside class="side">
 <details class="sd" id="sdlog"><summary>Qué cambió <span class="sl" id="logn"></span></summary><ul class="log" id="log"></ul></details>
@@ -1144,7 +1176,7 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 </div>
 </section>
 
-<section class="band" style="background:var(--soft)">
+<section class="band" id="ressec" style="background:var(--soft)">
 <div class="wrap">
 <h2 class="sec">Resultados recientes</h2>
 <div class="res" id="res"></div>
@@ -2126,7 +2158,7 @@ if(document.documentElement.classList.contains("emb")){const fx=$("fx");if(fx&&!
 const LZ={n:0,rev:new Set(),io:null,t:null};
 function lzRow(fn,kind){return m=>{const k=mk(m),i=LZ.n++;if(i<12||LZ.rev.has(k)||ui.q)return fn(m);return '<article class="m lzp'+(kind?" lzc":"")+'" data-k="'+esc(k)+'" data-lz="1"><div class="lzh"><b>'+hT(m)+'</b><span>'+esc(m.home)+' vs '+esc(m.away)+'</span><small>'+esc(m.comp)+'</small></div></article>'}}
 function lzWatch(fx){if(!("IntersectionObserver" in window)){fx.querySelectorAll("article[data-lz]").forEach(a=>LZ.rev.add(a.dataset.k));return}
- if(!LZ.io)LZ.io=new IntersectionObserver(es=>{let any=false;es.forEach(e=>{if(e.isIntersecting){LZ.rev.add(e.target.dataset.k);LZ.io.unobserve(e.target);any=true}});if(any&&!LZ.t)LZ.t=setTimeout(()=>{LZ.t=null;try{fixtures()}catch(x){}},60)},{rootMargin:"900px 0px"});
+ if(!LZ.io)LZ.io=new IntersectionObserver(es=>{let any=false;es.forEach(e=>{if(e.isIntersecting){LZ.rev.add(e.target.dataset.k);LZ.io.unobserve(e.target);any=true}});if(any&&!LZ.t)LZ.t=setTimeout(()=>{LZ.t=null;try{fixtures()}catch(x){}},60)},{rootMargin:"0px 0px 1200px 0px"});
  fx.querySelectorAll("article[data-lz]").forEach(a=>LZ.io.observe(a))}
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-goto],[data-mego]");if(!t)return;const k=t.dataset.goto||t.dataset.mego;if(k&&!LZ.rev.has(k)){LZ.rev.add(k);try{fixtures()}catch(x){}}},true);
 /* paquete 13: plan Plus (análisis completo desde Supabase, pago con Yape, mi plan y administración) · paquete 14: vista para clientes (cuenta arriba, planes al costado, compra en pasos con el monto en Bs) */
@@ -2394,7 +2426,7 @@ function tbZone(c,p,n){const Z=TBZ[c];if(!Z)return 0;for(const[a,z,k]of Z){if(a>
 function tbDraw(){const cs=$("tbcs"),box=$("tbl");if(!cs||!box||!data)return;const ST=data.standings||{};
  const all=Object.keys(ST).filter(c=>c!=="srcUrls"&&ST[c]&&typeof ST[c]==="object"&&Object.values(ST[c]).some(x=>x&&x.pos));if(!all.length){box.innerHTML='<p class="empty">Todavía no hay tablas cargadas.</p>';return}
  const L=lgOrder(all).filter(c=>all.includes(c));let cur=store.get("panel-tbl",null);if(!L.includes(cur))cur=L[0];
- cs.innerHTML=L.map(c=>`<button type="button" class="tbc" data-tbc="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join("");
+ cs.innerHTML=L.map(c=>`<button type="button" class="tbc" data-tbc="${esc(c)}" aria-pressed="${c===cur}">${lgLogo(c)}${esc(c)}</button>`).join("");
  const S=ST[cur],R=Object.entries(S).filter(([,x])=>x&&x.pos).map(([t,x])=>Object.assign({t},x)),dup=new Set(R.map(x=>x.pos)).size<R.length;
  if(dup){R.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);R.forEach((x,i)=>x.pos=i+1)}else R.sort((a,b)=>a.pos-b.pos);
  const n=R.length,used=new Set(),zl=TBZL[cur]||["Champions","Copas europeas","Promoción","Descenso"];
@@ -2405,6 +2437,13 @@ function tbDraw(){const cs=$("tbcs"),box=$("tbl");if(!cs||!box||!data)return;con
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tbc]");if(b){store.set("panel-tbl",b.dataset.tbc);tbDraw();return}const r=e.target.closest&&e.target.closest("[data-tbt]");if(r)tbGo(r.dataset.tbt)});
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const r=e.target.closest&&e.target.closest("[data-tbt]");if(r){e.preventDefault();tbGo(r.dataset.tbt)}});
 function tbGo(t){const q=$("q");if(!q)return;q.value=t;q.dispatchEvent(new Event("input",{bubbles:true}));const fx=$("fx");if(fx)fx.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
+// lista corta: 3 partidos y una flecha para ver el resto, así las otras secciones quedan cerca
+let FXALL=/^#p=/.test(location.hash);
+function fxShort(fx){const box=$("fxmore");if(!fx||!box)return;const A=[...fx.querySelectorAll("article.m")],on=!FXALL&&!ui.q&&A.length>4;
+ A.forEach((a,i)=>a.classList.toggle("fxh",on&&i>=3));fx.querySelectorAll("section.fxs").forEach(x=>x.classList.toggle("fxh",on&&!x.querySelector("article.m:not(.fxh)")));
+ box.hidden=A.length<=4||!!ui.q;box.classList.toggle("open",!on);$("fxallt").textContent=on?`Ver los ${A.length} partidos`:"Mostrar solo 3";}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#fxall");if(t){const was=FXALL;FXALL=!FXALL;try{fxShort($("fx"))}catch(x){}if(was){const f=$("fx");if(f)(f.closest("section")||f).scrollIntoView({block:"start"})}try{anEv(FXALL?"ver todos los partidos":"ver 3 partidos")}catch(x){}return}
+ const g=e.target.closest&&e.target.closest("[data-goto],[data-mego],#heropk");if(g&&!FXALL){FXALL=true;try{fxShort($("fx"))}catch(x){}}},true);
 function results(){
 const list=(data.results||[]).filter(itemOk).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,24);
 if(!list.length){$("res").innerHTML=`<p class="empty">Sin resultados con estos filtros.</p>`;return}
@@ -2423,6 +2462,10 @@ chkUI();
 }
 
 // ---- Marcadores en vivo directo desde ESPN (en el navegador, sin Claude) ----
+const LGID={"Serie A":12,"Premier League":23,"LaLiga":15,"Liga MX":22,"Bundesliga":10,"División Profesional":1949,"Brasileirão":85,"MLS":19,"Copa Libertadores":58,"Ligue 1":9,"Liga Portugal":14,"Liga Argentina":1,"Champions League":2,"Europa League":2310,"Conference League":20296,"Copa Sudamericana":1208,"Liga Colombia":1543,"Liga Chile":86,"Liga Perú":1813,"Liga Ecuador":1944,"Liga Uruguay":1592,"Liga Paraguay":1892};
+const LGPAIS={"Serie A":"Italia","Premier League":"Inglaterra","LaLiga":"España","Liga MX":"México","Bundesliga":"Alemania","División Profesional":"Bolivia","Brasileirão":"Brasil","MLS":"Estados Unidos","Copa Libertadores":"Sudamérica","Ligue 1":"Francia","Liga Portugal":"Portugal","Liga Argentina":"Argentina","Champions League":"Europa","Europa League":"Europa","Conference League":"Europa","Copa Sudamericana":"Sudamérica","Liga Colombia":"Colombia","Liga Chile":"Chile","Liga Perú":"Perú","Liga Ecuador":"Ecuador","Liga Uruguay":"Uruguay","Liga Paraguay":"Paraguay"};
+function lgLogo(c){const id=LGID[c];const ini=String(c).replace(/^Liga /,"").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();return '<i class="lgl'+(id?" lgli":"")+'" aria-hidden="true">'+esc(ini)+(id?'<img class="lgi" src="https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500/'+id+'.png&h=64&w=64" alt="" loading="lazy" decoding="async">':"")+'</i>'}
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains("lgl")){t.parentNode.classList.remove("lgli");t.remove()}},true);
 const ESPN_SLUG={"Serie A":"ita.1","Premier League":"eng.1","LaLiga":"esp.1","Liga MX":"mex.1","Bundesliga":"ger.1","División Profesional":"bol.1","Brasileirão":"bra.1","MLS":"usa.1","Copa Libertadores":"conmebol.libertadores","Ligue 1":"fra.1","Liga Portugal":"por.1","Liga Argentina":"arg.1","Champions League":"uefa.champions","Europa League":"uefa.europa","Conference League":"uefa.europa.conf","Copa Sudamericana":"conmebol.sudamericana","Liga Colombia":"col.1","Liga Chile":"chi.1","Liga Perú":"per.1","Liga Ecuador":"ecu.1","Liga Uruguay":"uru.1","Liga Paraguay":"par.1"};
 const ESPN={busy:false,at:0,by:{},gone:{},lg:{},blocked:false,csp:false,lastOk:(()=>{try{return +localStorage.getItem("panel-espn-ok")||0}catch(e){return 0}})()};
 const EMBED=(()=>{let f=false;try{f=window.top!==window.self}catch(e){f=true}const o=[...(location.ancestorOrigins||[])].join(" ")+" "+document.referrer+" "+location.hostname;return f&&/claude/i.test(o)||/claudeusercontent|claude\.ai/i.test(location.hostname)})();
@@ -2869,11 +2912,16 @@ document.addEventListener("input",e=>{const i=e.target;if(i&&i.dataset&&i.datase
 document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-chq],[data-chclr]");if(!b)return;if(b.dataset.chq!=null){const m=(data.matches||[]).find(x=>mk(x)===b.dataset.chk);chatAsk(b.dataset.chk,b.dataset.chq.replace("el local",m?m.home:"el local"))}else if(confirm("¿Borrar el historial del chat de este partido? Solo se borra en este navegador.")){delete CHAT[b.dataset.chclr];chatSave();fixtures()}});
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details.chat")&&d.open){const l=d.querySelector(".chlog");if(l)l.scrollTop=l.scrollHeight}},true);
 // al refrescar la lista (cada minuto) no se pierde lo que estás escribiendo ni el foco
-{const F0=fixtures;fixtures=function(){const a=document.activeElement,ck=a&&a.dataset&&a.dataset.chatin,ss=ck?[a.selectionStart,a.selectionEnd]:null,fx=$("fx");
+const SCRL={t:0,touch:false};addEventListener("scroll",()=>{SCRL.t=Date.now()},{passive:true});addEventListener("touchstart",()=>{SCRL.touch=true;SCRL.t=Date.now()},{passive:true});addEventListener("touchend",()=>{SCRL.touch=false;SCRL.t=Date.now()},{passive:true});addEventListener("touchcancel",()=>{SCRL.touch=false},{passive:true});
+{const F0=fixtures;fixtures=function(){const ev=window.event&&window.event.type;if(!/^(click|input|change|keydown|keyup|submit|pointerup|hashchange)$/.test(ev||"")&&(SCRL.touch||Date.now()-SCRL.t<450)){clearTimeout(fixtures.dt);fixtures.dt=setTimeout(()=>fixtures(),500);return}clearTimeout(fixtures.dt);const a=document.activeElement,ck=a&&a.dataset&&a.dataset.chatin,ss=ck?[a.selectionStart,a.selectionEnd]:null,fx=$("fx");
  // ancla: la tarjeta con el foco, o la primera que se ve debajo de la barra de arriba
- let ak=null,ai=-1,at=0;if(fx){const L=[...fx.querySelectorAll("article.m")],sb=$("sbar"),top=(sb&&sb.classList.contains("on")?sb.offsetHeight:0)+8;let el=a&&fx.contains(a)?a.closest("article.m"):null;if(!el)el=L.find(x=>x.getBoundingClientRect().bottom>top);if(el){ak=el.dataset.k||null;ai=L.indexOf(el);at=el.getBoundingClientRect().top}}
+ let ak=null,ai=-1,at=0,ao=0;if(fx){const L=[...fx.querySelectorAll("article.m")],sb=$("sbar"),top=(sb&&sb.classList.contains("on")?sb.offsetHeight:0)+8;let el=a&&fx.contains(a)?a.closest("article.m"):null;if(!el)el=L.find(x=>x.getBoundingClientRect().bottom>top);if(el){ak=el.dataset.k||null;ai=L.indexOf(el);ao=ak?L.filter(x=>x.dataset.k===ak).indexOf(el):0;at=el.getBoundingClientRect().top}}
  F0();document.querySelectorAll("details.chat[open] .chlog").forEach(l=>l.scrollTop=l.scrollHeight);
- if(fx&&ai>=0){const n=(ak&&fx.querySelector('article.m[data-k="'+CSS.escape(ak)+'"]'))||fx.querySelectorAll("article.m")[ai];if(n){const d=n.getBoundingClientRect().top-at;if(Math.abs(d)>1)window.scrollBy(0,d)}}
+ // las filas de compartir, notas y explicaciones se agregaban después y movían la página: se agregan ya
+ for(const f of [typeof shAdd==="function"&&shAdd,typeof pnAdd==="function"&&pnAdd,typeof exAdd==="function"&&exAdd,typeof cdAdd==="function"&&cdAdd])if(f)try{f()}catch(e){}
+ try{fxShort(fx)}catch(e){}
+ if(fx&&ai>=0){// el mismo partido puede estar en dos grupos: anclar a la misma aparición, no a la primera
+ const n=(ak&&fx.querySelectorAll('article.m[data-k="'+CSS.escape(ak)+'"]')[ao])||fx.querySelectorAll("article.m")[ai];if(n){const d=n.getBoundingClientRect().top-at;if(Math.abs(d)>1)window.scrollBy(0,d)}}
  if(ck){const n=document.querySelector('[data-chatin="'+CSS.escape(ck)+'"]');if(n){n.focus({preventScroll:true});try{n.setSelectionRange(ss[0],ss[1])}catch(e){}}}}}
 
 // ---- Guía activa: aprendizajes guardados afines al partido cuando ninguna regla aplica exacta (cualitativa: no mueve números) ----
@@ -3231,7 +3279,7 @@ document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.targ
 function ajComps(){const c={};[...(data&&data.matches||[]),...(data&&data.results||[])].forEach(x=>{if(x.comp)c[x.comp]=(c[x.comp]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])}
 function ajOpen(){let d=$("ajd");if(!d){d=document.createElement("dialog");d.id="ajd";d.className="acctd";document.body.appendChild(d)}
  const cs=ajComps(),dev=tzDev(),zs=[...TZL];if(!zs.some(z=>z[0]===dev))zs.push([dev,tzName(dev)+" (este dispositivo)"]);if(!zs.some(z=>z[0]===TZ))zs.push([TZ,tzName(TZ)]);
- d.innerHTML='<h3>Mis ligas y horario</h3><p class="am">Se guarda en este navegador. Tus ligas aparecen primero y con el filtro «★ Mis ligas» ves solo esas.</p><h4>Mis ligas</h4><div class="ajq"><button type="button" data-ajall="1">Marcar todas</button><button type="button" data-ajall="0">Ninguna</button></div><div class="ajl">'+cs.map(c=>'<label><input type="checkbox" value="'+esc(c)+'"'+(myL.has(c)?" checked":"")+'>'+esc(c)+'</label>').join("")+'</div><h4>Zona horaria</h4><select id="ajtz" aria-label="Zona horaria">'+zs.map(([z,n])=>'<option value="'+esc(z)+'"'+(z===TZ?" selected":"")+'>'+esc(n)+(z===dev&&!/dispositivo/.test(n)?" (este dispositivo)":"")+'</option>').join("")+'</select><p class="am">Los partidos se siguen agrupando por el día de Bolivia; si en tu zona cae otro día, la hora dice (+1) o (−1).</p><h4>Lectura</h4><select id="ajfs" aria-label="Tamaño de letra">'+[["1","Letra normal"],["1.12","Letra grande"],["1.25","Letra muy grande"]].map(([v,t])=>'<option value="'+v+'"'+(String(store.get("panel-letra","1"))===v?" selected":"")+'>'+t+'</option>').join("")+'</select><select id="ajth" aria-label="Color del panel">'+[["violeta","Color: violeta (xGol+)"],["verde","Color: verde cancha"]].map(([v,t])=>'<option value="'+v+'"'+(store.get("panel-tema-color","violeta")===v?" selected":"")+'>'+t+'</option>').join("")+'</select><label class="ajhc"><input type="checkbox" id="ajhc"'+(store.get("panel-hc",false)?" checked":"")+'> Alto contraste (textos y bordes más marcados)</label>'+ajMore()+'<div class="ajf"><button type="button" data-ajx>Cancelar</button><button type="button" class="ajok" data-ajok>Guardar</button></div>';
+ d.innerHTML='<h3>Mis ligas y horario</h3><p class="am">Se guarda en este navegador. Tus ligas aparecen primero y con el filtro «★ Mis ligas» ves solo esas.</p><h4>Mis ligas</h4><div class="ajq"><button type="button" class="sec" data-ajall="1">Marcar todas</button><button type="button" class="sec" data-ajall="0">Ninguna</button></div><div class="ajl ajl2">'+cs.map(c=>{const n=(data.matches||[]).filter(x=>x.comp===c&&x.status!=="final").length;return '<label><input type="checkbox" value="'+esc(c)+'"'+(myL.has(c)?" checked":"")+'>'+lgLogo(c)+'<span class="ajn"><b>'+esc(c)+'</b><small>'+esc(LGPAIS[c]||"")+(n?(LGPAIS[c]?" · ":"")+n+" por jugar":"")+'</small></span><i class="ajk" aria-hidden="true"></i></label>'}).join("")+'</div><h4>Zona horaria</h4><select id="ajtz" aria-label="Zona horaria">'+zs.map(([z,n])=>'<option value="'+esc(z)+'"'+(z===TZ?" selected":"")+'>'+esc(n)+(z===dev&&!/dispositivo/.test(n)?" (este dispositivo)":"")+'</option>').join("")+'</select><p class="am">Los partidos se siguen agrupando por el día de Bolivia; si en tu zona cae otro día, la hora dice (+1) o (−1).</p><h4>Lectura</h4><select id="ajfs" aria-label="Tamaño de letra">'+[["1","Letra normal"],["1.12","Letra grande"],["1.25","Letra muy grande"]].map(([v,t])=>'<option value="'+v+'"'+(String(store.get("panel-letra","1"))===v?" selected":"")+'>'+t+'</option>').join("")+'</select><select id="ajth" aria-label="Color del panel">'+[["violeta","Color: violeta (xGol+)"],["verde","Color: verde cancha"]].map(([v,t])=>'<option value="'+v+'"'+(store.get("panel-tema-color","violeta")===v?" selected":"")+'>'+t+'</option>').join("")+'</select><label class="ajhc"><input type="checkbox" id="ajhc"'+(store.get("panel-hc",false)?" checked":"")+'> Alto contraste (textos y bordes más marcados)</label>'+ajMore()+'<div class="ajf"><button type="button" data-ajx>Cancelar</button><button type="button" class="ajok" data-ajok>Guardar</button></div>';
  if(!d.open)d.showModal()}
 function ajSave(){const d=$("ajd");if(!d)return;const sel=[...d.querySelectorAll(".ajl:not(.ajv) input:checked")].map(i=>i.value),z=$("ajtz").value;
  myL=new Set(sel);store.set("panel-ligas",sel);{const fz=$("ajfs"),hc=$("ajhc");if(fz){store.set("panel-letra",fz.value);rdApply()}if(hc){store.set("panel-hc",hc.checked);rdApply()}const th=$("ajth");if(th){store.set("panel-tema-color",th.value);rdApply()}}ajMoreSave(d);if(tzOk(z)){TZ=z;store.set("panel-tz",z)}store.set("panel-aj","ok");
