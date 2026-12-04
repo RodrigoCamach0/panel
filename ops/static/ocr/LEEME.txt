@@ -1,0 +1,3 @@
+Lectura de capturas sin servidor (OCR en el navegador).
+- tesseract.js 7.0.0 (Apache-2.0) · tesseract.js-core 7.0.0 (Apache-2.0) · datos de español 4.0.0_best_int de @tesseract.js-data/spa 1.0.0 (Apache-2.0, Tesseract OCR).
+Bajados de registry.npmjs.org. No editar a mano.

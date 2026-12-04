@@ -73,7 +73,7 @@ const SITE=(process.env.SITE_URL||'').trim();if(SITE){const nu=SITE.replace(/\/?
   for(const m of t.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)){if(/type=["']?application\/(ld\+)?json/.test(m[1]))continue;hs.add("'sha256-"+crypto.createHash('sha256').update(m[2].replace(/\r\n?/g,'\n'),'utf8').digest('base64')+"'")}
   for(const m of t.matchAll(/\son[a-z]+="([^"]*)"/g))ev.add("'sha256-"+crypto.createHash('sha256').update(m[1].replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&'),'utf8').digest('base64')+"'")}}};walk(out);
  const sb='lcvqqmtdeygatosmscxp.supabase.co',script=hs.size+ev.size>80?"'self' 'unsafe-inline'":["'self'",...hs,...(ev.size?["'unsafe-hashes'",...ev]:[])].join(' ');
- const csp=["default-src 'self'","script-src "+script,"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com data:","img-src 'self' data: blob:",
+ const csp=["default-src 'self'","script-src "+script+" 'wasm-unsafe-eval'","style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com data:","img-src 'self' data: blob:",
   "connect-src 'self' https://"+sb+" wss://"+sb+" https://site.api.espn.com https://v3.football.api-sports.io","worker-src 'self'","manifest-src 'self'","base-uri 'self'","object-src 'none'","form-action 'self'","upgrade-insecure-requests"].join('; ');
  const hf=path.join(out,'_headers');fs.writeFileSync(hf,fs.readFileSync(hf,'utf8').split('__CSP__').join(csp));console.log('CSP: '+hs.size+' scripts y '+ev.size+' atributos con huella')}
 // 8) zip para subir a Netlify: con tar (separadores /), no con Compress-Archive de Windows, que usa \ y Netlify lo rechaza

@@ -33,4 +33,11 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('dólar: mediana de los ask válidos',Q.cotizar({a:{ask:12.08},b:{ask:12.1},c:{ask:12.2},d:[]})===12.1);
  t('dólar: descarta una oferta rara (más de 15 % lejos)',Q.cotizar({a:{ask:12},b:{ask:12.2},c:{ask:12.1},d:{ask:30}})===12.1);
  t('dólar: con menos de 2 mercados no cotiza',Q.cotizar({a:{ask:12}})===null&&Q.cotizar(null)===null)}
+// 7) Lector gratis de capturas: del texto leído salen el partido y la condición
+{const sp=new Function(grab("shotParse")+";return shotParse")();const f=(x,p)=>sp(x,p).map(r=>r.home+"|"+r.away+"|"+r.type+"|"+r.line).join(";");
+ t("lector: doble oportunidad en dos líneas y ambos marcan, sin montos",f("Real Madrid - Barcelona\n03/12 16:00\nDoble oportunidad\n1X\n1.70\nLiverpool vs Arsenal\nAmbos equipos marcan: Sí\nPosible ganancia Bs 314,00")==="Real Madrid|Barcelona|1X|;Liverpool|Arsenal|btts_yes|");
+ t("lector: condición antes del partido y goles de un equipo",f("Más de 2.5\nTotal de goles\nBolívar - The Strongest\n1.90\nTotal de goles del Millonarios: Más de 0.5\nAtlético Nacional - Millonarios")==="Bolívar|The Strongest|tot_over|2.5;Atlético Nacional|Millonarios|away_over|0.5");
+ t("lector: equipos en dos líneas reconocidos con los nombres del panel",f("Bayern Múnich\nBorussia Dortmund\nResultado final\nBayern Múnich\nChelsea FC x Tottenham\nEmpate o Tottenham",[["Bayern Munich","Borussia Dortmund"],["Chelsea","Tottenham Hotspur"]])==="Bayern Munich|Borussia Dortmund|1|;Chelsea|Tottenham Hotspur|X2|");
+ t("lector: la selección en la misma línea que la cuota (y 1X leído como IX)",f("Aurora - Independiente Petrolero\nDoble oportunidad\nIX          1.70")==="Aurora|Independiente Petrolero|1X|");
+ t("lector: sin partidos no inventa filas",sp("Cuota total 3.14\nApostar",null).length===0)}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
