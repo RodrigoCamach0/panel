@@ -4,6 +4,9 @@
 const fs=require('fs'),path=require('path'),P=require('./premium.js');
 const URL_SB=process.env.SUPABASE_URL||'https://lcvqqmtdeygatosmscxp.supabase.co',KEY=(process.env.SUPABASE_SERVICE_ROLE_KEY||'').trim();
 (async()=>{if(!KEY){console.log('subir-analisis: sin SUPABASE_SERVICE_ROLE_KEY, no se sube nada');return}
+ // solo el tipo y el largo de la clave (nunca la clave), para saber si se cargó la correcta
+ const tipo=/^sb_secret_/.test(KEY)?'secreta nueva (sb_secret_)':/^sb_publishable_/.test(KEY)?'PÚBLICA (sb_publishable_): no sirve, hace falta la secreta':/^eyJ/.test(KEY)?'service_role vieja (JWT)':'desconocida';
+ console.log('subir-analisis: clave '+tipo+', '+KEY.length+' caracteres'+(/[•*s]/.test(KEY)?' · tiene puntitos o espacios: se copió tapada':''));
  const D=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data.json'),'utf8'));
  const rows=[];for(const m of D.matches||[]){const d=P.bundle(m,D);if(d)rows.push({k:P.key(m),dia:m.date,d,actualizado:new Date().toISOString()})}
  const hd={apikey:KEY,'Content-Type':'application/json'};if(/^eyJ/.test(KEY))hd.Authorization='Bearer '+KEY;
