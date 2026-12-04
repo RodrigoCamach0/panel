@@ -2,13 +2,17 @@
 
 ## Cómo funciona
 
-| | Gratis | Plus |
-|---|---|---|
-| Partidos, probabilidades 1X2 y resultados en vivo | ✓ | ✓ |
-| Análisis completo (marcador probable, goles, córners y tarjetas esperados, alineaciones, previa, forma, cara a cara) | 3 partidos por día, con cuenta | todos |
-| Leer capturas | 1 por día | 10 por día |
-| Precio | 0 | 4,99 USD al mes o 39,99 USD al año, en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P) |
-| Prueba | | 7 días, una vez por cuenta |
+| | Gratis | Básico | Pro / Pro anual |
+|---|---|---|---|
+| Partidos, probabilidades 1X2 y resultados en vivo | ✓ | ✓ | ✓ |
+| Mayor probabilidad de los partidos por jugarse | — | ✓ | ✓ |
+| Marcador probable, goles, córners y tarjetas esperados | 3 partidos por día, con cuenta | ✓ | ✓ |
+| Alineaciones con su efecto, investigación previa y cara a cara | 3 partidos por día, con cuenta | — | ✓ |
+| Leer capturas por día | 1 | 3 | 10 |
+| Precio | 0 | 4,99 USD al mes (`plus_mes`) | 9,99 USD al mes (`pro_mes`) o 39,99 USD al año (`plus_anio`) |
+| Prueba | | | 7 días de Pro, una vez por cuenta |
+
+Precios en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P). Dueño, colaboradores y afiliados son Pro. El nivel lo da `nivel_de()` en `ops/supabase-11.sql`; la página lo usa para mostrar u ocultar (Básico recibe el mismo paquete de análisis que Pro, la diferencia en alineaciones y previa es de pantalla).
 
 - **Lo Plus no está en la web pública.** Con la variable `PREMIUM=1`, `build-web.js` saca de `web/data.json` el pronóstico completo, la previa, las alineaciones, el cara a cara, los promedios de los equipos y la forma (ver `ops/premium.js`).
   - El robot sube esa parte a la tabla `analisis` de Supabase (`ops/subir-analisis.js`).
