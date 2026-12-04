@@ -12,11 +12,12 @@ const sim=(a,b)=>{a=nrm(a);b=nrm(b);if(!a||!b)return 0;if(a===b)return 1;if(a.in
 const BOXK={possessionPct:"possession",totalShots:"shots",shotsOnTarget:"onTarget",wonCorners:"corners",foulsCommitted:"fouls",yellowCards:"yellows",redCards:"reds",offsides:"offsides",saves:"saves"};
 const J=async u=>{for(let i=0;i<3;i++){try{const r=await fetch(u);if(r.ok)return r.json()}catch(e){}await new Promise(r=>setTimeout(r,800))}return null};
 (async()=>{const days=[];for(let t=Date.parse('2026-11-29T12:00:00Z');t<=NOW+4*864e5;t+=864e5)days.push(new Date(t).toISOString().slice(0,10).replace(/-/g,''));
-const EV={};await Promise.all(Object.entries(SL).map(async([c,sl])=>{EV[c]=[];for(const day of days){const j=await J(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/scoreboard?dates=${day}`);(j&&j.events||[]).forEach(e=>{if(EV[c].some(x=>x.id===e.id))return;const cp=(e.competitions||[])[0]||{},T=cp.competitors||[],H=T.find(x=>x.homeAway==='home'),A=T.find(x=>x.homeAway==='away'),st=(cp.status||e.status||{}).type||{};if(H&&A)EV[c].push({id:e.id,t:new Date(e.date).getTime(),h:H.team.displayName,a:A.team.displayName,hs:H.score,as:A.score,state:st.state,name:st.name||'',detail:st.shortDetail||''})})}}));
+const EV={};await Promise.all(Object.entries(SL).map(async([c,sl])=>{EV[c]=[];for(const day of days){const j=await J(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/scoreboard?dates=${day}`);(j&&j.events||[]).forEach(e=>{if(EV[c].some(x=>x.id===e.id))return;const cp=(e.competitions||[])[0]||{},T=cp.competitors||[],H=T.find(x=>x.homeAway==='home'),A=T.find(x=>x.homeAway==='away'),st=(cp.status||e.status||{}).type||{};if(H&&A)EV[c].push({id:e.id,t:new Date(e.date).getTime(),h:H.team.displayName,a:A.team.displayName,hid:H.team.id,aid:A.team.id,hs:H.score,as:A.score,state:st.state,name:st.name||'',detail:st.shortDetail||''})})}}));
 const log={closed:[],live:[],added:[],post:[]};
 const findEv=m=>{let best=null,bs=0;(EV[m.comp]||[]).forEach(e=>{if(Math.abs(e.t-kick(m))>40*3600e3)return;const s=(sim(m.home,e.h)+sim(m.away,e.a))/2+(m.espnId&&String(m.espnId)===e.id?1:0);if(s>bs){bs=s;best=e}});return bs>=0.6?best:null};
 // 1) partidos de la lista: cerrar, en juego, postergados
-for(const m of d.matches){if(m.status==='final')continue;const e=findEv(m);if(!e)continue;m.espnId=m.espnId||e.id;const[bd,bt]=bot(e.t);
+d.escudos=d.escudos||{};const esc1=(n,id)=>{if(n&&id&&/^\d+$/.test(String(id)))d.escudos[n]=String(id)};
+for(const m of d.matches){if(m.status==='final')continue;const e=findEv(m);if(!e)continue;m.espnId=m.espnId||e.id;esc1(m.home,e.hid);esc1(m.away,e.aid);const[bd,bt]=bot(e.t);
  if(/POSTPONED|CANCELED|SUSPENDED|ABANDONED/.test(e.name)){m.info=(m.info?m.info+' ':'')+(/POSTPONED/.test(e.name)?'Postergado (ESPN).':'Suspendido o cancelado (ESPN).');log.post.push(`${m.home}-${m.away}`);continue}
  if(e.state==='pre'){if(bd!==m.date||bt!==m.time){m.date=bd;m.time=bt}continue}
  const sc=`${e.hs}-${e.as}`;
@@ -39,7 +40,7 @@ const stDone=new Set();// las tablas se toman de FotMob con standings.js (no se 
 // 4) partidos nuevos de hoy y los próximos 3 días
 const lim=NOW+3.2*864e5;for(const[c,L]of Object.entries(EV)){if(!(d.standings||{})[c]&&!d.matches.some(m=>m.comp===c))continue;for(const e of L){if(e.state!=='pre'||e.t<NOW-2*3600e3||e.t>lim)continue;if(/^TBD/i.test(e.h)||/^TBD/i.test(e.a))continue;if(/POSTPONED|CANCELED/.test(e.name))continue;
  if(d.matches.some(m=>m.comp===c&&(String(m.espnId)===e.id||(Math.abs(kick(m)-e.t)<36*3600e3&&sim(m.home,e.h)+sim(m.away,e.a)>=1.2))))continue;
- const h=mapTeam(c,e.h)||e.h,a=mapTeam(c,e.a)||e.a,[bd,bt]=bot(e.t);d.matches.push({date:bd,time:bt,comp:c,home:h,away:a,status:'próximo',info:'',url:'',espnId:e.id});log.added.push(`${bd} ${bt} ${c}: ${h}-${a}`)}}
+ const h=mapTeam(c,e.h)||e.h,a=mapTeam(c,e.a)||e.a,[bd,bt]=bot(e.t);d.matches.push({date:bd,time:bt,comp:c,home:h,away:a,status:'próximo',info:'',url:'',espnId:e.id});esc1(h,e.hid);esc1(a,e.aid);log.added.push(`${bd} ${bt} ${c}: ${h}-${a}`)}}
 // 5) quitar de la lista los terminados hace más de 4 días (ya están en history si tenían pronóstico)
 const before=d.matches.length;d.matches=d.matches.filter(m=>!(m.status==='final'&&kick(m)<NOW-4*864e5&&(d.history||[]).some(h=>h.date===m.date&&h.home===m.home&&h.away===m.away)||(m.status==='final'&&kick(m)<NOW-4*864e5&&!m.pred)));
 d.matches.sort((x,y)=>kick(x)-kick(y));

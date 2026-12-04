@@ -1031,6 +1031,7 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 .plref{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0 12px;display:grid;gap:8px}.plref code{word-break:break-all;font-size:.95rem}.plwa{display:inline-flex;align-items:center;padding:8px 14px;border-radius:10px;background:#1c8a4d;color:#fff;font-weight:700;text-decoration:none}
 .plrefn{display:grid;gap:4px;margin:10px 0}.plcodr{display:flex;gap:8px}.plcodr input{flex:1;min-width:0}
 #fx{overflow-anchor:none}
+.tb{position:relative;overflow:hidden}.tb.tbl{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);color:transparent}.tb .tbi{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}
 </style>
 </head>
 <body>
@@ -1846,7 +1847,10 @@ let MARKS=store.get("panel-marks",{});
 function tmIni(n){const st=/^(fc|cf|cd|sc|ac|ca|sd|ud|afc|club|de|del|la|el|los|las|do|da|des|real|deportivo|atlético|sporting)$/i;const w=String(n||"").replace(/[().]/g," ").split(/\s+/).filter(Boolean),s=w.filter(x=>!st.test(x)),u=s.length?s:w;
  if(!u.length)return"?";if(u.length===1)return u[0].slice(0,2).toUpperCase();return(u[0][0]+u[1][0]).toUpperCase()}
 function tmHue(n){let x=0;for(const c of String(n||""))x=(x*31+c.charCodeAt(0))>>>0;return x%360}
-function tmBadge(n){return '<i class="tb" aria-hidden="true" style="--th:'+tmHue(n)+'">'+esc(tmIni(n))+'</i>'}
+// escudo de ESPN (número de equipo que guarda el robot en data.escudos); si no hay o no carga, quedan las iniciales
+function tmLogo(n){const id=typeof data!=="undefined"&&data&&data.escudos&&data.escudos[n];return id&&/^\d+$/.test(id)?"https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/"+id+".png&h=64&w=64":""}
+function tmBadge(n){const u=tmLogo(n);return '<i class="tb'+(u?" tbl":"")+'" aria-hidden="true" style="--th:'+tmHue(n)+'">'+esc(tmIni(n))+(u?'<img class="tbi" src="'+esc(u)+'" alt="" loading="lazy" decoding="async" width="24" height="24" referrerpolicy="no-referrer">':"")+'</i>'}
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("tbi")){const b=t.parentNode;t.remove();if(b)b.classList.remove("tbl")}},true);
 function shortN(n){n=String(n||"");if(n.length<=15)return n;let s=n.replace(/\s+de Deportes$/i,"").replace(/^(Club|CF|FC|CD|SC|AC|CA|SD|UD|AFC)\s+/i,"").replace(/\s+(Club|CF|FC|SC|AC|AFC|FBC)$/i,"").replace(/^Atlético\s+/i,"Atl. ").replace(/^Deportivo\s+/i,"Dep. ").replace(/^Sporting\s+/i,"Sp. ");return s.length<n.length?s:n}
 function frzT(iso){try{const d=new Date(iso);if(isNaN(d))return"";return d.toLocaleString("es-BO",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).replace(",","")}catch(e){return""}}
 function lgEff(m){try{const C=qStats().byComp[m.comp];if(!C||C.n<8)return"";return '<p class="exlg">En '+esc(m.comp)+' la variable de mayor probabilidad se cumplió <b>'+C.h+' de '+C.n+'</b> veces ('+Math.round(C.h/C.n*100)+' %). Se calculaba '+Math.round(C.p/C.n*100)+' %.</p>'}catch(e){return""}}
