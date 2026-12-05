@@ -147,7 +147,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(fu
  var avgTop=V.length?V.reduce(function(s,x){return s+x.top.p},0)/V.length:0;
  var bri=V.length?V.reduce(function(s,x){return s+x.brier},0)/V.length:0;
  var ds=all.map(function(x){return x.m.date}).sort();
- document.getElementById("rango").textContent=all.length?(V.length+" partidos calificados de "+all.length+" cerrados, del "+ds[0].split("-").reverse().join("/")+" al "+ds[ds.length-1].split("-").reverse().join("/")+". Datos actualizados: "+(d.updated||"")+"."):"Todavía no hay partidos cerrados.";
+ document.getElementById("rango").textContent=all.length?(V.length+" partidos calificados de "+all.length+" cerrados, del "+ds[0].split("-").reverse().join("/")+" al "+ds[ds.length-1].split("-").reverse().join("/")+". Datos actualizados: "+(function(u){try{var t=new Date(u);return isNaN(t)?"":t.toLocaleString("es",{timeZone:"America/La_Paz",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+" (hora de Bolivia)"}catch(e){return""}})(d.updated)+"."):"Todavía no hay partidos cerrados.";
  var K=document.getElementById("kpis");
  function kpi(v,l,s){var e=el("div","kpi");e.innerHTML="<b>"+v+"</b><span>"+l+"</span>"+(s?"<small>"+s+"</small>":"");K.appendChild(e)}
  if(V.length){
