@@ -18,7 +18,8 @@ const pjNum=v=>v!=null&&v!==''&&!isNaN(+v);
 const kick=m=>new Date(`${m.date}T${m.time||'00:00'}:00-04:00`).getTime();
 const now=Date.now(),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00';
 const r3=x=>Math.round(x*1000)/1000;
-function tvOf(m,lh,la,R){try{const X=tvExt(m,+lh,+la,R||null),T=topVar(+lh,+la,X.cm,m.home,m.away,X).top;return T?{k:T.k,l:T.l,p:r3(T.p)}:undefined}catch(e){return undefined}}
+eval(grab('calP')+';global.calP=calP');
+function tvOf(m,lh,la,R){try{const X=tvExt(m,+lh,+la,R||null),T=topVar(+lh,+la,X.cm,m.home,m.away,X).top;if(!T)return undefined;const C=data.cal;return C&&C.active?{k:T.k,l:T.l,p:r3(calP(C,T.p)),pr:r3(T.p)}:{k:T.k,l:T.l,p:r3(T.p)}}catch(e){return undefined}}
 function predict(m){const R=rating(m);if(!R)return null;let lh=R.h,la=R.a;const P=m.projection||{};
 if(P.home&&P.away&&pjNum(P.home.xg)&&pjNum(P.away.xg)){lh=+P.home.xg;la=+P.away.xg}
 const W=m.weather;if(W&&pjNum(W.effect)){const f=1+Math.max(-.15,Math.min(.1,+W.effect));lh*=f;la*=f}
@@ -32,7 +33,7 @@ const backfill=process.argv.includes('--backfill');let frozen=0,late=0,arch=0,up
  if(!fin&&t>now&&t-now<=125*60e3&&(!m.pred||m.pred.early)){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now)});frozen++}return}
  if(!m.pred&&!fin&&t>now&&t-now<=24*3600e3){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),early:true});frozen++}return}
  // pronósticos congelados antes de este cambio, sin la variable guardada: se completa mientras el partido no empezó
- if(m.pred&&!m.pred.tv&&!m.pred.late&&!fin&&t>now&&m.pred.lh!=null){let R=null;try{R=rating(m)}catch(e){}const tv=tvOf(m,m.pred.lh,m.pred.la,R);if(tv){m.pred.tv=tv;upd++}}
+ if(m.pred&&(!m.pred.tv||(data.cal&&data.cal.active&&m.pred.tv.pr==null))&&!m.pred.late&&!fin&&t>now&&m.pred.lh!=null){let R=null;try{R=rating(m)}catch(e){}const tv=tvOf(m,m.pred.lh,m.pred.la,R);if(tv){m.pred.tv=tv;upd++}}
  if(m.pred)return;
  if(false){}
  else if(!fin&&t<=now&&now-t<=20*60e3){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true});late++}}

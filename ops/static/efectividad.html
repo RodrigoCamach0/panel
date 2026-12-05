@@ -47,6 +47,10 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .muted{color:var(--mute);font-size:14px}
 .proof{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:12px;padding:14px 16px;max-width:760px}
 .proof p{margin:6px 0}
+.fuerte .kpi{border-left:4px solid var(--ok)}.fuerte .kpi b{color:var(--ok)}
+details.todo{border-bottom:1px solid var(--line)}details.todo>summary{list-style:none;cursor:pointer;padding:22px 0;max-width:1080px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+details.todo>summary::-webkit-details-marker{display:none}details.todo>summary span{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:10px 20px}
+details.todo>summary span::after{content:"▾";transition:transform .2s}details.todo[open]>summary span::after{transform:rotate(180deg)}details.todo>summary small{color:var(--mute);font-size:13px}details.todo>summary:focus-visible span{outline:2px solid var(--pitch);outline-offset:2px}
 footer{padding:24px 0 40px;color:var(--mute);font-size:13.5px}
 </style>
 </head>
@@ -63,6 +67,14 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13.5px}
 <p class="sub" id="rango">Cargando datos…</p>
 <div class="kpis" id="kpis"></div>
 </div></section>
+
+<section class="fuerte"><div class="wrap">
+<h2>Dónde somos más fuertes</h2>
+<p class="sub">Las ligas y las jugadas donde «lo más probable» según el panel se cumplió más seguido. Solo cuentan grupos con 8 partidos o más, para que no sea suerte de pocos casos. Abajo está todo el historial, sin filtrar.</p>
+<div class="kpis" id="fuerte"></div>
+</div></section>
+
+<details class="todo"><summary><span>Ver todo el historial</span><small>Porcentajes, semana a semana, por liga y partido por partido</small></summary>
 
 <section><div class="wrap">
 <h2>¿Los porcentajes se cumplen?</h2>
@@ -90,6 +102,8 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13.5px}
 <div class="tbl"><table class="simple"><thead><tr><th>Partido</th><th class="c">Final</th><th>Lo más probable según el panel</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="muted" id="cnt"></p>
 </div></section>
+
+</details>
 
 <section id="regla"><div class="wrap">
 <h2>Cómo se califica</h2>
@@ -158,6 +172,14 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(fu
   kpi(sc.h+" de "+sc.n,"Marcador exacto","el más difícil de acertar");
   kpi(num(bri,3),"Precisión del resultado (Brier)","0 es perfecto; al azar da 0,667");
  }
+ // lo más fuerte: ligas y tipos de jugada con al menos 8 partidos, ordenados por cuánto se cumplieron
+ (function(){var F=document.getElementById("fuerte"),MIN=8,G={};
+  function add(k,x){(G[k]=G[k]||[]).push(x)}
+  V.forEach(function(x){var lab=String(x.top.lab).split(x.m.home).join("el local").split(x.m.away).join("la visita").replace(/[0-9]+[.][0-9]+/,function(n){return n.replace(".",",")});add("L|"+x.m.comp,x);add("J|"+lab,x)});
+  var g=Object.keys(G).map(function(k){var s=G[k],h=s.filter(function(x){return x.top.hit}).length;return{k:k,n:s.length,h:h,r:h/s.length}}).filter(function(o){return o.n>=MIN&&o.r>=t.r}).sort(function(a,b){return b.r-a.r||b.n-a.n});
+  var L=g.filter(function(o){return o.k[0]==="L"}).slice(0,3),J=g.filter(function(o){return o.k[0]==="J"}).slice(0,2);
+  L.concat(J).forEach(function(o){var e=el("div","kpi");e.innerHTML="<b>"+pc(o.r)+"</b><span>"+esc(o.k.slice(2))+"</span><small>"+(o.k[0]==="L"?"Liga":"Jugada")+" · "+o.h+" de "+o.n+" se cumplieron</small>";F.appendChild(e)});
+  if(!F.children.length)F.appendChild(el("p","muted","Todavía faltan partidos para ver tendencias claras."))})();
  var bins=[[.5,.6],[.6,.7],[.7,.8],[.8,1.01]],C=document.getElementById("cal"),items=[];
  V.forEach(function(x){items.push(x.R,x.G,x.B)});
  bins.forEach(function(b){
