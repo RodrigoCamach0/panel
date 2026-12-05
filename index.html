@@ -423,6 +423,29 @@ h2.sec{letter-spacing:-.02em}
 .hzrc .rch{margin:14px 0 0;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#f4f8f5;max-width:640px}.hzrc .rcht>span,.hzrc .rchn,.hzrc .rchx,.hzrc .rchs{color:#d9cff5}.hzrc .rchs b,.hzrc .rcht>span b{color:#fff}
 .hzrc .rd.ok{background:#1c8a4d;color:#fff;border-color:#2fb36a}.hzrc .rd.ko{background:#a3262a;color:#fff;border-color:#d9474b}
 @media (max-width:560px){.rd{width:26px;height:26px;font-size:13px}.rchd{gap:5px}.rchn{display:none}}
+.plwel{border:0;padding:0;background:transparent;max-width:min(460px,calc(100vw - 24px));width:100%;color:var(--ink)}
+.plwel::backdrop{background:rgba(10,6,24,.72);backdrop-filter:blur(4px)}
+.plw{position:relative;overflow:hidden auto;max-height:calc(100dvh - 24px);border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);animation:plwIn .35s cubic-bezier(.2,.9,.3,1.2) both}
+.plwtop{position:relative;padding:30px 24px 22px;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#5a2fc9 0%,#3B1A8C 55%,#24104f 100%)}
+.plwbd{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--lima);box-shadow:0 0 0 6px rgba(198,255,61,.18),0 8px 24px rgba(198,255,61,.35);margin-bottom:12px}
+.plwbd svg{width:32px;height:32px;fill:#1a1530}
+.plwk{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--lima);font-weight:700}
+.plwtop h2{margin:6px 0 8px;font-size:clamp(24px,6vw,30px);line-height:1.15;color:#fff}.plwtop p{margin:0;color:#ddd3f7;font-size:15px}.plwtop p b{color:#fff}
+.plwl{list-style:none;margin:0;padding:18px 22px 6px;display:grid;gap:12px}
+.plwl li{display:flex;gap:12px;align-items:flex-start}.plwl li>span{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--okbg);color:var(--okc)}
+.plwl li>span svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.plwl b{display:block;font-size:15px}.plwl small{display:block;color:var(--mute);font-size:13px;margin-top:1px}
+.plwab{display:flex;gap:8px;padding:16px 22px 6px;flex-wrap:wrap}.plwab button{flex:1 1 160px;min-height:46px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.plwgo{background:var(--lima);color:#1a1530;border:0}.plwgo:hover{filter:brightness(1.05)}.plwsc{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.plwft{margin:0;padding:10px 22px 20px;font-size:12.5px;color:var(--mute);text-align:center}.plwft a{color:inherit}
+.plwx{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer}
+.plwcf{position:absolute;inset:0 0 auto;height:180px;pointer-events:none;z-index:1}
+.plwcf i{position:absolute;top:-12px;width:7px;height:12px;border-radius:2px;background:var(--lima);opacity:0;animation:plwCf 2.4s ease-in .2s forwards}
+.plwcf i:nth-child(3n){background:#ffd21f}.plwcf i:nth-child(3n+1){background:#fff}
+.plwcf i:nth-child(1){left:6%}.plwcf i:nth-child(2){left:12%;animation-delay:.5s}.plwcf i:nth-child(3){left:18%;animation-delay:.1s}.plwcf i:nth-child(4){left:24%;animation-delay:.7s}.plwcf i:nth-child(5){left:30%;animation-delay:.3s}.plwcf i:nth-child(6){left:36%;animation-delay:.9s}.plwcf i:nth-child(7){left:42%;animation-delay:.2s}.plwcf i:nth-child(8){left:48%;animation-delay:.6s}.plwcf i:nth-child(9){left:54%;animation-delay:.4s}.plwcf i:nth-child(10){left:60%;animation-delay:.8s}.plwcf i:nth-child(11){left:66%;animation-delay:.15s}.plwcf i:nth-child(12){left:72%;animation-delay:.55s}.plwcf i:nth-child(13){left:78%;animation-delay:.35s}.plwcf i:nth-child(14){left:84%;animation-delay:.75s}.plwcf i:nth-child(15){left:90%;animation-delay:.25s}.plwcf i:nth-child(16){left:94%;animation-delay:.65s}.plwcf i:nth-child(17){left:9%;animation-delay:1s}.plwcf i:nth-child(18){left:63%;animation-delay:1.1s}
+@keyframes plwCf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(190px) rotate(320deg)}}
+@keyframes plwIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.plw{animation:none}.plwcf{display:none}}
 .gr.ok{background:var(--okbg);color:var(--okc);border:1px solid color-mix(in srgb,var(--okc) 35%,transparent)}
 .gr.ko{background:var(--kobg);color:var(--koc);border:1px solid color-mix(in srgb,var(--koc) 35%,transparent)}
 .gr.pd{background:var(--card);color:var(--mute);border:1px solid var(--line)}
@@ -2448,9 +2471,31 @@ function plLock(m,html){if(!plOn()||plGot(m)||m.status==="final")return html;
 // carga del plan y de lo que ya se puede ver
 async function plLoad(force){const s=plSes();const uid=s?s.uid:null;if(!force&&uid===PL.uid)return;PL.uid=uid;
  if(!uid){PL.plan=null;plPaint();try{if(plOn())fixtures()}catch(e){}return}
- const r=await plRpc("mi_plan");PL.plan=r.status===200&&r.j&&r.j.sesion!==false?r.j:null;plPaint();plRef();
+ const r=await plRpc("mi_plan");PL.plan=r.status===200&&r.j&&r.j.sesion!==false?r.j:null;plPaint();plRef();try{plWelCheck()}catch(e){}
  const pend=plStore.get("pl-pend");if(pend&&PL.plan&&!PL.plan.plus){plStore.set("pl-pend",null);PL.planSel=pend;plOpen("confirmar")}
  if(PL.plan&&plOn()){const v=await plRpc("ver_analisis",{});if(v.status===200&&v.j&&v.j.d){if(!plMerge(v.j.d))try{fixtures()}catch(e){}}}}
+// bienvenida cuando el plan sube (pago aprobado o prueba activada): se muestra una vez, en el momento o en la próxima visita
+function plWelCheck(){const p=PL.plan;if(!p||!PL.uid)return;
+ const dm=/^#bienvenida-(pro|basico|prueba)$/.exec(location.hash);if(dm&&plRolDe()==="dueno"){history.replaceState(null,"",location.pathname+location.search);plWelcome(dm[1]==="prueba"?"pro":dm[1],{estado:dm[1]==="prueba"?"prueba":"activa",vence:new Date(Date.now()+(dm[1]==="prueba"?7:30)*864e5).toISOString(),demo:true});return}
+ if(p.admin||p.rol)return;const nv=p.nivel||"gratis",key="pl-nivel|"+PL.uid,prev=plStore.get(key);plStore.set(key,nv);
+ if(prev&&prev!==nv&&(nv==="pro"||(nv==="basico"&&prev==="gratis")))plWelcome(nv,p)}
+function plWelcome(nv,p){let d=$("plwel");if(!d){d=document.createElement("dialog");d.id="plwel";d.className="plwel";document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-welx]"))d.close();const g=e.target.closest("[data-welgo]");if(g){d.close();const f=$("fx");if(f)f.scrollIntoView({behavior:"smooth"})}})}
+ const pro=nv==="pro",tr=p.estado==="prueba",cap=!window.__ocrOff,vence=p.vence?new Date(p.vence).toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"}):"";
+ const it=[["La jugada más probable de todos los partidos","con su porcentaje calibrado con el historial"],["Otros mercados","córners, tarjetas, tiros, goles y marcador probable"],["El porqué y el riesgo","de cada jugada, partido por partido"]];
+ if(pro)it.push(["Chat de cada partido","preguntale lo que quieras: primer tiempo, córners, quién llega mejor"],["Probabilidad con alineaciones","se recalcula cuando se confirman los titulares"]);
+ if(cap)it.push(["Leer capturas",`hasta ${pro?10:3} por día`]);
+ const ok='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+ d.innerHTML=`<div class="plw"><div class="plwcf" aria-hidden="true">${"<i></i>".repeat(18)}</div><button type="button" class="plwx" data-welx aria-label="Cerrar">✕</button>
+ <div class="plwtop"><span class="plwbd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><span class="plwk">xGol+ ${pro?"Pro":"Básico"}${tr?" · prueba":""}</span>
+ <h2>${tr?"Tu prueba Pro ya está activa":pro?"¡Ya sos Pro!":"¡Ya sos Básico!"}</h2><p>${tr?"Tenés 7 días para probar todo, sin pagar nada.":"Tu pago fue aprobado. Gracias por confiar en xGol+."}${vence?` Activo hasta el <b>${esc(vence)}</b>.`:""}</p></div>
+ <ul class="plwl">${it.map(([a,b])=>`<li><span>${ok}</span><div><b>${a}</b><small>${b}</small></div></li>`).join("")}</ul>
+ <div class="plwab"><button type="button" class="plwgo" data-welgo>Ver los partidos de hoy</button><button type="button" class="plwsc" data-welx>Cerrar</button></div>
+ <p class="plwft">Son probabilidades, no certezas: usalas para analizar. Todo lo que acertamos y fallamos está en la <a href="https://xgolplus.pages.dev/efectividad.html" target="_blank" rel="noopener">efectividad pública</a>.${p.demo?" <b>(Vista previa del dueño)</b>":""}</p></div>`;
+ if(!d.open)d.showModal();try{anEv("bienvenida: "+nv+(tr?" prueba":""))}catch(e){}}
+// con un pago esperando aprobación: revisa el plan cada 45 s y al volver a la pestaña, para que se desbloquee solo
+setInterval(()=>{const p=PL.plan;if(!document.hidden&&p&&p.pendiente&&!p.plus)plLoad(true)},45000);
+document.addEventListener("visibilitychange",()=>{const p=PL.plan;if(!document.hidden&&p&&p.pendiente&&!p.plus)plLoad(true)});
+window.addEventListener("hashchange",()=>{if(/^#bienvenida-/.test(location.hash))try{plWelCheck()}catch(e){}});
 async function plAjustes(){try{const r=await fetch(SB.url+"/rest/v1/ajustes?select=k,v",{headers:{apikey:SB.key}});if(!r.ok)return;for(const x of await r.json()){if(x.k==="precio")PL.precio={...PL.precio,...x.v};if(x.k==="tasa"&&x.v&&+x.v.bs)PL.tasaAdm={bs:+x.v.bs,fecha:x.v.fecha}}plPaint()}catch(e){}}
 // todo lo que cambia con la sesión: encabezado, tarjeta de planes y aviso
 function plPaint(){document.documentElement.classList.toggle("dueno",plRolDe()==="dueno");plHead();plSide();plBar();try{destDraw();heroUp()}catch(e){}}
