@@ -23,6 +23,7 @@ Qué está hecho en el código y qué hay que hacer a mano (no se puede automati
   - Letras de Google Fonts.
   - Probada sin violaciones en computadora y teléfono.
 - **Dependabot** para las acciones del robot (`.github/dependabot.yml`).
+- **`ops/supabase-14.sql`** (revisión del 2026-12-05): para probar un código de descuento hay que iniciar sesión, con un tope de 10 intentos por hora por cuenta. Así no se puede adivinar el del 90 %. Revisados también: todas las funciones `admin_*` exigen ser dueño, todo lo que escribe un usuario se muestra escapado en la página, el robot no corre con pedidos de afuera, y GitHub tiene activado el bloqueo de claves al subir.
 
 ## A mano (Rodrigo)
 
