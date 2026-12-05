@@ -431,6 +431,8 @@ h2.sec{letter-spacing:-.02em}
 .plwbd svg{width:32px;height:32px;fill:#1a1530}
 .plwk{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--lima);font-weight:700}
 .plwtop h2{margin:6px 0 8px;font-size:clamp(24px,6vw,30px);line-height:1.15;color:#fff}.plwtop p{margin:0;color:#ddd3f7;font-size:15px}.plwtop p b{color:#fff}
+.plwpl{display:inline-flex;flex-direction:column;align-items:center;gap:1px;margin-top:14px;padding:10px 18px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.plwpl span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#cfc3f2}.plwpl b{font-size:18px;color:#fff}.plwpl small{font-size:13px;color:#ddd3f7}
 .plwl{list-style:none;margin:0;padding:18px 22px 6px;display:grid;gap:12px}
 .plwl li{display:flex;gap:12px;align-items:flex-start}.plwl li>span{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--okbg);color:var(--okc)}
 .plwl li>span svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -2476,18 +2478,21 @@ async function plLoad(force){const s=plSes();const uid=s?s.uid:null;if(!force&&u
  if(PL.plan&&plOn()){const v=await plRpc("ver_analisis",{});if(v.status===200&&v.j&&v.j.d){if(!plMerge(v.j.d))try{fixtures()}catch(e){}}}}
 // bienvenida cuando el plan sube (pago aprobado o prueba activada): se muestra una vez, en el momento o en la próxima visita
 function plWelCheck(){const p=PL.plan;if(!p||!PL.uid)return;
- const dm=/^#bienvenida-(pro|basico|prueba)$/.exec(location.hash);if(dm&&plRolDe()==="dueno"){history.replaceState(null,"",location.pathname+location.search);plWelcome(dm[1]==="prueba"?"pro":dm[1],{estado:dm[1]==="prueba"?"prueba":"activa",vence:new Date(Date.now()+(dm[1]==="prueba"?7:30)*864e5).toISOString(),demo:true});return}
+ const dm=/^#bienvenida-(pro|basico|prueba|anual)$/.exec(location.hash);if(dm&&plRolDe()==="dueno"){history.replaceState(null,"",location.pathname+location.search);const w=dm[1],DP={pro:["pro_mes",30],basico:["plus_mes",30],prueba:["pro_mes",7],anual:["plus_anio",365]}[w];plWelcome(w==="basico"?"basico":"pro",{estado:w==="prueba"?"prueba":"activa",plan:DP[0],vence:new Date(Date.now()+DP[1]*864e5).toISOString(),demo:true});return}
  if(p.admin||p.rol)return;const nv=p.nivel||"gratis",key="pl-nivel|"+PL.uid,prev=plStore.get(key);plStore.set(key,nv);
  if(prev&&prev!==nv&&(nv==="pro"||(nv==="basico"&&prev==="gratis")))plWelcome(nv,p)}
 function plWelcome(nv,p){let d=$("plwel");if(!d){d=document.createElement("dialog");d.id="plwel";d.className="plwel";document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-welx]"))d.close();const g=e.target.closest("[data-welgo]");if(g){d.close();const f=$("fx");if(f)f.scrollIntoView({behavior:"smooth"})}})}
  const pro=nv==="pro",tr=p.estado==="prueba",cap=!window.__ocrOff,vence=p.vence?new Date(p.vence).toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"}):"";
+ // qué compró, bien claro: la prueba gratis (7 días) no se confunde con un plan pagado de 1 mes o 1 año
+ const anual=p.plan==="plus_anio",dur=tr?"Prueba gratis · 7 días":anual?"Pro anual · 1 año":pro?"Pro mensual · 1 mes":"Básico mensual · 1 mes";
  const it=[["La jugada más probable de todos los partidos","con su porcentaje calibrado con el historial"],["Otros mercados","córners, tarjetas, tiros, goles y marcador probable"],["El porqué y el riesgo","de cada jugada, partido por partido"]];
  if(pro)it.push(["Chat de cada partido","preguntale lo que quieras: primer tiempo, córners, quién llega mejor"],["Probabilidad con alineaciones","se recalcula cuando se confirman los titulares"]);
  if(cap)it.push(["Leer capturas",`hasta ${pro?10:3} por día`]);
  const ok='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
  d.innerHTML=`<div class="plw"><div class="plwcf" aria-hidden="true">${"<i></i>".repeat(18)}</div><button type="button" class="plwx" data-welx aria-label="Cerrar">✕</button>
- <div class="plwtop"><span class="plwbd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><span class="plwk">xGol+ ${pro?"Pro":"Básico"}${tr?" · prueba":""}</span>
- <h2>${tr?"Tu prueba Pro ya está activa":pro?"¡Ya sos Pro!":"¡Ya sos Básico!"}</h2><p>${tr?"Tenés 7 días para probar todo, sin pagar nada.":"Tu pago fue aprobado. Gracias por confiar en xGol+."}${vence?` Activo hasta el <b>${esc(vence)}</b>.`:""}</p></div>
+ <div class="plwtop"><span class="plwbd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><span class="plwk">xGol+ ${pro?"Pro":"Básico"}</span>
+ <h2>${tr?"Tu prueba Pro ya está activa":pro?"¡Ya sos Pro!":"¡Ya sos Básico!"}</h2><p>${tr?"Probá todo durante 7 días, sin pagar nada. Si te gusta, elegís un plan de 1 mes o 1 año cuando quieras.":"Tu pago fue aprobado. Gracias por confiar en xGol+."}</p>
+ <div class="plwpl"><span>${tr?"Tu prueba":"Tu plan"}</span><b>${dur}</b>${vence?`<small>${tr?"Termina":"Activo hasta"} el ${esc(vence)}</small>`:""}</div></div>
  <ul class="plwl">${it.map(([a,b])=>`<li><span>${ok}</span><div><b>${a}</b><small>${b}</small></div></li>`).join("")}</ul>
  <div class="plwab"><button type="button" class="plwgo" data-welgo>Ver los partidos de hoy</button><button type="button" class="plwsc" data-welx>Cerrar</button></div>
  <p class="plwft">Son probabilidades, no certezas: usalas para analizar. Todo lo que acertamos y fallamos está en la <a href="https://xgolplus.pages.dev/efectividad.html" target="_blank" rel="noopener">efectividad pública</a>.${p.demo?" <b>(Vista previa del dueño)</b>":""}</p></div>`;
