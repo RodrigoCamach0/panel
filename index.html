@@ -1068,6 +1068,7 @@ section[id]{scroll-margin-top:64px}
 .mpxl .mpxc{position:relative;align-self:flex-start;min-height:34px;padding:4px 12px;border-radius:999px;border:0;background:var(--lima);color:#1F0D52;font:inherit;font-size:12.5px;font-weight:800;line-height:1.2;cursor:pointer;text-align:left}
 .mpxl .mpxc:hover{filter:brightness(1.05)}
 html:not(.dueno) .solo-dueno{display:none!important}
+.tbx>td{padding:8px 0 14px!important;white-space:normal}.tbx .eqc{box-shadow:none}.tbxn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:14px}.tbxn p{margin:0;flex:1 1 240px}.tbgo{border:1px solid var(--accln);background:var(--accbg);color:var(--acc);font-weight:700;border-radius:99px;padding:8px 14px;cursor:pointer}tr[data-tbt][aria-expanded="true"]{background:var(--accbg)}
 .ex2 .exl,.ex2 .exr{display:none!important}.ares{border:1px solid var(--accln);background:var(--accbg);border-radius:12px;padding:12px 14px}.ares ul{margin:6px 0 0;padding-left:18px;display:grid;gap:5px}.ares li{line-height:1.45}.anft{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:10px}.anft .exsrc,.anft .pnw,.anft .exm{display:block!important}
 .lsm{margin-top:6px}.lsm>summary{cursor:pointer;font-weight:700;color:var(--acc);padding:10px 0;list-style:none}.lsm>summary::-webkit-details-marker{display:none}.lsm>summary::after{content:" ▾"}.lsm[open]>summary::after{content:" ▴"}
 .plop.plop3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1217,7 +1218,7 @@ html:not(.dueno) .solo-dueno{display:none!important}
 <p id="altst" class="altst" role="status">Sin clave configurada: solo se usa ESPN.</p></details>
 <div id="fx"><div class="skl" aria-label="Cargando partidos"><i></i><i></i><i></i></div></div>
 <div class="fxmore" id="fxmore" hidden><button type="button" class="fxall" id="fxall"><span id="fxallt">Ver más partidos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-<p class="fxgo">O seguí con: <a href="#tabsec">Tablas</a><a href="#histsec">Historial</a><a href="#ressec">Resultados</a><a href="#eqsec">Equipos</a><a href="#shotsec">Analizar captura</a></p></div>
+<p class="fxgo">O seguí con: <a href="#tabsec">Tablas</a><a href="#histsec">Historial</a><a href="#ressec">Resultados</a><a href="#shotsec">Analizar captura</a></p></div>
 </div>
 <aside class="side">
 <details class="sd solo-dueno" id="sdlog"><summary>Qué cambió <span class="sl" id="logn"></span></summary><ul class="log" id="log"></ul></details>
@@ -1253,7 +1254,7 @@ html:not(.dueno) .solo-dueno{display:none!important}
 <section class="band" id="tabsec">
 <div class="wrap">
 <h2 class="sec">Tablas de posiciones</h2>
-<p class="lead">Elegí la liga. Tocá un equipo para ver sus partidos.</p>
+<p class="lead">Elegí la liga. Tocá un equipo para ver su ficha: forma, local y visita, y su próximo partido.</p>
 <div class="tbcs" id="tbcs" role="group" aria-label="Elegir liga"></div>
 <div id="tbl"><p class="empty">Cargando…</p></div>
 </div>
@@ -2520,11 +2521,18 @@ function tbDraw(){const cs=$("tbcs"),box=$("tbl");if(!cs||!box||!data)return;con
  if(dup){R.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);R.forEach((x,i)=>x.pos=i+1)}else R.sort((a,b)=>a.pos-b.pos);
  const n=R.length,used=new Set(),zl=TBZL[cur]||["Champions","Copas europeas","Promoción","Descenso"];
  const rows=R.map(x=>{const z=dup?0:tbZone(cur,x.pos,n);if(z)used.add(z);let f=[];try{f=chForm(x.t,5).reverse()}catch(e){}const dg=x.gf-x.ga;
-  return `<tr class="${z?"z"+z:""}${favs.has(x.t)?" fav":""}" tabindex="0" data-tbt="${esc(x.t)}" title="Ver partidos de ${esc(x.t)}"><td class="tp">${x.pos}</td><td class="tn">${tmBadge(x.t)}<span>${esc(x.t)}</span></td><td>${x.gp}</td><td class="tdg">${dg>0?"+"+dg:dg}</td><td class="tpt">${x.pts}</td><td class="tf"><span class="tbf">${f.map(o=>`<i class="${o.r}" title="${o.r==="G"?"Ganó":o.r==="P"?"Perdió":"Empató"} ${esc(o.x.home)} ${esc(o.x.score)} ${esc(o.x.away)}">${o.r}</i>`).join("")}</span></td></tr>`}).join("");
+  return `<tr class="${z?"z"+z:""}${favs.has(x.t)?" fav":""}" tabindex="0" data-tbt="${esc(x.t)}" title="Ver la ficha de ${esc(x.t)}" aria-expanded="false"><td class="tp">${x.pos}</td><td class="tn">${tmBadge(x.t)}<span>${esc(x.t)}</span></td><td>${x.gp}</td><td class="tdg">${dg>0?"+"+dg:dg}</td><td class="tpt">${x.pts}</td><td class="tf"><span class="tbf">${f.map(o=>`<i class="${o.r}" title="${o.r==="G"?"Ganó":o.r==="P"?"Perdió":"Empató"} ${esc(o.x.home)} ${esc(o.x.score)} ${esc(o.x.away)}">${o.r}</i>`).join("")}</span></td></tr>`}).join("");
  const C=["","#2f80ed","#f2994a","#f2c94c","var(--red)"],lg=[...used].sort().map(z=>zl[z-1]?`<span style="--c:${C[z]}">${esc(zl[z-1])}</span>`:"").join("");
- box.innerHTML=`<div class="tblw"><table class="tblt"><thead><tr><th>#</th><th class="tn">Equipo</th><th title="Partidos jugados">PJ</th><th class="tdg" title="Diferencia de gol">DG</th><th title="Puntos">Pts</th><th class="tf">Últimos 5</th></tr></thead><tbody>${rows}</tbody></table>${lg||dup?`<div class="tblg">${lg}${dup?"<span style=\"--c:transparent\">Tabla general por puntos: esta liga se juega en grupos o conferencias.</span>":""}</div>`:""}</div>`}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tbc]");if(b){store.set("panel-tbl",b.dataset.tbc);tbDraw();return}const r=e.target.closest&&e.target.closest("[data-tbt]");if(r)tbGo(r.dataset.tbt)});
-document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const r=e.target.closest&&e.target.closest("[data-tbt]");if(r){e.preventDefault();tbGo(r.dataset.tbt)}});
+ TBO=TBO&&R.some(x=>x.t===TBO)?TBO:null;box.innerHTML=`<div class="tblw"><table class="tblt"><thead><tr><th>#</th><th class="tn">Equipo</th><th title="Partidos jugados">PJ</th><th class="tdg" title="Diferencia de gol">DG</th><th title="Puntos">Pts</th><th class="tf">Últimos 5</th></tr></thead><tbody>${rows}</tbody></table>${lg||dup?`<div class="tblg">${lg}${dup?"<span style=\"--c:transparent\">Tabla general por puntos: esta liga se juega en grupos o conferencias.</span>":""}</div>`:""}</div>`;if(TBO){const r=[...box.querySelectorAll("tr[data-tbt]")].find(x=>x.dataset.tbt===TBO);if(r)tbOpen(r,true)}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tbc]");if(b){store.set("panel-tbl",b.dataset.tbc);tbDraw();return}const g=e.target.closest&&e.target.closest("[data-tbgo]");if(g){tbGo(g.dataset.tbgo);return}const r=e.target.closest&&e.target.closest("tr[data-tbt]");if(r)tbOpen(r)});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const r=e.target.closest&&e.target.closest("tr[data-tbt]");if(r){e.preventDefault();tbOpen(r)}});
+// ficha del equipo dentro de la tabla: forma, local y visita, xG y su próximo partido
+let TBO=null;
+function tbOpen(tr,keep){const t=tr.dataset.tbt,nx=tr.nextElementSibling,tb=tr.closest("tbody");if(nx&&nx.classList.contains("tbx")){if(keep)return;nx.remove();tr.setAttribute("aria-expanded","false");TBO=null;return}
+tb.querySelectorAll(".tbx").forEach(x=>x.remove());tb.querySelectorAll("tr[aria-expanded]").forEach(x=>x.setAttribute("aria-expanded","false"));
+const cur=store.get("panel-tbl",null)||((document.querySelector('[data-tbc][aria-pressed="true"]')||{}).dataset||{}).tbc;
+const x=document.createElement("tr");x.className="tbx";x.innerHTML=`<td colspan="${tr.children.length}">${eqTeamCard(t,cur)}<div class="tbxn"><button type="button" class="tbgo" data-tbgo="${esc(t)}">Ver sus partidos</button></div></td>`;
+tr.after(x);tr.setAttribute("aria-expanded","true");TBO=t}
 function tbGo(t){const q=$("q");if(!q)return;q.value=t;q.dispatchEvent(new Event("input",{bubbles:true}));const fx=$("fx");if(fx)fx.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
 // lista corta: 3 partidos y una flecha para ver el resto, así las otras secciones quedan cerca
 let FXALL=/^#p=/.test(location.hash);
@@ -3597,7 +3605,7 @@ function eqTeams(){const s=new Map();Object.entries(data.standings||{}).forEach(
 function eqNext(t,n){const now=Date.now();return(data.matches||[]).filter(m=>(m.home===t||m.away===t)&&m.status!=="final"&&kick(m)>now-2*3600e3).sort((a,b)=>kick(a)-kick(b)).slice(0,n)}
 function eqVar(m){try{const l=lambdasOf(m);if(!l)return"";const T=topVarM(m,l[0],l[1]).top;return `${Math.round(T.p*100)} % ${esc(T.l)}`}catch(e){return""}}
 function eqRec(s,p){if(!s||!s[p+"gp"])return"—";return `${s[p+"gp"]} PJ · ${s[p+"gf"]}-${s[p+"ga"]}`}
-function eqTeamCard(t){const comp=(eqTeams().find(x=>x[0]===t)||[])[1],S=((data.standings||{})[comp]||{})[t]||{},g=(FORMA[tk(t)]||[]).slice(0,10),f1=x=>String(Math.round(x*10)/10).replace(".",",");const mx=Math.max(1,...g.map(x=>Math.max(x.gf,x.ga)));
+function eqTeamCard(t,c){const comp=c||(eqTeams().find(x=>x[0]===t)||[])[1],S=((data.standings||{})[comp]||{})[t]||{},g=(FORMA[tk(t)]||[]).slice(0,10),f1=x=>String(Math.round(x*10)/10).replace(".",",");const mx=Math.max(1,...g.map(x=>Math.max(x.gf,x.ga)));
 return `<div class="eqc"><h3>${esc(t)} <small>${esc(comp||"")}${S.pos?` · ${S.pos}.º con ${S.pts} pts`:""}</small></h3><div class="eqkp"><span><b>${S.gp?f1(S.gf/S.gp):"—"}</b>goles a favor por partido</span><span><b>${S.gp?f1(S.ga/S.gp):"—"}</b>en contra por partido</span><span><b>${S.xg!=null&&S.gp?f1(S.xg/S.gp):"—"}</b>xG por partido</span><span><b>${eqRec(S,"h")}</b>de local</span><span><b>${eqRec(S,"a")}</b>de visita</span></div>
 ${g.length?`<h4>Últimos ${g.length} partidos (del más reciente al más antiguo)</h4><div class="eqf">${g.map(x=>`<div class="eqg ${x.gf>x.ga?"W":x.gf<x.ga?"L":"D"}" title="${esc(x.gf+"-"+x.ga+" "+(x.ha==="L"?"vs":"en")+" "+x.opp)}"><i style="height:${Math.round(x.gf/mx*44)+2}px"></i><u style="height:${Math.round(x.ga/mx*44)+2}px"></u><em>${x.gf}-${x.ga}</em></div>`).join("")}</div><p class="src">Barra verde: goles a favor. Barra gris: en contra.</p>`:""}
 <h4>Próximos partidos</h4>${eqNext(t,4).map(m=>`<p class="eqn">${esc(relDay(m.date))} ${esc(hT(m))} · ${esc(m.home)} vs ${esc(m.away)} <span class="sl">${esc(m.comp)}</span>${eqVar(m)?` · <b>${eqVar(m)}</b>`:""}</p>`).join("")||`<p class="src">Sin partidos cargados.</p>`}</div>`}
@@ -3626,7 +3634,7 @@ const tm=L.find(x=>chTeam(q,x.m.home)||chTeam(q,x.m.away));if(tm)return `${nm(tm
 return "Puedo decirte qué partidos de hoy y mañana tienen más o menos goles esperados, cuáles son los más parejos, dónde es más probable que marquen los dos, las variables más firmes, los árbitros con más tarjetas, los partidos de una liga o de un equipo, o qué se juega ahora."}
 // --- Inicio de las partes nuevas ---
 (function b2Init(){
-if(!$("eqsec")){const s=document.createElement("section");s.className="band";s.id="eqsec";s.innerHTML=`<div class="wrap"><h2 class="sec">Equipos y ligas</h2><div class="fxt eqtabs" role="tablist" aria-label="Equipos y ligas"><button type="button" role="tab" data-eqtab="liga" aria-selected="true">Liga</button><button type="button" role="tab" data-eqtab="equipo" aria-selected="false">Equipo</button><button type="button" role="tab" data-eqtab="comparar" aria-selected="false">Comparar</button><button type="button" role="tab" data-eqtab="cal" aria-selected="false">Calendario</button></div><div id="eqbody"></div></div>`;const h=$("histsec");if(h)h.after(s);else document.body.appendChild(s)}
+
 const d=$("dest");if(d&&!$("daychat")){const c=document.createElement("div");c.id="daychat";c.className="daychat";c.innerHTML=`<form class="chf" id="dayf"><input id="dayq" maxlength="160" autocomplete="off" placeholder="Preguntá sobre los partidos de hoy: ¿cuál tiene más goles esperados?" aria-label="Pregunta sobre los partidos de hoy"><button type="submit">Preguntar</button></form><div id="daya" class="daya" aria-live="polite"></div>`;d.after(c)}
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-eqtab],[data-eqteam],[data-lf]");if(!t)return;if(t.dataset.eqtab){EQ.tab=t.dataset.eqtab;eqRender()}else if(t.dataset.eqteam){EQ.tab="equipo";EQ.team=t.dataset.eqteam;eqRender()}else if(t.dataset.lf){t.parentNode.querySelectorAll("[data-lf]").forEach(b=>b.setAttribute("aria-pressed",b===t));lessonsFilter()}});
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.eq){EQ[t.dataset.eq]=t.value;eqRender()}});
