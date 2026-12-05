@@ -5,6 +5,7 @@
 | | Gratis | Básico | Pro / Pro anual |
 |---|---|---|---|
 | Partidos, probabilidades 1X2 y resultados en vivo | ✓ | ✓ | ✓ |
+| Destacados de hoy y mañana (las 3 jugadas más claras; sin cuenta se ven bloqueados) | ✓ con cuenta | ✓ | ✓ |
 | Mayor probabilidad de los partidos por jugarse | — | ✓ | ✓ |
 | Otros mercados (córners, tarjetas, tiros), marcador probable, por qué y riesgo | — | ✓ | ✓ |
 | Estadísticas: últimos 5, investigación previa, alineaciones y cara a cara | ✓ | ✓ | ✓ |

@@ -548,6 +548,9 @@ h2.sec{letter-spacing:-.02em}
 .dcard:hover{box-shadow:var(--sh2);border-color:var(--accln)}
 .dcard .dt{font-size:12px;color:var(--mute);font-weight:600}
 .dcard .dm{font-weight:700;font-size:15px;line-height:1.3}
+.dcard.dlk .plpill{margin-top:4px}
+.dlkb{background:var(--acc);color:#0b0d12;border:0;border-radius:99px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.dlkp{margin:10px 0 0;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dcard .dv{font-size:14px;line-height:1.35}
 .dcard .dv b{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:22px;color:var(--acc);margin-right:2px}
 .cf{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);margin-right:6px}
@@ -2324,7 +2327,7 @@ async function plLoad(force){const s=plSes();const uid=s?s.uid:null;if(!force&&u
  if(PL.plan&&plOn()){const v=await plRpc("ver_analisis",{});if(v.status===200&&v.j&&v.j.d){if(!plMerge(v.j.d))try{fixtures()}catch(e){}}}}
 async function plAjustes(){try{const r=await fetch(SB.url+"/rest/v1/ajustes?select=k,v",{headers:{apikey:SB.key}});if(!r.ok)return;for(const x of await r.json()){if(x.k==="precio")PL.precio={...PL.precio,...x.v};if(x.k==="tasa"&&x.v&&+x.v.bs)PL.tasaAdm={bs:+x.v.bs,fecha:x.v.fecha}}plPaint()}catch(e){}}
 // todo lo que cambia con la sesión: encabezado, tarjeta de planes y aviso
-function plPaint(){document.documentElement.classList.toggle("dueno",plRolDe()==="dueno");plHead();plSide();plBar()}
+function plPaint(){document.documentElement.classList.toggle("dueno",plRolDe()==="dueno");plHead();plSide();plBar();try{destDraw();heroUp()}catch(e){}}
 function plHead(){const hd=document.querySelector(".hd");if(!hd)return;let el=$("placc");
  if(!el){el=document.createElement("div");el.id="placc";el.className="placc";const br=hd.querySelector(".brand");if(br)br.after(el);else hd.prepend(el)}
  if(!plCuentas()){el.innerHTML=`<button type="button" class="sec" data-plans>Planes</button>`;return}
@@ -2371,6 +2374,7 @@ function plDraw(){const d=plDlg("pld"),s=plSes(),p=PL.plan||{},P=PL.precio;let x
 <table class="plcmp"><thead><tr><th></th><th>Gratis</th><th>Básico</th><th>Pro</th></tr></thead><tbody>
 <tr><td>Partidos, 1X2 y resultados en vivo</td><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr><td>Estadísticas, últimos 5, H2H, investigación previa y alineaciones</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Destacados de hoy y mañana: las 3 jugadas más claras</td><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr><td>Mayor probabilidad de cada partido</td><td>—</td><td>✓</td><td>✓</td></tr>
 <tr><td>Otros mercados: córners, tarjetas y tiros</td><td>—</td><td>✓</td><td>✓</td></tr>
 <tr><td>Marcador probable, por qué y qué lo puede romper</td><td>—</td><td>✓</td><td>✓</td></tr>
@@ -2497,7 +2501,7 @@ document.addEventListener("submit",async e=>{const f=e.target;if(!f||!f.matches)
 // diálogo de cuenta: textos de "crear cuenta" y el bloque de mi plan
 window.plOnUI=()=>{plLoad(false);plHead();const d=$("acctd");if(!d||!d.open)return;
  if(!plSes()){const h=d.querySelector("h3");if(h){const crear=PL.modo==="crear";h.textContent=crear?"Creá tu cuenta gratis":"Iniciar sesión";
-  const p=h.nextElementSibling;if(p&&p.tagName==="P"&&!p.dataset.pl){p.dataset.pl="1";p.innerHTML=crear?`Escribí tu correo y te mandamos un enlace para activar tu cuenta: sin contraseña. Con tu cuenta podés probar <b>Pro ${PL.precio.prueba_dias} días gratis</b> y tus equipos favoritos se guardan en todos tus dispositivos.`:`Escribí el correo de tu cuenta y te mandamos un enlace para entrar, sin contraseña. Si todavía no tenés cuenta, se crea sola.`}
+  const p=h.nextElementSibling;if(p&&p.tagName==="P"&&!p.dataset.pl){p.dataset.pl="1";p.innerHTML=crear?`Escribí tu correo y te mandamos un enlace para activar tu cuenta: sin contraseña. Con tu cuenta ves los <b>Destacados de hoy y mañana</b>, podés probar <b>Pro ${PL.precio.prueba_dias} días gratis</b> y tus equipos favoritos se guardan en todos tus dispositivos.`:`Escribí el correo de tu cuenta y te mandamos un enlace para entrar, sin contraseña. Si todavía no tenés cuenta, se crea sola.`}
   const sb=d.querySelector("form[data-sbf] button[type=submit]");if(sb&&!sb.disabled)sb.textContent=crear?"Crear mi cuenta":"Enviarme el enlace";
   const kids=[...d.children],fi=kids.findIndex(k=>k.matches("form[data-sbf]")),last=kids[kids.length-1];if(fi>=0)kids.slice(fi+1).forEach(k=>{if(k===last||k.matches(".amsg")||(k.matches(".ab")&&k.querySelector("[data-sb=google]")))return;k.style.display="none"});d.querySelectorAll("[data-sb=nt],[data-sb=noan]").forEach(x=>{(x.closest(".ab")||x).style.display="none"})}return}
  if(!d.querySelector(".plbox")){const p=PL.plan||{},b=document.createElement("div");b.className="plbox";
@@ -3223,13 +3227,14 @@ if(c.st&&c.st.co){o.co[0]+=c.st.co[0];o.co[1]+=c.st.co[1];o.co[2]++}if(c.st&&c.s
 const UIX={th:store.get("panel-theme","auto"),cmp:!!store.get("panel-compact",false),f75:!!store.get("panel-f75",false),sc:{}};
 function uiTheme(){const r=document.documentElement;if(UIX.th==="auto")delete r.dataset.theme;else r.dataset.theme=UIX.th;const b=$("themeb");if(b)b.textContent="Tema: "+({auto:"automático",light:"claro",dark:"oscuro"})[UIX.th]}
 function uiFlags(){document.body.classList.toggle("cmpv",UIX.cmp);document.body.classList.toggle("f75",UIX.f75);const a=$("cmpb"),b=$("f75b");if(a)a.setAttribute("aria-pressed",UIX.cmp);if(b)b.setAttribute("aria-pressed",UIX.f75)}
+// destacados del día: las 3 variables más firmes de hoy y mañana entre los partidos por empezar; sin cuenta se ven los partidos pero no la jugada
+function destDraw(){if(!data)return;const d=$("dest");if(d){let lk=false;try{lk=plCuentas()&&!plSes()}catch(e){}const now=Date.now(),L=(data.matches||[]).filter(m=>m.status!=="final"&&kick(m)>now&&kick(m)-now<36*3600e3).map(m=>{try{const l=lambdasOf(m);if(!l)return null;const T=topVarM(m,l[0],l[1]).top,C=qConf(m,T);return{m,T,C}}catch(e){return null}}).filter(Boolean).sort((x,y)=>y.C.s-x.C.s).slice(0,3);
+const old=data.updated?(now-new Date(data.updated).getTime())/36e5:0;
+d.innerHTML=(old>36?`<p class="stale">Los datos guardados tienen ${Math.round(old/24)} día${Math.round(old/24)===1?"":"s"}: marcadores y partidos nuevos llegan en vivo, pero tablas, árbitros y previas se actualizan cuando pidas una actualización.</p>`:"")+(L.length?`<div class="dhr"><h3 class="dh">Destacados de hoy y mañana</h3>${lk?"":`<button type="button" class="d5b" data-top5>Imagen: los más claros</button>`}</div><div class="dgrid">${L.map(x=>lk?`<button type="button" class="dcard dlk" data-plnew><span class="dt">${esc(hT(x.m))} · ${esc(x.m.comp)}</span><span class="dm">${esc(x.m.home)} vs ${esc(x.m.away)}</span><i class="plpill">🔒 Con cuenta gratis</i></button>`:`<button type="button" class="dcard" data-goto="${esc(mk(x.m))}"><span class="dt">${esc(hT(x.m))} · ${esc(x.m.comp)}</span><span class="dm">${esc(x.m.home)} vs ${esc(x.m.away)}</span><span class="dv"><b>${Math.round(x.T.p*100)} %</b> ${esc(x.T.l)}</span><span class="cf cf-${x.C.lvl}">Confianza ${x.C.lvl}</span></button>`).join("")}</div>${lk?`<p class="dlkp">La jugada más clara de cada uno se ve con tu cuenta, gratis. <button type="button" class="dlkb" data-plnew>Creá tu cuenta gratis</button></p>`:""}`:"")}}
 function uiAfter(){if(!data)return;let hidden=0;document.querySelectorAll("#fx article.m").forEach(a=>{const b=a.querySelector(".mpx b"),p=b?parseInt(b.textContent,10):null,low=p!=null&&p<75;a.classList.toggle("lowv",low);if(low&&UIX.f75&&!a.classList.contains("mc"))hidden++;
 const f=a.querySelector("form.chf"),k=f&&f.dataset.chat;if(k){a.dataset.k=k;const sc=(a.querySelector(".mcs,.badge")||{}).textContent||"";if(UIX.sc[k]!=null&&UIX.sc[k]!==sc&&/\d-\d/.test(sc)){a.classList.remove("scfl");void a.offsetWidth;a.classList.add("scfl")}UIX.sc[k]=sc;const tc=AUTO.tvc&&AUTO.tvc[k];if(tc&&Date.now()-tc.at<36*3600e3&&!a.querySelector(".tvchg")&&!a.querySelector(".mpxl")){const ex=a.querySelector(".ex2");if(ex){const pp=document.createElement("p");pp.className="tvchg";pp.textContent="La variable cambió"+(tc.lu?" con las alineaciones":"")+": antes «"+tc.from+"», ahora «"+tc.to+"».";ex.insertBefore(pp,ex.querySelector(".exr"))}}}});
 const fn=$("f75n");if(fn)fn.textContent=UIX.f75&&hidden?`${hidden} oculto${hidden>1?"s":""}`:"";
-// destacados del día: las 3 variables más firmes de hoy y mañana entre los partidos por empezar
-const d=$("dest");if(d){const now=Date.now(),L=(data.matches||[]).filter(m=>m.status!=="final"&&kick(m)>now&&kick(m)-now<36*3600e3).map(m=>{try{const l=lambdasOf(m);if(!l)return null;const T=topVarM(m,l[0],l[1]).top,C=qConf(m,T);return{m,T,C}}catch(e){return null}}).filter(Boolean).sort((x,y)=>y.C.s-x.C.s).slice(0,3);
-const old=data.updated?(now-new Date(data.updated).getTime())/36e5:0;
-d.innerHTML=(old>36?`<p class="stale">Los datos guardados tienen ${Math.round(old/24)} día${Math.round(old/24)===1?"":"s"}: marcadores y partidos nuevos llegan en vivo, pero tablas, árbitros y previas se actualizan cuando pidas una actualización.</p>`:"")+(L.length?`<div class="dhr"><h3 class="dh">Destacados de hoy y mañana</h3><button type="button" class="d5b" data-top5>Imagen: los más claros</button></div><div class="dgrid">${L.map(x=>`<button type="button" class="dcard" data-goto="${esc(mk(x.m))}"><span class="dt">${esc(hT(x.m))} · ${esc(x.m.comp)}</span><span class="dm">${esc(x.m.home)} vs ${esc(x.m.away)}</span><span class="dv"><b>${Math.round(x.T.p*100)} %</b> ${esc(x.T.l)}</span><span class="cf cf-${x.C.lvl}">Confianza ${x.C.lvl}</span></button>`).join("")}</div>`:"")}
+destDraw();
 // revisión de datos
 const de=$("dataerr");if(de){const miss=[];(data.matches||[]).filter(m=>m.status!=="final"&&kick(m)>Date.now()-3*3600e3).forEach(m=>{const S=(data.standings||{})[m.comp];if(S)[m.home,m.away].forEach(t=>{if(!S[t])miss.push(`${t} (${m.comp})`)})});const nm=(data.matches||[]).filter(m=>m.noModel).length;
 de.innerHTML=miss.length||nm?`<b>Revisión de datos:</b> ${miss.length?`equipos que no figuran en la tabla de su liga: ${esc([...new Set(miss)].join(", "))}. `:""}${nm?`${nm} partido${nm>1?"s":""} sin datos de temporada (sin proyección).`:""}`:"<b>Revisión de datos:</b> todos los equipos de los próximos partidos figuran en su tabla."}}
@@ -3288,7 +3293,7 @@ async function ntToggle(){if(!ntCan())return;if(NTS.on){NTS.on=false;store.set(N
 function heroUp(){const s=$("hero");if(!s)return;if(store.get("panel-hero",null)==="off"){s.hidden=true;return}if(!data)return;
  const hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/La_Paz"}),M=data.matches||[];
  $("hsn").textContent=M.filter(m=>m.date===hoy).length;$("hsl").textContent=M.filter(m=>m.status==="en juego").length;$("hsc").textContent=new Set(M.map(m=>m.comp)).size;
- const c=document.querySelector(".dcard"),pk=$("heropk");if(!c||!pk){if(pk)pk.hidden=true;return}
+ const c=document.querySelector(".dcard"),pk=$("heropk");if(!c||!pk||c.classList.contains("dlk")){if(pk)pk.hidden=true;return}
  const g=s=>{const e=c.querySelector(s);return e?e.textContent:""};const v=c.querySelector(".dv");
  $("hpm").textContent=g(".dm");$("hpt").textContent=g(".dt");$("hpp").textContent=v&&v.querySelector("b")?v.querySelector("b").textContent:"";$("hpl").textContent=v?v.textContent.replace($("hpp").textContent,"").trim():"";pk.dataset.go=c.dataset.goto||"";$("hpl0").textContent=(c.dataset.goto||"").slice(0,10)===hoy?"El más claro de hoy":"El más claro de mañana";pk.hidden=false}
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("#herox,#herogo,#heropk");if(!t)return;
