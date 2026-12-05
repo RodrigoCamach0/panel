@@ -11,19 +11,39 @@ const f1=x=>String(Math.round(x*10)/10).replace('.',',');
 // la variable que se calificó: la guardada al congelar o, si es anterior a ese cambio, la fórmula de entonces
 function variable(e){const P=e.pred;if(P.tv)return{l:P.tv.l,p:+P.tv.p,ok:L.tvTest(P.tv.k)};const T=L.topVarL(+P.lh,+P.la,null,e.home,e.away).top;return{l:T.l,p:T.p,ok:T.ok}}
 
+// variantes de redacción: se elige una por partido (siempre la misma para ese partido) para que no se repitan las mismas palabras
+const VER=2;
+function hsh(t){let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function leccion(e){const P=e.pred;if(!P||P.late||P.lh==null||!/^\d+-\d+$/.test(e.score||''))return null;
  const[x,y]=e.score.split('-').map(Number),V=variable(e),hit=V.ok?V.ok(x,y,e.stats||null):null;if(hit==null)return null;
- const H=e.home,A=e.away,lh=+P.lh,la=+P.la,E=lh+la,G=x+y,pc=Math.round(V.p*100);
- const fav=P.H>=P.A+0.05?H:P.A>=P.H+0.05?A:null,favW=fav?(fav===H?x>y:y>x):null,favD=x===y;
- const gol=G>=E+1.2?`hubo más goles de lo esperado (${G} contra ~${f1(E)})`:G<=E-1.2?`hubo menos goles de lo esperado (${G} contra ~${f1(E)})`:`los goles salieron como se esperaba (${G} contra ~${f1(E)})`;
- const res=fav?(favW?`el favorito, ${fav}, ganó`:favD?`el favorito, ${fav}, no pasó del empate`:`el favorito, ${fav}, perdió`):'era un partido parejo';
- const ctx=[];if(fav&&fav===A)ctx.push('con el favorito de visita');if(E>=2.6)ctx.push('de muchos goles esperados');if(E<=2.2)ctx.push('cerrados');if(!fav)ctx.push('parejos');const cx=ctx.length?'partidos '+ctx.join(' y '):'partidos así';
- const deja=hit?`Confirma la lectura del modelo en ${cx}.`:G>=E+1.2?`El modelo esperaba menos goles: en ${cx} se corrige hacia arriba.`:G<=E-1.2?`El modelo esperaba más goles: en ${cx} se corrige hacia abajo.`:`Queda sumado para ajustar los próximos ${cx} de ${e.comp}.`;
- return{date:e.date,tag:(hit?'Acierto: ':'Fallo: ')+V.l,text:`«${V.l}» (${pc} %) ${hit?'se cumplió':'no se cumplió'}: ${res} y ${gol}. ${deja}`,match:`${H} ${e.score} ${A}`,gen:true,k:`${e.date}|${H}|${A}`,ok:hit}}
+ const H=e.home,A=e.away,lh=+P.lh,la=+P.la,E=lh+la,G=x+y,pc=Math.round(V.p*100),k=e.date+'|'+H+'|'+A,hk=hsh(k);
+ const pick=(arr,salt)=>arr[(hk>>>(salt*3))%arr.length];
+ const fav=P.H>=P.A+0.05?H:P.A>=P.H+0.05?A:null,favW=fav?(fav===H?x>y:y>x):null,favD=x===y,win=x>y?H:y>x?A:null;
+ const v='«'+V.l+'»',Ef='~'+f1(E),gl=n=>n===1?'1 gol':n+' goles';
+ const open=hit?pick([v+' ('+pc+' %) se cumplió','salió '+v+', que tenía '+pc+' %','se dio '+v+' ('+pc+' %)','buena lectura: '+v+', con '+pc+' %, se cumplió','acertó '+v+' ('+pc+' %)'],0)
+  :pick([v+' ('+pc+' %) no se cumplió','no salió '+v+', pese a su '+pc+' %',v+' tenía '+pc+' % y esta vez no se dio','falló '+v+' ('+pc+' %)','se escapó '+v+' ('+pc+' %)'],0);
+ const res=fav?(favW?pick([fav+' cumplió como favorito','ganó el favorito, '+fav,'el favorito, '+fav+', se llevó el partido',fav+' hizo valer su favoritismo'],1)
+  :favD?pick([fav+' no pasó del empate','el favorito, '+fav+', se quedó en el empate',fav+', que era favorito, solo empató'],1)
+  :pick(['el favorito, '+fav+', perdió','sorpresa: cayó '+fav+', que era favorito',fav+' perdió siendo favorito'],1))
+  :win?pick(['en un partido parejo ganó '+win,win+' desniveló un duelo parejo'],1):pick(['empate en un partido parejo','terminó igualado un duelo parejo'],1);
+ const gol=G>=E+1.2?pick(['hubo '+gl(G)+' cuando se esperaban '+Ef,'llovieron goles: '+G+' contra '+Ef+' esperados','el marcador se abrió más de lo previsto ('+gl(G)+', se esperaban '+Ef+')'],2)
+  :G<=E-1.2?pick(['apenas '+gl(G)+' contra '+Ef+' esperados','faltó gol: '+G+' contra '+Ef,'fue más cerrado de lo previsto ('+gl(G)+', se esperaban '+Ef+')'],2)
+  :pick(['los goles salieron como se esperaba ('+G+' contra '+Ef+')','se vieron '+gl(G)+', cerca de los '+Ef+' previstos','el total de goles ('+G+') fue el esperado ('+Ef+')'],2);
+ const ctx=[];if(fav&&fav===A)ctx.push('con el favorito de visita');if(E>=2.6)ctx.push('de muchos goles esperados');if(E<=2.2)ctx.push('cerrados');if(!fav)ctx.push('parejos');
+ const pz=pick(['partidos','duelos','juegos'],3),cx=ctx.length?pz+' '+ctx.join(' y '):pick(['partidos así','casos parecidos'],3);
+ const deja=hit?pick(['Confirma la lectura del modelo en '+cx+'.','Suma confianza para '+cx+'.','Refuerza el patrón en '+cx+'.','Otro punto a favor del modelo en '+cx+'.','Buena señal para '+cx+'.'],4)
+  :G>=E+1.2?pick(['El modelo esperaba menos goles: en '+cx+' se corrige hacia arriba.','Ajuste: en '+cx+' se suben un poco los goles esperados.','Para la próxima: en '+cx+' se esperan algo más de goles.'],4)
+  :G<=E-1.2?pick(['El modelo esperaba más goles: en '+cx+' se corrige hacia abajo.','Ajuste: en '+cx+' se bajan un poco los goles esperados.','Para la próxima: en '+cx+' se esperan algo menos de goles.'],4)
+  :pick(['Queda sumado para afinar '+cx+' de '+e.comp+'.','Se anota para ajustar '+cx+' en '+e.comp+'.','Un caso más para corregir la confianza en '+cx+' de '+e.comp+'.'],4);
+ const text=pick([0,1],5)?cap(open)+': '+res+' y '+gol+'. '+deja:cap(open)+'. '+cap(res)+'; '+gol+'. '+deja;
+ return{date:e.date,tag:(hit?'Acierto: ':'Fallo: ')+V.l,text,match:H+' '+e.score+' '+A,gen:true,k,ok:hit,v:VER}}
 
 if(require.main===module){
  const D=JSON.parse(fs.readFileSync(DATA,'utf8'));D.lessons=D.lessons||[];
- const have=new Set(D.lessons.filter(l=>l.gen).map(l=>l.k));let n=0;
+ const hist=new Map((D.history||[]).map(e=>[`${e.date}|${e.home}|${e.away}`,e]));let n=0;
+ for(const l of D.lessons){if(!l.gen||l.v===VER)continue;const e=hist.get(l.k);let r=null;try{r=e&&leccion(e)}catch(x){}if(r){Object.assign(l,{text:r.text,tag:r.tag,v:VER});n++}}
+ const have=new Set(D.lessons.filter(l=>l.gen).map(l=>l.k));
  for(const e of D.history||[]){const k=`${e.date}|${e.home}|${e.away}`;if(have.has(k))continue;let l=null;try{l=leccion(e)}catch(x){}if(l){D.lessons.push(l);have.add(k);n++}}
  // las generadas: como mucho las 150 más recientes; las escritas a mano no se tocan
  const gen=D.lessons.filter(l=>l.gen).sort((p,q)=>String(q.date).localeCompare(String(p.date))),keep=new Set(gen.slice(0,150));
