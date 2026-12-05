@@ -6,12 +6,12 @@
 |---|---|---|---|
 | Partidos, probabilidades 1X2 y resultados en vivo | ✓ | ✓ | ✓ |
 | Mayor probabilidad de los partidos por jugarse | — | ✓ | ✓ |
-| Marcador probable, goles, córners y tarjetas esperados | 3 partidos por día, con cuenta | ✓ | ✓ |
+| Otros mercados (córners, tarjetas, tiros), marcador probable, por qué y riesgo | — | ✓ | ✓ |
 | Estadísticas: últimos 5, investigación previa, alineaciones y cara a cara | ✓ | ✓ | ✓ |
 | Chat de cada partido y probabilidad con alineaciones confirmadas | — | — | ✓ |
 | Leer capturas por día | 1 | 3 | 10 |
 | Precio | 0 | 4,99 USD al mes (`plus_mes`) | 9,99 USD al mes (`pro_mes`) o 39,99 USD al año (`plus_anio`) |
-| Prueba | | | 7 días de Pro, una vez por cuenta |
+| Prueba | | | 7 días de Pro, una vez por cuenta (es la única forma de probar gratis: ya no hay «análisis gratis por día») |
 
 Precios en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P). Dueño, colaboradores y afiliados son Pro. El nivel lo da `nivel_de()` en `ops/supabase-11.sql`; la página lo usa para mostrar u ocultar (Básico recibe el mismo paquete de análisis que Pro; la diferencia, el chat y la probabilidad con alineaciones, es de pantalla).
 
@@ -23,6 +23,7 @@ Precios en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P).
   2. Vos lo ves en *Mi cuenta → Pagos de Yape* (o en el aviso amarillo de arriba).
   3. Revisás que el pago llegó en tu app de Yape y tocás «Activar».
   4. Si renueva antes de vencer, los días se suman.
+  - También podés poner el plan a mano en *Panel del equipo → Cuentas* (`ops/supabase-12.sql`) y crear códigos de descuento en *Códigos* (`ops/supabase-13.sql`).
 - **Vencimiento:** el panel avisa 3 días antes. Al vencer vuelve solo al plan Gratis.
 - **Seguridad:** la tabla `suscripciones` solo la escriben funciones del servidor que revisan quién llama. Nadie puede darse Plus desde el navegador; está probado con 43 casos.
 - **Polar, más adelante:** su webhook (una Edge Function con `service_role`) va a escribir en la misma tabla, con `proveedor = 'polar'` y `cliente_id`.
