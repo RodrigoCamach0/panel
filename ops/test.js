@@ -51,4 +51,9 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
 {const sh=new Function(grab("lwShrink")+";return lwShrink")();t("aprendizaje: con 1 cierre el efecto es chico",Math.abs(sh(1.5,1)-1)<0.06);t("aprendizaje: con más cierres el efecto crece",sh(1.5,20)-1>sh(1.5,5)-1&&sh(1.5,5)-1>sh(1.5,1)-1);t("aprendizaje: sin desvío no cambia",sh(1,3)===1)}
 // La página entera compila (las pruebas de arriba toman funciones sueltas y no ven un error de sintaxis en otra parte)
 {const vm=require("vm"),re=/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g;let m,i=0;while((m=re.exec(html))){i++;let e=null;try{new vm.Script(m[1])}catch(x){e=x}t("script "+i+" de index.html sin errores de sintaxis"+(e?": "+e.message:""),!e)}}
+// Aprendizaje por partido terminado (ops/lecciones.js)
+{const{leccion}=require('./lecciones.js');const e={date:'2026-12-01',home:'Local',away:'Visita',comp:'Liga',score:'3-2',pred:{H:.5,D:.25,A:.25,lh:1.4,la:1.1,tv:{k:'o15',l:'Más de 1.5 goles',p:.8}}};const l=leccion(e);
+ t('lección: acierto con la variable guardada',l&&l.ok===true&&/^Acierto: Más de 1.5 goles/.test(l.tag)&&l.match==='Local 3-2 Visita');
+ const f=leccion(Object.assign({},e,{score:'0-0'}));t('lección: fallo y menos goles de lo esperado',f&&f.ok===false&&/menos goles/.test(f.text));
+ t('lección: el reconstruido después no genera lección',leccion(Object.assign({},e,{pred:Object.assign({},e.pred,{late:true})}))===null)}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
