@@ -51,6 +51,10 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 details.todo{border-bottom:1px solid var(--line)}details.todo>summary{list-style:none;cursor:pointer;padding:22px 0;max-width:1080px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 details.todo>summary::-webkit-details-marker{display:none}details.todo>summary span{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:10px 20px}
 details.todo>summary span::after{content:"▾";transition:transform .2s}details.todo[open]>summary span::after{transform:rotate(180deg)}details.todo>summary small{color:var(--mute);font-size:13px}details.todo>summary:focus-visible span{outline:2px solid var(--pitch);outline-offset:2px}
+.rch{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);max-width:760px}.rch h3{margin:0 0 4px;font-size:16px}
+.rchd{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.rd{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font:700 14px/1 system-ui,sans-serif;border:0;cursor:pointer;color:#fff}
+.rd.si{background:var(--ok)}.rd.no{background:var(--bad)}.rd.nw{outline:2px solid var(--ink);outline-offset:2px}.rd:focus-visible{outline:2px solid var(--pitch);outline-offset:2px}
+.rchx{min-height:1.4em;margin:0 0 6px;font-size:14px;color:var(--mute)}.rchs{margin:0;font-size:14px}
 footer{padding:24px 0 40px;color:var(--mute);font-size:13.5px}
 </style>
 </head>
@@ -66,6 +70,7 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13.5px}
 <h2>Resumen</h2>
 <p class="sub" id="rango">Cargando datos…</p>
 <div class="kpis" id="kpis"></div>
+<div class="rch" id="racha" hidden></div>
 </div></section>
 
 <section class="fuerte"><div class="wrap">
@@ -180,6 +185,12 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(fu
   var L=g.filter(function(o){return o.k[0]==="L"}).slice(0,3),J=g.filter(function(o){return o.k[0]==="J"}).slice(0,2);
   L.concat(J).forEach(function(o){var e=el("div","kpi");e.innerHTML="<b>"+pc(o.r)+"</b><span>"+esc(o.k.slice(2))+"</span><small>"+(o.k[0]==="L"?"Liga":"Jugada")+" · "+o.h+" de "+o.n+" se cumplieron</small>";F.appendChild(e)});
   if(!F.children.length)F.appendChild(el("p","muted","Todavía faltan partidos para ver tendencias claras."))})();
+ // rachas: los últimos 20 con aciertos y fallos a la vista, la racha actual y la mejor; sin esconder nada
+ (function(){var B=document.getElementById("racha");if(V.length<10)return;var H=V.map(function(x){return x.top.hit}),cur=0,best=0,c=0,i;for(i=0;i<H.length&&H[i];i++)cur++;for(i=H.length-1;i>=0;i--){c=H[i]?c+1:0;if(c>best)best=c}
+  var L=V.slice(0,20).reverse(),k=L.filter(function(x){return x.top.hit}).length;
+  var dots=L.map(function(x,j){var t=x.m.date.split("-").reverse().slice(0,2).join("/")+" · "+x.m.home+" "+x.m.score+" "+x.m.away+" · «"+x.top.lab+"» "+(x.top.hit?"se cumplió":"no se cumplió");return '<button type="button" class="rd '+(x.top.hit?"si":"no")+(j===L.length-1?" nw":"")+'" data-t="'+esc(t)+'" title="'+esc(t)+'" aria-label="'+esc(t)+'">'+(x.top.hit?"✓":"✗")+"</button>"}).join("");
+  B.innerHTML="<h3>Últimos "+L.length+" partidos: "+k+" acertados</h3><p class=\"sub\" style=\"margin:0\">De izquierda a derecha, del más viejo al más reciente (el marcado). Tocá uno para ver cuál fue.</p><div class=\"rchd\">"+dots+"</div><p class=\"rchx\" aria-live=\"polite\"></p><p class=\"rchs\">"+(cur>=3?"🔥 Racha actual: <b>"+cur+" aciertos seguidos</b>":H[0]?"Último partido: <b>acertado</b>":"Último partido: <b>fallado</b>")+" · Mejor racha: <b>"+best+"</b> · En total: <b>"+t.h+" de "+t.n+"</b> ("+pc(t.r)+"). Las rachas se cortan: por eso mostramos también los fallos.</p>";
+  B.hidden=false;B.addEventListener("click",function(e){var d=e.target.closest(".rd");if(d)B.querySelector(".rchx").textContent=d.getAttribute("data-t")})})();
  var bins=[[.5,.6],[.6,.7],[.7,.8],[.8,1.01]],C=document.getElementById("cal"),items=[];
  V.forEach(function(x){items.push(x.R,x.G,x.B)});
  bins.forEach(function(b){
