@@ -1,6 +1,7 @@
 // Panel de fútbol: congela el pronóstico antes del inicio y archiva los partidos terminados en "history".
 // Uso: node snapshot.js            (normal: lo corren las tareas en cada ejecución)
-//      node snapshot.js --backfill (además reconstruye partidos ya terminados sin pronóstico congelado; quedan marcados como "late")
+//      (siempre reconstruye partidos terminados hace menos de 7 días sin pronóstico; quedan marcados "late" y no cuentan en la efectividad)
+//      node snapshot.js --backfill (sin límite de días)
 // Usa las mismas funciones de cálculo que la página (index.html en esta carpeta).
 const fs=require('fs'),path=require('path');
 const DIR=__dirname,DATA=path.join(DIR,'data.json'),HTML=path.join(DIR,'index.html');
@@ -28,7 +29,7 @@ const backfill=process.argv.includes('--backfill');let frozen=0,late=0,arch=0,up
  if(m.pred)return;
  if(false){}
  else if(!fin&&t<=now&&now-t<=20*60e3){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true});late++}}
- else if(fin&&backfill&&now-t<=36*3600e3){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true,rebuilt:true});late++}}});
+ else if(fin&&(backfill||now-t<=7*864e5)){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true,rebuilt:true});late++}}});
 data.history=data.history||[];const hk=h=>`${h.date}|${h.home}|${h.away}`,have=new Map(data.history.map(h=>[hk(h),h]));
 (data.matches||[]).forEach(m=>{if(m.status!=='final'||!m.pred||!/^\d+-\d+$/.test(m.score||''))return;const k=hk(m),e=have.get(k);
  if(!e){const n={date:m.date,time:m.time,comp:m.comp,home:m.home,away:m.away,score:m.score,pred:m.pred,review:m.review||null};if(m.stats&&m.stats.home)n.stats={home:m.stats.home,away:m.stats.away};data.history.unshift(n);have.set(k,n);arch++}
