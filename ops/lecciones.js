@@ -6,17 +6,18 @@ const html=fs.readFileSync(HTML,'utf8');
 const grab=n=>{const i=html.indexOf('function '+n+'(');if(i<0)throw new Error('falta '+n);let d=0,j=html.indexOf('{',i);for(let k=j;k<html.length;k++){if(html[k]=='{')d++;else if(html[k]=='}'){d--;if(!d)return html.slice(i,k+1)}}};
 const a=html.indexOf('// ---- Variable de mayor probabilidad ampliada'),b=html.indexOf('// variable anterior',a);
 const L=new Function(html.slice(a,b)+'\n'+grab('topVarL')+';return{tvTest,topVarL};')();
+const CF=new Function(grab('calFit')+';return calFit;')();
 const f1=x=>String(Math.round(x*10)/10).replace('.',',');
 
 // la variable que se calificó: la guardada al congelar o, si es anterior a ese cambio, la fórmula de entonces
-function variable(e){const P=e.pred;if(P.tv)return{l:P.tv.l,p:+P.tv.p,ok:L.tvTest(P.tv.k)};const T=L.topVarL(+P.lh,+P.la,null,e.home,e.away).top;return{l:T.l,p:T.p,ok:T.ok}}
+function variable(e){const P=e.pred;if(P.tv)return{l:P.tv.l,p:+P.tv.p,pr:P.tv.pr!=null?+P.tv.pr:+P.tv.p,ok:L.tvTest(P.tv.k)};const T=L.topVarL(+P.lh,+P.la,null,e.home,e.away).top;return{l:T.l,p:T.p,pr:T.p,ok:T.ok}}
 
 // variantes de redacción: se elige una por partido (siempre la misma para ese partido) para que no se repitan las mismas palabras
 const VER=2;
 function hsh(t){let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 // calificación de la variable de mayor probabilidad de un partido cerrado: {l,p,hit} o null
-function califica(e){const P=e.pred;if(!P||P.lh==null||!/^\d+-\d+$/.test(e.score||''))return null;const[x,y]=e.score.split('-').map(Number),V=variable(e),hit=V.ok?V.ok(x,y,e.stats||null):null;return hit==null?null:{l:V.l,p:Math.round(V.p*1000)/1000,hit:!!hit}}
+function califica(e){const P=e.pred;if(!P||P.lh==null||!/^\d+-\d+$/.test(e.score||''))return null;const[x,y]=e.score.split('-').map(Number),V=variable(e),hit=V.ok?V.ok(x,y,e.stats||null):null;return hit==null?null:{l:V.l,p:Math.round(V.p*1000)/1000,pr:Math.round(V.pr*1000)/1000,hit:!!hit}}
 function leccion(e){const P=e.pred;if(!P||P.late||P.lh==null||!/^\d+-\d+$/.test(e.score||''))return null;
  const[x,y]=e.score.split('-').map(Number),V=variable(e),hit=V.ok?V.ok(x,y,e.stats||null):null;if(hit==null)return null;
  const H=e.home,A=e.away,lh=+P.lh,la=+P.la,E=lh+la,G=x+y,pc=Math.round(V.p*100),k=e.date+'|'+H+'|'+A,hk=hsh(k);
@@ -46,11 +47,13 @@ if(require.main===module){
  const hist=new Map((D.history||[]).map(e=>[`${e.date}|${e.home}|${e.away}`,e]));let n=0;
  for(const l of D.lessons){if(!l.gen||l.v===VER)continue;const e=hist.get(l.k);let r=null;try{r=e&&leccion(e)}catch(x){}if(r){Object.assign(l,{text:r.text,tag:r.tag,v:VER});n++}}
  let gr=0;for(const e of D.history||[]){let g=null;try{g=califica(e)}catch(x){}if(g&&JSON.stringify(g)!==JSON.stringify(e.grd)){e.grd=g;gr++}}
+ // calibración: con los cierres (sin los tardíos), del % crudo del modelo a lo que se cumple; el panel y el robot la usan para mostrar y congelar el % realista
+ const cp=(D.history||[]).filter(e=>e.grd&&!(e.pred&&e.pred.late)).map(e=>({p:e.grd.pr!=null?e.grd.pr:e.grd.p,h:e.grd.hit?1:0}));let cc=false;if(cp.length){const C=CF(cp);if(JSON.stringify(C)!==JSON.stringify(D.cal)){D.cal=C;cc=true}}
  const have=new Set(D.lessons.filter(l=>l.gen).map(l=>l.k));
  for(const e of D.history||[]){const k=`${e.date}|${e.home}|${e.away}`;if(have.has(k))continue;let l=null;try{l=leccion(e)}catch(x){}if(l){D.lessons.push(l);have.add(k);n++}}
  // las generadas: como mucho las 150 más recientes; las escritas a mano no se tocan
  const gen=D.lessons.filter(l=>l.gen).sort((p,q)=>String(q.date).localeCompare(String(p.date))),keep=new Set(gen.slice(0,150));
  D.lessons=D.lessons.filter(l=>!l.gen||keep.has(l));
- if(n||gr)fs.writeFileSync(DATA,JSON.stringify(D,null,1));
+ if(n||gr||cc)fs.writeFileSync(DATA,JSON.stringify(D,null,1));
  console.log(`lecciones: ${gr} calificados · ${n} nuevas · ${D.lessons.filter(l=>l.gen).length} por partido · ${D.lessons.filter(l=>!l.gen).length} escritas`)}
-module.exports={leccion,califica};
+module.exports={leccion,califica,calFit:CF};

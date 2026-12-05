@@ -57,4 +57,10 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  const f=leccion(Object.assign({},e,{score:'0-0'}));t('lección: fallo y menos goles de lo esperado',f&&f.ok===false&&/goles/.test(f.text)&&/hacia abajo|menos de goles|bajan/.test(f.text));
  {const{califica}=require('./lecciones.js');const g=califica(e),g0=califica(Object.assign({},e,{score:'0-0'}));t('califica: guarda la variable mostrada y si se cumplió',g&&g.l==='Más de 1.5 goles'&&g.hit===true&&g0&&g0.hit===false)}
  t('lección: el reconstruido después no genera lección',leccion(Object.assign({},e,{pred:Object.assign({},e.pred,{late:true})}))===null)}
+{const{calFit}=require('./lecciones.js');const calP=new Function(html.slice(html.indexOf('function calP('),html.indexOf('}',html.indexOf('function calP('))+1)+';return calP;')();
+ // modelo que exagera: dice 80 % y se cumple 60 %
+ const pts=[];for(let i=0;i<200;i++)pts.push({p:.8,h:i%10<6?1:0});const C=calFit(pts),q=calP(C,.8);
+ t('calibración: baja el % exagerado a lo que se cumple',C.active&&Math.abs(q-.6)<.05);
+ t('calibración: con pocos datos no toca el %',calP(calFit(pts.slice(0,10)),.8)===.8);
+ t('calibración: respeta el orden (más % crudo, más % calibrado)',calP(C,.9)>calP(C,.7))}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
