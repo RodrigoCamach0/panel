@@ -1071,7 +1071,6 @@ html:not(.dueno) .solo-dueno{display:none!important}
 .pjlki li{align-items:center}.pjlki li>div{display:grid;gap:2px;flex:1 1 180px}.pjlki li small{color:var(--mute);font-size:12.5px;font-weight:400}
 .plpill{font-style:normal;white-space:nowrap;font-size:12px;font-weight:700;color:var(--acc);border:1px solid var(--accln);background:var(--accbg);border-radius:99px;padding:3px 10px}
 .plprf{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ok) 10%,transparent);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}.plprf .plprb{background:none;border:0;padding:0;color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit}
-.daytop .plprf{margin:10px 0 0}
 .mpv{border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 12%,transparent),transparent 70%)}
 .mpv.ok{border-color:var(--ok)}.mpv.ko{border-color:var(--bad)}
 .mpvh{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.mpvt{grid-column:1/-1;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700}
@@ -1086,15 +1085,6 @@ html:not(.dueno) .solo-dueno{display:none!important}
 .omk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;font-size:13px}.omk>b{color:var(--mute);font-weight:600;margin-right:2px}
 .omk span{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--line);border-radius:99px;padding:4px 10px}.omk span i{font-style:normal;color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}.omk span b{color:var(--acc)}
 .plpf{display:flex;flex-wrap:wrap;gap:8px}.plpf input{flex:1 1 130px;min-width:0}.plres s{color:var(--mute);font-weight:400;margin-right:4px}
-.daytop{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 10%,transparent),transparent 60%)}
-.daytop .dth{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}.daytop .dth b{font-size:16px}.daytop .dth span{color:var(--mute);font-size:13px}
-.dtl{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:dt}
-.dtl li{counter-increment:dt}.dtl li>a,.dtl li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;text-decoration:none;color:inherit}
-.dtl li>a{grid-column:1/-1;padding:8px 10px;border-radius:12px;border:1px solid var(--line)}.dtl li>a:hover{border-color:var(--acc)}
-.dtl li>a::before,.dtlk li::before{content:counter(dt);grid-row:span 2;width:24px;height:24px;border-radius:99px;display:grid;place-items:center;background:var(--acc);color:var(--bg);font-weight:800;font-size:13px}
-.dtl .dtm{font-weight:600}.dtl .dtm small{color:var(--mute);font-weight:400}.dtl b{grid-row:span 2;font-size:18px;color:var(--acc)}.dtl i{font-style:normal;color:var(--mute);font-size:13px;grid-column:2}
-.dtlk li{padding:8px 10px;border-radius:12px;border:1px solid var(--line)}.dtlk .plpill{grid-row:span 2}
-.dtx{margin:10px 0 0;font-size:13.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dtx button{background:var(--acc);color:var(--bg);border:0;border-radius:99px;padding:7px 14px;font-weight:800;cursor:pointer}
 .mlrn{margin:0 18px 12px;padding:10px 12px;border-radius:10px;border-left:3px solid var(--acc);background:var(--accbg);font-size:13.5px;line-height:1.45;color:var(--ink)}.mlrn.ko{border-left-color:var(--red,#e5484d);background:color-mix(in srgb,var(--red,#e5484d) 10%,transparent)}.mlrn b{color:var(--acc)}.mlrn.ko b{color:var(--red,#e5484d)}
 .dueno .solo-cli{display:none!important}
 /* rediseño de la tarjeta: menos cajas, jerarquía clara */
@@ -3747,19 +3737,8 @@ function detFull(m){const done=m.status==="final",live=isLive(m),f3=done?"":form
 function plProBox(){return `<div class="plk plkp" role="note"><span class="plt">Pro</span><p>Alineaciones con su efecto en la probabilidad, investigación previa y cara a cara son del plan <b>Pro</b> (${plUsd(PL.precio.pro_usd||9.99)} USD/mes o ${plUsd(PL.precio.anio_usd)} USD/año).</p><div class="ab"><button type="button" data-plans>Pasar a Pro</button></div></div>`}
 function detFullC(m){const done=m.status==="final",live=!done;return execSum(m,done,live)+liveBox(m,done,live)+ctx(m)+(m.info?'<div class="info">'+esc(m.info)+'</div>':"")+proj(m,done,live)+lineup(m,done,live)}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches||!d.matches("details.det")||!d.open||!data)return;const z=d.querySelector(":scope>.detlazy");if(!z)return;const m=(data.matches||[]).find(x=>mk(x)===z.dataset.detk);if(!m)return;try{z.outerHTML=z.dataset.detc?detFullC(m):detFull(m)}catch(x){z.textContent="No se pudo armar el detalle."}},true);
-function render(){if(data){autoAdd();applyEspn();(data.matches||[]).forEach(applyStats)}buildForm();if(data){RTC=new WeakMap();TVC=new Map();QC=null;autoStep();alMigrate2();if(learnStep())autoStep();computeLW();try{tvPhiCalc()}catch(e){}RTC=new WeakMap();TVC=new Map();QC=null;if(GAPC&&GAPC.clear)GAPC.clear()}hist();filters();board();sinceBox();fixtures();log();news();results();try{tbDraw()}catch(e){}freshness();try{dayTop()}catch(e){}}
-function tick(){if(!data)return;board();fixtures();log();news();freshness();try{dayTop()}catch(e){}}
-function dayTop(){const fx=$("fx");if(!fx||!data)return;let box=$("daytop");const now=Date.now(),hoy=boNow().toISOString().slice(0,10);
- const M=(data.matches||[]).filter(m=>m.date===hoy&&m.status!=="final"&&m.status!=="en juego"&&kick(m)>now);
- if(M.length<2){if(box)box.hidden=true;return}
- const lock=M.some(m=>{try{return plMpxLocked(m,false)}catch(e){return true}});
- const R=lock?[]:M.map(m=>{try{const L=lambdasOf(m);if(!L)return null;const T=topVarM(m,L[0],L[1]).top;const Q=topVarM(m,L[0],L[1]),C=[Q.top,...tvOtros(Q,4).map(o=>o.v)].filter(v=>v&&v.p<=.85);return C.length?{m,C}:null}catch(e){return null}}).filter(Boolean).flatMap(x=>x.C.map(T=>({m:x.m,T,f:tvFam(T.k)}))).sort((a,b)=>b.T.p-a.T.p).reduce((acc,x)=>{if(acc.length<3&&!acc.some(y=>y.f===x.f||y.m===x.m))acc.push(x);return acc},[]);
- if(!box){box=document.createElement("section");box.id="daytop";box.className="daytop";fx.before(box)}
- const head=`<div class="dth"><b>Hoy en 3 jugadas</b><span>${M.length} partidos por empezar · la más probable de cada mercado</span></div>`;
- box.innerHTML=lock?head+`<ol class="dtl dtlk">${M.slice().sort((a,b)=>kick(a)-kick(b)).slice(0,3).map(m=>`<li><span class="dtm">${esc(m.home)} – ${esc(m.away)} <small>${esc(hT(m)||"")}</small></span><em class="plpill">🔒 Básico</em><i>${esc(m.comp)}</i></li>`).join("")}</ol>${plProofHtml()}<p class="dtx">La IA de xGol+ elige la jugada más probable de cada mercado. <button type="button" data-plans>Ver planes</button></p>`
-  :head+`<ol class="dtl">${R.map(({m,T})=>`<li><a href="#p=${encodeURIComponent(mk(m))}" data-dtk="${esc(mk(m))}"><span class="dtm">${esc(m.home)} – ${esc(m.away)} <small>${esc(hT(m)||"")}</small></span><b>${Math.round(T.p*100)} %</b><i>${esc(T.l)} · ${tvFam(T.k)}</i></a></li>`).join("")}</ol>`;
- box.hidden=!lock&&!R.length}
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-dtk]");if(!a)return;const c=document.querySelector(`#fx article[data-k="${CSS.escape(a.dataset.dtk)}"]`);if(c){e.preventDefault();c.scrollIntoView({behavior:"smooth",block:"start"})}});
+function render(){if(data){autoAdd();applyEspn();(data.matches||[]).forEach(applyStats)}buildForm();if(data){RTC=new WeakMap();TVC=new Map();QC=null;autoStep();alMigrate2();if(learnStep())autoStep();computeLW();try{tvPhiCalc()}catch(e){}RTC=new WeakMap();TVC=new Map();QC=null;if(GAPC&&GAPC.clear)GAPC.clear()}hist();filters();board();sinceBox();fixtures();log();news();results();try{tbDraw()}catch(e){}freshness()}
+function tick(){if(!data)return;board();fixtures();log();news();freshness()}
 
 function setSince(){const x=seen?diff(seen,data):{news:[],res:[],log:[],lu:[],tr:[],st:[]};
 sinceSet={_x:x,news:new Set(x.news),res:new Set(x.res),log:new Set(x.log),lu:new Set(x.lu),tr:new Set(x.tr),st:new Set(x.st)}}
