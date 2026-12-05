@@ -6,7 +6,7 @@ let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const a=html.indexOf('<style>'),b=html.indexOf('</style>');if(a<0||b<0)throw new Error('sin <style>');fs.writeFileSync(path.join(out,'styles.css'),html.slice(a+7,b).trim()+'\n');html=html.slice(0,a)+'<link rel="stylesheet" href="styles.css">'+html.slice(b+8);
 // 2) código principal a app.js (el script que no es JSON)
 const re=/<script(?![^>]*application\/json)(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;let m,best=null;while(m=re.exec(html)){if(!best||m[1].length>best[1].length)best=m}if(!best)throw new Error('sin script');
-const reg=`\n// registro del service worker: caché para conexiones lentas y para instalar la app\nif("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude\\.ai|claudeusercontent/.test(location.hostname)){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}\n`;
+const reg=`\n// registro del service worker: caché para conexiones lentas y para instalar la app\nif("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude\\.ai|claudeusercontent/.test(location.hostname)){const hadSW=!!navigator.serviceWorker.controller;let swRl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW&&!swRl){swRl=true;location.reload()}});addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{})})}\n`;
 fs.writeFileSync(path.join(out,'app.js'),best[1].trim()+'\n'+reg);html=html.slice(0,best.index)+'<script src="app.js" defer></script>'+html.slice(best.index+best[0].length);
 // 3) cabecera: manifiesto, color e ícono
 const head=`<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#3B1A8C">\n<link rel="icon" href="icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="icon-192.png">`;
@@ -20,7 +20,7 @@ const cp=(a,b)=>{for(const x of fs.readdirSync(a)){const s=path.join(a,x),d=path
 // 5) manifiesto e ícono
 fs.writeFileSync(path.join(out,'manifest.webmanifest'),JSON.stringify({name:"xGol+ · Proyecciones de fútbol",short_name:"xGol+",description:"Proyecciones estadísticas de fútbol, en vivo y con aprendizajes.",start_url:".",scope:".",display:"standalone",background_color:"#1F0D52",theme_color:"#3B1A8C",lang:"es",icons:[{src:"icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"},{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"},{src:"icon.svg",sizes:"any",type:"image/svg+xml",purpose:"maskable"}]},null,1));
 // el ícono (icon.svg y PNG) lo genera make-icons.js con la marca xGol+ (ops/brand.js)
-// 6) service worker: la página y sus archivos desde la caché; los datos, primero de la red (con la caché si no hay conexión)
+// 6) service worker: la página, su código y los datos primero de la red (así cada versión nueva se ve al instante); la caché solo sin conexión. Imágenes e íconos, desde la caché
 const ver=new Date().toISOString().replace(/\D/g,'').slice(0,12);
 fs.writeFileSync(path.join(out,'sw.js'),`const C="panel-${ver}",SHELL=["./","index.html","styles.css","app.js","manifest.webmanifest","icon.svg","presentacion.html"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.filter(Boolean))).catch(()=>{}));self.skipWaiting()});
@@ -29,6 +29,8 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
  const dn=(u.pathname.match(/(data(?:-extra)?[.]json)$/)||[])[1];if(dn){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(dn,cp));return res}).catch(()=>caches.match(dn)));return}
  // Cloudflare redirige /x.html a /x: una respuesta redirigida no se puede devolver a una navegación (ERR_FAILED), así que se copia limpia
  const limpia=res=>res&&res.redirected?res.blob().then(bd=>new Response(bd,{status:res.status,statusText:res.statusText,headers:res.headers})):res;
+ const p=u.pathname,fresco=r.mode==="navigate"||p.endsWith("/")||/[.](html|js|css|webmanifest)$/.test(p)||!p.split("/").pop().includes(".");
+ if(fresco){e.respondWith(fetch(r,{cache:"no-cache"}).then(res=>{if(res.ok&&!res.redirected){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(hit=>hit||caches.match("index.html"))).then(limpia));return}
  e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})).then(limpia))});
 `);
 // 6b) página para insertar el panel en otros sitios: la misma que index.html, con su propia excepción de cabeceras (abajo)
@@ -51,12 +53,14 @@ fs.writeFileSync(path.join(out,'_headers'),`/*
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
+/
+  Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
 /*.js
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
 /*.css
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
 /manifest.webmanifest
   Content-Type: application/manifest+json
 `);
