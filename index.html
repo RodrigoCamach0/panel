@@ -713,6 +713,13 @@ body{padding-bottom:64px}
 .exlg{margin:0 0 8px;font-size:13px;color:var(--mute)}
 .exlg b{color:var(--ink)}
 .mc .mcs.lv{font-size:28px;padding:2px 10px}
+/* teléfono: tarjeta compacta en 2 renglones (equipos con el marcador al lado; estado, calificación y liga en una línea) y el aprendizaje en 2 líneas que se abren al tocar */
+@media(max-width:560px){.mcr{grid-template-columns:44px auto auto minmax(0,1fr);gap:4px 8px;padding:10px 14px}.mct{grid-row:1}
+.mcn{grid-column:2/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+.mcn .tm{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.mcn .tm .tb{vertical-align:middle;margin-right:6px}.mcn .tm svg{display:none}
+.mcn .mcs{grid-column:2;grid-row:1/3;align-self:center}
+.mcst{grid-column:2;grid-row:2}.mcr .gr{grid-column:3;grid-row:2;font-size:11px}.mcc{grid-column:4;grid-row:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mlrn{margin:0 14px 10px;padding:8px 10px}.mlrn:not(.open){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;max-height:calc(2.9em + 16px)}}
 .mmn{font-style:normal;font-weight:700;font-size:13px;color:var(--koc);display:inline-flex;align-items:center;gap:4px;margin:0 4px}
 .mmn::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);animation:mmnp 1.4s ease-in-out infinite}
 @keyframes mmnp{50%{opacity:.25}}
@@ -951,6 +958,7 @@ html.emb .wrap{padding-left:10px;padding-right:10px}
 .embh b{color:#C6FF3D;font:800 20px/1 "Barlow Condensed",sans-serif}
 .lzp{min-height:380px;display:block}
 .lzp.lzc{min-height:120px}
+@media(max-width:560px){.lzp.lzc{min-height:150px}}
 .lzh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:16px;color:var(--mute)}
 .lzh b{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
 .lzh span{font-weight:700;color:var(--ink)}
@@ -1424,7 +1432,7 @@ const hmU=new Date(data.updated).toLocaleTimeString([],{hour:"2-digit",minute:"2
 const sc=m.score&&(done||conf)?esc(m.score):"–";
 const st=done?`Final${m.scoreNote?" · "+esc(m.scoreNote):""}`:conf?`En juego${mn?" · "+mn:""} · ${esc(srcT(m))}`:`Empezó ${esc(hT(m))} · sin marcador todavía`;
 const g=done?(m.pred?gradeChip(m):`<span class="gr pd" title="Este partido no tuvo pronóstico guardado antes de empezar, así que no se califica.">Sin pronóstico</span>`):"";
-return `<article class="m mc${done?" dn":""}${favs.has(m.home)||favs.has(m.away)?" fav":""}${fresh.has(k)?" isnew":""}" data-k="${esc(k)}"><div class="mcr"><span class="mct">${esc(hT(m))}</span><span class="mcn">${team(m.home)}<b class="mcs${done?"":conf?" lv":" wt"}">${sc}</b>${conf?`<i class="mmn">${(()=>{const S=m.stats||{};return S.minute!=null&&S.minute!==""?esc(S.minute)+"′":"~"+Math.round(pjMinute(m,S))+"′"})()}</i>`:""}${team(m.away)}</span><a class="mcst" href="${esc(u)}">${st}</a>${g}<span class="mcc">${esc(m.comp)} ${espnChip(m)}</span></div>${done?(()=>{const L=(data.lessons||[]).find(l=>l.gen&&l.k===k);return L?`<p class="mlrn ${L.ok?"ok":"ko"}"><b>🧠 Lo que aprendió:</b> ${esc(L.text)}</p>`:""})():""}<details class="det" data-pj="${esc("det|"+k)}"${openPj.has("det|"+k)?" open":""}><summary>Ver estadísticas y pronóstico</summary>${openPj.has("det|"+k)?detFullC(m):`<div class="detlazy" data-detk="${esc(k)}" data-detc="1"></div>`}</details>${chatHtml(m)}</article>`}
+return `<article class="m mc${done?" dn":""}${favs.has(m.home)||favs.has(m.away)?" fav":""}${fresh.has(k)?" isnew":""}" data-k="${esc(k)}"><div class="mcr"><span class="mct">${esc(hT(m))}</span><span class="mcn">${team(m.home)}<b class="mcs${done?"":conf?" lv":" wt"}">${sc}</b>${conf?`<i class="mmn">${(()=>{const S=m.stats||{};return S.minute!=null&&S.minute!==""?esc(S.minute)+"′":"~"+Math.round(pjMinute(m,S))+"′"})()}</i>`:""}${team(m.away)}</span><a class="mcst" href="${esc(u)}">${st}</a>${g}<span class="mcc">${esc(m.comp)} ${espnChip(m)}</span></div>${done?(()=>{const L=(data.lessons||[]).find(l=>l.gen&&l.k===k);return L?`<p class="mlrn ${L.ok?"ok":"ko"}" data-lrn><b>🧠 Lo que aprendió:</b> ${esc(L.text)}</p>`:""})():""}<details class="det" data-pj="${esc("det|"+k)}"${openPj.has("det|"+k)?" open":""}><summary>Ver estadísticas y pronóstico</summary>${openPj.has("det|"+k)?detFullC(m):`<div class="detlazy" data-detk="${esc(k)}" data-detc="1"></div>`}</details>${chatHtml(m)}</article>`}
 function team(n){return `<button class="tm${favs.has(n)?" on":""}" type="button" data-fav="${esc(n)}" aria-pressed="${favs.has(n)}" title="Marcar como mi equipo">${tmBadge(n)}${esc(n)}${STAR}</button>`}
 function gapInfo(m){const k=mk(m);if(GAPC.has(k))return GAPC.get(k);let out=null;
 try{if(m.status!=="final"){const R=rating(m);if(R){let lh=R.h,la=R.a;const P=m.projection||{};if(P.home&&P.away&&pjNum(P.home.xg)&&pjNum(P.away.xg)){lh=+P.home.xg;la=+P.away.xg}
@@ -2278,6 +2286,7 @@ if(document.documentElement.classList.contains("emb")){const fx=$("fx");if(fx&&!
 /* paquete 11: tarjetas diferidas */
 const LZ={n:0,rev:new Set(),io:null,t:null};
 function lzRow(fn,kind){return m=>{const k=mk(m),i=LZ.n++;if(i<12||LZ.rev.has(k)||ui.q)return fn(m);return '<article class="m lzp'+(kind?" lzc":"")+'" data-k="'+esc(k)+'" data-lz="1"><div class="lzh"><b>'+hT(m)+'</b><span>'+esc(m.home)+' vs '+esc(m.away)+'</span><small>'+esc(m.comp)+'</small></div></article>'}}
+document.addEventListener("click",e=>{const p=e.target&&e.target.closest&&e.target.closest("[data-lrn]");if(p)p.classList.toggle("open")});
 function lzWatch(fx){if(!("IntersectionObserver" in window)){fx.querySelectorAll("article[data-lz]").forEach(a=>LZ.rev.add(a.dataset.k));return}
  if(!LZ.io)LZ.io=new IntersectionObserver(es=>{let any=false;es.forEach(e=>{if(e.isIntersecting){LZ.rev.add(e.target.dataset.k);LZ.io.unobserve(e.target);any=true}});if(any&&!LZ.t)LZ.t=setTimeout(()=>{LZ.t=null;try{fixtures()}catch(x){}},60)},{rootMargin:"0px 0px 1200px 0px"});
  fx.querySelectorAll("article[data-lz]").forEach(a=>LZ.io.observe(a))}
