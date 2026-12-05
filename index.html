@@ -2701,7 +2701,10 @@ let FXALL=/^#p=/.test(location.hash);
 function fxShort(fx){const box=$("fxmore");if(!fx||!box)return;const A=[...fx.querySelectorAll("article.m")],on=!FXALL&&!ui.q&&A.length>4;
  A.forEach((a,i)=>a.classList.toggle("fxh",on&&i>=3));fx.querySelectorAll("section.fxs").forEach(x=>x.classList.toggle("fxh",on&&!x.querySelector("article.m:not(.fxh)")));
  box.hidden=A.length<=4||!!ui.q;box.classList.toggle("open",!on);$("fxallt").textContent=on?`Ver los ${A.length} partidos`:"Mostrar solo 3";}
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#fxall");if(t){const was=FXALL;FXALL=!FXALL;try{fxShort($("fx"))}catch(x){}if(was){const f=$("fx");if(f)(f.closest("section")||f).scrollIntoView({block:"start"})}try{anEv(FXALL?"ver todos los partidos":"ver 3 partidos")}catch(x){}return}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#fxall");if(t){const was=FXALL,fx0=$("fx"),ref=fx0&&[...fx0.querySelectorAll("article.m:not(.fxh)")].pop(),y0=ref?ref.getBoundingClientRect().top:0;FXALL=!FXALL;try{fxShort(fx0)}catch(x){}
+ /* al abrir, la pantalla se queda donde estaba (el último partido visible no se mueve) y los nuevos aparecen debajo */
+ if(!was&&ref){const fix=()=>{const d=ref.getBoundingClientRect().top-y0;if(Math.abs(d)>1)window.scrollBy(0,d)};fix();requestAnimationFrame(fix);setTimeout(fix,120);t.blur()}
+ if(was){const f=$("fx");if(f)(f.closest("section")||f).scrollIntoView({block:"start"})}try{anEv(FXALL?"ver todos los partidos":"ver 3 partidos")}catch(x){}return}
  const g=e.target.closest&&e.target.closest("[data-goto],[data-mego],#heropk");if(g&&!FXALL){FXALL=true;try{fxShort($("fx"))}catch(x){}}},true);
 // enlace directo a los planes (#planes), por ejemplo desde «Cómo funciona»
 if(location.hash==="#planes")setTimeout(()=>{try{plOpen()}catch(e){}},1200);
