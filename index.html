@@ -777,6 +777,49 @@ body.sbon .fxt{top:56px}
 .exmore:hover{border-color:var(--acc)}
 .exmore::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}
 .ex2.exo .exmore::after{transform:rotate(-135deg) translate(-1px,-1px)}
+/* vista Directo */
+.md{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card,14px);box-shadow:var(--sh);padding:14px;margin:0 0 12px;display:flex;flex-direction:column;gap:12px}
+.mdh{font-size:12px;color:var(--mute);font-weight:600;text-align:center}
+.mdv{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.mdtm{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.mdtm .tb{width:44px;height:44px;margin:0;font-size:16px}
+.mdtm b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.mdvs{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;color:var(--acc);letter-spacing:.04em}
+.mdp{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px;border-radius:12px;background:radial-gradient(120% 140% at 50% 0%,var(--accbg),transparent 70%),var(--soft);border:1px solid var(--accln)}
+.mdpk{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.mdpv{font-size:17px;font-weight:700;line-height:1.25}
+.mdpv b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:40px;line-height:1;color:var(--acc)}
+.mdp .cf{margin:0}
+.mdpf{font-family:"Barlow Condensed",sans-serif;font-size:28px;color:var(--mute);letter-spacing:.06em;opacity:.6}
+.mdpa{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mdpb,.mdps{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--acc);color:#0b0d12}
+.mdps{background:none;color:var(--acc);border:1px solid var(--accln)}
+.mdo{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mdoc{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft)}
+.mdoc i{font-style:normal;font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase}
+.mdoc b{color:var(--acc)}
+.md12b{display:flex;gap:3px;height:8px;border-radius:99px;overflow:hidden}
+.md12b i{background:var(--line);opacity:.8}.md12b i.on{background:var(--acc);opacity:1}
+.md12t{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mute);margin-top:6px}
+.md12t span:nth-child(2){text-align:center}.md12t span:last-child{text-align:right}
+.md12t b{color:var(--ink)}
+.mdmore{align-self:center;background:none;border:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:4px 8px}
+.mdch{margin:0 0 14px;padding:14px;border-radius:14px;border:1px solid var(--accln);background:var(--accbg);text-align:center}
+.mdch>b{display:block;margin-bottom:10px;font-size:16px}
+.mdchb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mdchb button{display:flex;flex-direction:column;gap:4px;align-items:center;padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.mdchb span{font-weight:800;font-size:16px}.mdchb small{font-size:12px;color:var(--mute);line-height:1.3}
+.feat{margin:0 0 14px}
+.feath{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.feath b{font-size:14px}
+.featx{background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;padding:4px 8px}
+.featl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.featl::-webkit-scrollbar{display:none}
+.feati{flex:none;max-width:230px;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.feati .feic{font-size:20px}.fet{display:flex;flex-direction:column;gap:1px}.feati b{font-size:13px;white-space:nowrap}.feati small{font-size:11.5px;color:var(--mute);line-height:1.3;white-space:nowrap}
+.vdir #cmpb,.vdir .mlrn{display:none}
+.mdps{font-size:13px}
+@media(min-width:900px){.vdir .day{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}.vdir .day>:not(article.md){grid-column:1/-1}}
 .vwt{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;margin:0 0 12px}
 .vwt button{border:0;background:none;color:var(--mute);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .vwt button[aria-pressed="true"]{background:var(--accbg);color:var(--acc)}
@@ -1423,7 +1466,31 @@ const ngp=upcoming().filter(m=>gapInfo(m)).length;
 $("since").innerHTML=`<h2>Desde tu última visita</h2>`+(p.length?`<ul>${p.map(t=>{const [n,...r]=t.split(" ");return `<li><b>${esc(n)}</b><span>${esc(r.join(" "))}</span></li>`}).join("")}</ul><button class="btn" id="seenbtn" type="button">Marcar todo como visto</button>`:`<p class="ok">Estás al día. Cuando llegue algo nuevo lo verás marcado en amarillo.</p>`)+(ngp?`<p class="ok" style="margin-top:10px"><button class="btn" id="gapbtn" type="button">Ver ${ngp} partido${ngp>1?"s":""} con desnivel</button></p>`:"");
 }
 
-function fixtures(){LZ.n=0;
+/* vistas: Directo (la jugada y listo) y Analista (todos los datos); Directo por defecto */
+let MODO=store.get("panel-modo",null);const DIRX=new Set();
+const isDir=()=>MODO!=="analista";
+function dirRow(m){const k=mk(m);if(!isDir()||DIRX.has(k)||m.status==="final"||m.status==="en juego")return row(m);
+ let L=null,T,top,C,O=[],q;try{L=lambdasOf(m);if(!L)return row(m);T=topVarM(m,L[0],L[1]);top=T.top;C=qConf(m,top);O=tvOtros(T,3);q=poisson(L[0],L[1],0,0)}catch(e){return row(m)}
+ const lk=plMpxLocked(m,false),pc=x=>Math.round(x*100),H=m.home,A=m.away,fv=q.H>=q.D&&q.H>=q.A?"h":q.A>=q.D?"a":"d";
+ const pick=lk?`<div class="mdp mdpl"><span class="mdpk">🎯 La jugada más probable</span><span class="mdpf" aria-hidden="true">XX % ••••••••</span><span class="mdpa"><button type="button" class="mdpb" data-plans>Desbloquear desde ${plUsd(PL.precio.mes_usd)} USD/mes</button>${PL.plan&&PL.plan.prueba_disponible?`<button type="button" class="mdps" data-pltry>Probar Pro ${PL.precio.prueba_dias} días gratis</button>`:(()=>{try{return plCuentas()&&!plSes()?`<button type="button" class="mdps" data-plnew>Creá tu cuenta y probá Pro ${PL.precio.prueba_dias} días gratis</button>`:""}catch(e){return""}})()}</span></div>`
+  :`<div class="mdp"><span class="mdpk">🎯 La jugada más probable</span><span class="mdpv"><b>${pc(top.p)}%</b>${esc(top.l)}</span><span class="cf cf-${C.lvl}">Confianza ${C.lvl}</span><span class="mpx" hidden><b>${pc(top.p)}</b></span></div>`;
+ const otros=lk?`<div class="mdo">${["Córners","Tarjetas","Goles"].map(f=>`<span class="mdoc mdol"><i>${f}</i>🔒</span>`).join("")}</div>`:O.length?`<div class="mdo">${O.map(o=>`<span class="mdoc"><i>${o.f}</i>${esc(o.v.l)} <b>${pc(o.v.p)}%</b></span>`).join("")}</div>`:"";
+ const x12=`<div class="md12" aria-label="Probabilidades: ${esc(H)} ${pc(q.H)} %, empate ${pc(q.D)} %, ${esc(A)} ${pc(q.A)} %"><div class="md12b"><i class="h${fv==="h"?" on":""}" style="flex:${pc(q.H)||1}"></i><i class="d${fv==="d"?" on":""}" style="flex:${pc(q.D)||1}"></i><i class="a${fv==="a"?" on":""}" style="flex:${pc(q.A)||1}"></i></div><div class="md12t"><span>${esc(shortN(H))} <b>${pc(q.H)}%</b></span><span>Empate <b>${pc(q.D)}%</b></span><span>${esc(shortN(A))} <b>${pc(q.A)}%</b></span></div></div>`;
+ return `<article class="m md${favs.has(H)||favs.has(A)?" fav":""}" data-k="${esc(k)}"><div class="mdh"><span>${esc(hT(m))} · ${esc(m.comp)}</span></div><div class="mdv"><div class="mdtm">${tmBadge(H)}<b>${esc(H)}</b></div><span class="mdvs">VS</span><div class="mdtm">${tmBadge(A)}<b>${esc(A)}</b></div></div>${pick}${otros}${x12}<button type="button" class="mdmore" data-dirx="${esc(k)}">Ver análisis completo →</button></article>`}
+// franja con lo que trae xGol+ (solo en Directo); se puede cerrar
+function featStrip(){if(!isDir()||store.get("panel-feat",null)==="off")return"";const pl=plOn()&&!(PL.plan&&PL.plan.plus),ac=pl?" data-plans":"";
+ const it=[["🎯","Jugada más probable","de cada partido, con su %",ac],["📊","Otros mercados","córners, tarjetas, tiros y goles",ac],["⭐","Destacados","las 3 más claras de hoy",' data-fgo="dest"'],["🔴","En vivo","marcador y minuto al instante",' data-fgo="live"'],["💬","Chat del partido","preguntale lo que quieras",ac],["🔔","Avisos","1 h antes y con el resultado",""],["✅","Efectividad pública","partido a partido",' data-fgo="efe"']];
+ return `<div class="feat"><div class="feath"><b>Todo lo que tenés en xGol+</b><button type="button" class="featx" data-featx aria-label="Ocultar">✕</button></div><div class="featl">${it.map(([i,t,d,a])=>`<button type="button" class="feati"${a}><span class="feic">${i}</span><span class="fet"><b>${t}</b><small>${d}</small></span></button>`).join("")}</div></div>`}
+function modoPick(){return MODO===null?`<div class="mdch"><b>¿Cómo te gusta ver los partidos?</b><div class="mdchb"><button type="button" data-modo="directo"><span>⚡ Directo</span><small>La jugada más probable y listo</small></button><button type="button" data-modo="analista"><span>🔎 Analista</span><small>Forma, clima, bajas, alineaciones y más</small></button></div></div>`:""}
+document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-modo],[data-dirx],[data-featx],[data-fgo]");if(!t)return;
+ if(t.dataset.modo){MODO=t.dataset.modo;store.set("panel-modo",MODO);DIRX.clear();document.body.classList.toggle("vdir",isDir());try{anEv("modo: "+MODO)}catch(x){}fixtures();try{uiAfter()}catch(x){}return}
+ if(t.dataset.dirx){DIRX.add(t.dataset.dirx);LZ.rev.add(t.dataset.dirx);fixtures();try{uiAfter()}catch(x){}try{anEv("directo: ver análisis")}catch(x){}return}
+ if(t.hasAttribute("data-featx")){store.set("panel-feat","off");const f=t.closest(".feat");if(f)f.remove();return}
+ const g=t.dataset.fgo;try{anEv("funciones: "+g)}catch(x){}
+ if(g==="dest"){const d=$("dest");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})}
+ else if(g==="live"){const b=document.querySelector('#fx [data-tab="live"]');if(b)b.click()}
+ else if(g==="efe")location.href="efectividad.html"});
+function fixtures(){LZ.n=0;document.body.classList.toggle("vdir",isDir());
 const base=upcoming().filter(matchOk),now=Date.now();
 const notYet=m=>m.status!=="final"&&m.status!=="en juego"&&kick(m)>now;
 const live=base.filter(m=>m.status!=="final"&&!notYet(m)&&!m.gone),next=base.filter(notYet).sort((a,b)=>kick(a)-kick(b));
@@ -1434,12 +1501,12 @@ const tabs=`<div class="fxt" role="tablist" aria-label="Estado de los partidos">
 const by={};next.forEach(m=>(by[m.date]=by[m.date]||[]).push(m));
 const sec=(id,t,n,body)=>`<section class="fxs fxs-${id}"><h3 class="fxh">${t} <span>${n}</span></h3>${body}</section>`;
 const empty=t=>`<div class="empty emx"><p>${ui.fav&&!favs.size?"Todavía no marcaste equipos. Tocá el nombre de un equipo para agregarlo.":ui.gap?"Ningún partido de estos filtros tiene un desnivel marcado.":t}</p>${ui.day!=="Todos"||ui.comp!=="Todas"||ui.q||ui.fav||ui.gap?`<button type="button" class="more" data-clrf>Quitar los filtros y ver todo</button>`:""}</div>`;
-const nextB=next.length?`<p class="src fxn">Ordenados por hora de inicio (hora de ${esc(tzName(TZ))}).</p>`+Object.keys(by).map(d=>`<div class="day"><h4 class="fxd">${esc(dayLabel(d))}</h4>${by[d].map(lzRow(row)).join("")}</div>`).join(""):empty("No quedan partidos por empezar con estos filtros.");
+const nextB=next.length?`<p class="src fxn">Ordenados por hora de inicio (hora de ${esc(tzName(TZ))}).</p>`+Object.keys(by).map(d=>`<div class="day"><h4 class="fxd">${esc(dayLabel(d))}</h4>${by[d].map(lzRow(dirRow)).join("")}</div>`).join(""):empty("No quedan partidos por empezar con estos filtros.");
 const liveB=live.length?`<p class="src fxn"><button type="button" class="more bigb" data-big>Pantalla grande</button> Tocá un partido para ver sus estadísticas y el pronóstico. ${live.every(m=>m.espn)?"Marcadores directo de ESPN; se renuevan solos cada minuto con la página abierta.":live.some(m=>m.espn)?"Los que dicen «ESPN en vivo» se renuevan cada minuto; los demás muestran el marcador de la última versión publicada.":"Marcador de la última versión publicada (sin conexión con ESPN)."}</p><div class="mcl">${live.map(lzRow(rowC,1)).join("")}</div>`:empty("No hay partidos en juego con estos filtros.");
 const doneB=done.length?`<div class="mcl">${done.map(lzRow(rowC,1)).join("")}</div>`:empty("Todavía no hay partidos finalizados con estos filtros.");
 const body=ui.tab==="next"?nextB:ui.tab==="live"?liveB:ui.tab==="done"?doneB:
  (live.length?sec("live",'<i class="ldot"></i>En vivo',live.length,liveB):"")+sec("next","Por empezar",next.length,nextB)+(done.length?sec("done","Finalizados",done.length,doneB):"");
-fxSet(tabs+body);
+fxSet(modoPick()+featStrip()+tabs+body);
 }
 function rowC(m){
 const k=mk(m),t=kick(m),done=m.status==="final",conf=m.status==="en juego",live=!done,u=safeUrl(m.url)||LIVE[m.comp]||"https://www.sofascore.com/";
@@ -3469,8 +3536,8 @@ function anOpen(a){const d=a.querySelector("details.det");if(!d)return;const k=a
 function exSet(ex,on){ex.classList.toggle("exo",on);exLbl(ex.closest("article[data-k]"));const k=exKey(ex);if(k){if(on)EXO.add(k);else EXO.delete(k)}}
 function exAdd(){document.querySelectorAll("#fx .ex2").forEach(ex=>{if(ex.querySelector(".exmore")||ex.querySelector(".mpxl"))return;const b=document.createElement("button");b.type="button";b.className="exmore";b.appendChild(document.createTextNode("Ver análisis completo"));
   const r=ex.querySelector(".exr");if(r)r.before(b);else ex.appendChild(b);exSet(ex,VW==="completa"||EXO.has(exKey(ex)))});
- const fx=$("fx"),t=fx&&fx.querySelector(".fxt");if(t&&!fx.querySelector(".vwt")){const v=document.createElement("div");v.className="vwt";v.setAttribute("role","group");v.setAttribute("aria-label","Vista de las tarjetas");v.innerHTML='<button type="button" data-vw="compacta">Compacta</button><button type="button" data-vw="completa">Completa</button>';t.after(v)}
- document.querySelectorAll("[data-vw]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vw===VW)))}
+ const fx=$("fx"),t=fx&&fx.querySelector(".fxt");if(t&&!fx.querySelector(".vwt")){const v=document.createElement("div");v.className="vwt";v.setAttribute("role","group");v.setAttribute("aria-label","Vista de las tarjetas");v.setAttribute("aria-label","Vista");v.innerHTML='<button type="button" data-modo="directo">⚡ Directo</button><button type="button" data-modo="analista">🔎 Analista</button>';t.after(v)}
+ document.querySelectorAll("[data-vw]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vw===VW)));document.querySelectorAll(".vwt [data-modo]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.modo==="directo")===isDir())))}
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest(".exmore,[data-vw],[data-goto]");if(!t)return;
  if(t.classList.contains("exmore")){const a=t.closest("article[data-k]");if(!a)return;const o=anOpen(a);try{anEv("tarjeta: "+(o?"abrir":"cerrar")+" análisis")}catch(x){}return}
  if(t.dataset.vw){VW=t.dataset.vw;store.set("panel-vista",VW);EXO.clear();document.querySelectorAll("#fx .ex2").forEach(ex=>exSet(ex,VW==="completa"));document.querySelectorAll("[data-vw]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vw===VW)));try{anEv("vista: "+VW)}catch(x){}return}
