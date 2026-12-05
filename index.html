@@ -289,6 +289,7 @@ h2.sec{font-size:clamp(26px,3vw,34px);margin:0 0 12px}
 .kind.alineacion::before{background:#2d6cdf}
 .n h3{font-family:Barlow,sans-serif;font-size:15px;font-weight:600;line-height:1.35;letter-spacing:0;margin:0 0 3px}
 .n p{margin:0 0 3px;font-size:13px;color:var(--mute);line-height:1.45}
+#news.tk{max-height:390px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 36px),transparent)}#news.tk::-webkit-scrollbar{display:none}#news.tk .tkw+.tkw .n:first-of-type{border-top:1px solid var(--line);padding-top:10px}
 .more{margin-top:8px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
 @media(max-width:560px){.f3 .ff,.xi{grid-template-columns:minmax(0,1fr)}.mt td i{width:28px;margin-left:5px}.mh{grid-template-columns:52px minmax(0,1fr);padding:12px 12px 8px}.mh .t{font-size:24px}.mh>.badge{grid-column:2;justify-self:start}.ctx{padding:0 12px 10px}.gap{margin:0 12px 10px}.info{margin:0 12px 10px}.mb,.lvb{padding:12px}.sx>summary{padding:12px}.sxb{padding:0 12px 12px}.log li{grid-template-columns:54px minmax(0,1fr)}.tr .src{padding-left:0}.ct td span{display:block;margin-left:0}}
 .hsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;align-items:start;margin-bottom:18px}
@@ -2751,8 +2752,18 @@ const all=(data.news||[]).filter(itemOk).sort((a,b)=>new Date(b.time)-new Date(a
 const list=all.slice(0,newsLimit);$("morenews").hidden=all.length<=newsLimit;$("newsn").textContent=all.length?`· ${all.length}`:"";
 if(!list.length){$("news").innerHTML=`<p class="empty">Sin noticias con estos filtros.</p>`;return}
 const K={baja:"Baja",resultado:"Resultado",noticia:"Noticia",alineacion:"Alineación"};
-$("news").innerHTML=list.map(n=>{const u=safeUrl(n.url);return `<article class="n"><div class="meta"><span class="kind ${esc(n.kind)}">${esc(K[n.kind]||"Noticia")}</span><span>${esc(n.comp)}</span><span>· ${esc(ago(n.time))}</span>${isNew("news",nk(n))?'<span class="nw" style="margin:0">NUEVO</span>':""}</div><h3>${esc(n.title)}</h3>${n.body?`<p>${esc(n.body)}</p>`:""}${u?`<a class="src" href="${esc(u)}">Fuente: ${esc(n.src||"enlace")}</a>`:n.src?`<span class="src">Fuente: ${esc(n.src)}</span>`:""}</article>`}).join("");
+const nh=list.map(n=>{const u=safeUrl(n.url);return `<article class="n"><div class="meta"><span class="kind ${esc(n.kind)}">${esc(K[n.kind]||"Noticia")}</span><span>${esc(n.comp)}</span><span>· ${esc(ago(n.time))}</span>${isNew("news",nk(n))?'<span class="nw" style="margin:0">NUEVO</span>':""}</div><h3>${esc(n.title)}</h3>${n.body?`<p>${esc(n.body)}</p>`:""}${u?`<a class="src" href="${esc(u)}">Fuente: ${esc(n.src||"enlace")}</a>`:n.src?`<span class="src">Fuente: ${esc(n.src)}</span>`:""}</article>`}).join("");
+// con 3 o más noticias la lista avanza sola (en bucle: la segunda copia no se lee ni se enfoca)
+const el=$("news"),tk=list.length>=3;el.classList.toggle("tk",tk);el.innerHTML=tk?`<div class="tkw">${nh}</div><div class="tkw" inert aria-hidden="true">${nh}</div>`:nh;if(tk)newsTickStart();
 }
+// avance lento de «Últimas noticias»: se frena al tocar, pasar el mouse o hacer scroll, y sigue a los 4 s
+let tkOn=0,tkY=0,tkT=0,tkHold=0,tkHover=0;
+function newsTickStart(){const el=$("news");tkY=el.scrollTop;if(tkOn)return;tkOn=1;
+ const hold=()=>{tkHold=Date.now()+4000};["pointerdown","touchstart","wheel","focusin"].forEach(ev=>el.addEventListener(ev,hold,{passive:true}));
+ el.addEventListener("mouseenter",()=>tkHover=1);el.addEventListener("mouseleave",()=>{tkHover=0;hold()});el.addEventListener("scroll",()=>{if(Math.abs(el.scrollTop-tkY)>2)tkY=el.scrollTop},{passive:true});
+ const step=ts=>{const dt=tkT?Math.min(ts-tkT,250):0;tkT=ts;const d=$("sdnews"),w=el.querySelector(".tkw");
+  if(w&&d&&d.open&&el.classList.contains("tk")&&!document.hidden&&!tkHover&&Date.now()>tkHold){const half=w.offsetHeight+(w.nextElementSibling?w.nextElementSibling.offsetTop-w.offsetTop-w.offsetHeight:0);tkY+=dt*.016;if(tkY>=half)tkY-=half;el.scrollTop=tkY}
+  requestAnimationFrame(step)};requestAnimationFrame(step)}
 const TBZ={"Premier League":[[4,1],[6,2],[-3,4]],"LaLiga":[[4,1],[7,2],[-3,4]],"Serie A":[[4,1],[6,2],[-3,4]],"Bundesliga":[[4,1],[6,2],[-3,4,2],[-3,3]],"Ligue 1":[[3,1],[6,2],[-3,4,2],[-3,3]],"Liga Portugal":[[2,1],[5,2],[-3,4,2],[-3,3]],"Brasileirão":[[6,1],[12,2],[-4,4]],"Champions League":[[8,1],[24,2],[-12,4]]};
 const TBZL={"Champions League":["Octavos directo","Repechaje","","Eliminado"],"Brasileirão":["Libertadores","Sudamericana","","Descenso"]};
 function tbZone(c,p,n){const Z=TBZ[c];if(!Z)return 0;for(const[a,z,k]of Z){if(a>0&&p<=a)return z;if(a<0&&p>n+a&&(!k||p>n-k))return z}return 0}
