@@ -1068,6 +1068,7 @@ section[id]{scroll-margin-top:64px}
 .mpxl .mpxc{position:relative;align-self:flex-start;min-height:34px;padding:4px 12px;border-radius:999px;border:0;background:var(--lima);color:#1F0D52;font:inherit;font-size:12.5px;font-weight:800;line-height:1.2;cursor:pointer;text-align:left}
 .mpxl .mpxc:hover{filter:brightness(1.05)}
 html:not(.dueno) .solo-dueno{display:none!important}
+.ex2 .exl,.ex2 .exr{display:none!important}.ares{border:1px solid var(--accln);background:var(--accbg);border-radius:12px;padding:12px 14px}.ares ul{margin:6px 0 0;padding-left:18px;display:grid;gap:5px}.ares li{line-height:1.45}.anft{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:10px}.anft .exsrc,.anft .pnw,.anft .exm{display:block!important}
 .lsm{margin-top:6px}.lsm>summary{cursor:pointer;font-weight:700;color:var(--acc);padding:10px 0;list-style:none}.lsm>summary::-webkit-details-marker{display:none}.lsm>summary::after{content:" ▾"}.lsm[open]>summary::after{content:" ▴"}
 .plop.plop3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .acctd .plo.plo3{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:0;padding:12px;font-weight:400;text-align:left;align-items:flex-start}
@@ -1650,7 +1651,9 @@ const est=g?(g.main?"ACERTADA":"FALLADA"):"PENDIENTE";
 const tvSrc=P&&P.lh!=null&&(done||inPlay)?tvFrozen(m,P):topVarM(m,LH,LA),TV=tvSrc.top,scD=done?String(m.score||"").split("-").map(Number):null,tvHit=scD&&scD.length===2&&!isNaN(scD[0])&&TV.ok?TV.ok(scD[0],scD[1],m.stats):null;
 const tvTxt=`${TV.l} (${pc(TV.p)} %)`,tvOth=tvSrc.list.filter(x=>x!==TV&&!(x.k==="u35"&&TV.k==="o15")).slice(0,3).map(x=>`${x.l} ${pc(x.p)} %`).join(" · ");
 const tvHtml=plMpxLocked(m,done)?`<span class="mp">Mayor probabilidad: <b class="plkb">🔒 con Básico o Pro</b></span> <a href="#" data-plans>Ver planes</a>`:`<span class="mp">Mayor probabilidad: <b>${esc(tvTxt)}</b></span>${tvHit!=null?` <span class="gr ${tvHit?"ok":"ko"}">${tvHit?"se cumplió":"no se cumplió"}</span>`:""}<br><span class="src">Le siguen: ${esc(tvOth)}.${esc((()=>{const X=tvSrc.X||{};let ctx=[];try{ctx=[...lgMatchF(m,LH,LA)].map(lgLab)}catch(e){}return " Cómo se elige: la de mayor probabilidad entre resultado, doble oportunidad, goles, goles por equipo, ambos marcan"+(X.cm?", tarjetas":"")+(X.co?", córners":"")+(X.sh?", tiros":"")+"; las de más de 85 % no se usan como eje (casi siempre se cumplen) y en tarjetas, córners y tiros solo cuentan líneas cercanas a lo esperado; con 15 cierres o más de un tipo de variable, también pesa cuánto se cumple ese tipo."+(X.cm?" Tarjetas esperadas ~"+f1(X.cm)+(X.cfn&&X.cfn.length?" (×"+String(Math.round(X.cf*100)/100).replace(".",",")+" por "+X.cfn.join(", ")+")":"")+".":"")+(ctx.length?" Contexto del cruce: "+ctx.join(", ")+".":"")})())}${tvQualHtml(m,tvSrc,LH,LA)} Sale del mismo cálculo de goles que ya incluye los aprendizajes aplicados${done||inPlay?" (con el pronóstico de antes del partido)":""}.</span>`;
-return `<div class="blk fic"><h5>Ficha de proyección</h5><dl>
+const anRes=(()=>{if(done||plMpxLocked(m,done))return"";try{const C=qConf(m,TV),why=tvWhy(m,TV,LH,LA,tvSrc.X),rk=riskOf(m,q,inPlay,pjScore(m));
+return `<div class="blk ares"><h5>En resumen</h5><ul><li><b>Lo más probable:</b> ${esc(TV.l)} (${pc(TV.p)} %) · confianza ${C.lvl}.</li>${why?`<li><b>Por qué:</b> ${why}.</li>`:""}${rk?`<li><b>Qué lo puede romper:</b> ${esc(rk)}</li>`:""}${adj.length?`<li><b>Aprendizajes que usa:</b> 🧠 ${adj.slice(0,3).map(n=>esc(n[0].replace(/^Auto · /,""))).join(" · ")}${adj.length>3?` y ${adj.length-3} más`:""}</li>`:""}</ul></div>`}catch(e){return""}})();
+return anRes+`<div class="blk fic"><h5>Ficha de proyección</h5><dl>
 <dt>Partido y fecha</dt><dd>${esc(H)} vs ${esc(A)} | ${esc(fecha)}</dd>
 <dt>Lectura previa</dt><dd>${esc(prev)}</dd>
 <dt>Temporada vs. últimos 5</dt><dd>${esc(tv)}</dd>
@@ -2457,6 +2460,17 @@ function lgOrder(cs){const n={};(data&&data.matches||[]).forEach(m=>{n[m.comp]=(
 /* paquete 5: racha de los últimos 5 */
 function frmRow(m){try{const one=t=>{const l=last3(m,t);if(!l.length)return"";const ps=(((data.standings||{})[m.comp]||{})[t]||{}).pos;return '<span class="frt"><span class="frn">'+esc(shortN(t))+(ps?' <small class="frp" title="Puesto en la tabla">'+ps+'.º</small>':'')+'</span>'+l.map(g=>{const r=g.gf>g.ga?"G":g.gf<g.ga?"P":"E";return '<i class="fr'+r+'" title="'+esc((r==="G"?"Ganó ":r==="P"?"Perdió ":"Empató ")+g.gf+"-"+g.ga+(g.opp?" contra "+g.opp:"")+(g.date?" ("+g.date+")":""))+'">'+r+'</i>'}).join("")+'</span>'};
  const a=one(m.home),b=one(m.away);return a||b?'<div class="frr" aria-label="Últimos 5 partidos, del más reciente al más antiguo">'+a+b+'</div>':""}catch(e){return""}}
+// riesgo principal: lo que puede romper el pronóstico (tarjeta y resumen del análisis)
+function riskOf(m,q,inPlay,sc){const H=m.home,A=m.away,X=m.lineups&&m.lineups.xi,pc=x=>Math.round(x*100),favT=q.fav==="H"?H:q.fav==="A"?A:null,undT=q.fav==="H"?A:q.fav==="A"?H:null;let risk="";
+const keyOut=[[H,X&&X.home],[A,X&&X.away]].map(([t,T])=>T&&(T.key||[]).find(k=>k.st!=="titular"&&k.share>=15)?`${t} sin ${(T.key||[]).find(k=>k.st!=="titular"&&k.share>=15).n} de titular`:"").filter(Boolean);
+if(inPlay)risk=`Va ${sc[0]}-${sc[1]}: ${q.fav==="D"?"un gol de cualquiera rompe el empate":`un gol de ${undT} cambia todo`}.`;
+else if(keyOut.length)risk=`${keyOut[0]}: le resta peso a su ataque.`;
+else if(Math.abs(q.H-q.A)<0.08)risk="Partido parejo: el primer gol probablemente lo defina.";
+else if(favT&&m.away===favT&&!m.neutral)risk=`El favorito juega de visita (${A}): los favoritos visitantes cumplen menos de lo calculado.`;
+else if(q.O>=0.6)risk=`Partido abierto (3 o más goles: ${pc(q.O)} %): ${undT} puede marcar y complicar al favorito.`;
+else if(q.O<=0.42)risk=`Partido cerrado (3 o más goles: ${pc(q.O)} %): si ${favT||"ninguno"} no convierte temprano, el empate gana peso.`;
+else risk=`Que ${undT||"cualquiera"} aguante el arranque: si llega igualado al descanso, el pronóstico se complica.`;
+return risk}
 function execSum(m,done,live){
 const L=lambdasOf(m);if(!L)return"";let[lh,la]=L;const R=L[2],sc=pjScore(m),inPlay=live&&!done&&!!sc;let gh=0,ga=0;
 if(inPlay){const mn=pjMinute(m,m.stats),rf=Math.max(0,(93-mn)/90);lh*=rf;la*=rf;gh=sc[0];ga=sc[1]}
@@ -2469,14 +2483,7 @@ const AB=m.absences||{},X=m.lineups&&m.lineups.xi,bj=[];
 const lect=`${one(H)}; ${one(A)}.${bj.length?` Bajas clave: ${bj.join(" · ")}.`:" Bajas: sin confirmar."}`;
 // riesgo principal
 const G=gapInfo(m);let risk="";const favT=q.fav==="H"?H:q.fav==="A"?A:null,undT=q.fav==="H"?A:q.fav==="A"?H:null;
-const keyOut=[[H,X&&X.home],[A,X&&X.away]].map(([t,T])=>T&&(T.key||[]).find(k=>k.st!=="titular"&&k.share>=15)?`${t} sin ${(T.key||[]).find(k=>k.st!=="titular"&&k.share>=15).n} de titular`:"").filter(Boolean);
-if(inPlay)risk=`Va ${sc[0]}-${sc[1]}: ${q.fav==="D"?"un gol de cualquiera rompe el empate":`un gol de ${undT} cambia todo`}.`;
-else if(keyOut.length)risk=`${keyOut[0]}: le resta peso a su ataque.`;
-else if(Math.abs(q.H-q.A)<0.08)risk="Partido parejo: el primer gol probablemente lo defina.";
-else if(favT&&m.away===favT&&!m.neutral)risk=`El favorito juega de visita (${A}): los favoritos visitantes cumplen menos de lo calculado.`;
-else if(q.O>=0.6)risk=`Partido abierto (3 o más goles: ${pc(q.O)} %): ${undT} puede marcar y complicar al favorito.`;
-else if(q.O<=0.42)risk=`Partido cerrado (3 o más goles: ${pc(q.O)} %): si ${favT||"ninguno"} no convierte temprano, el empate gana peso.`;
-else risk=`Que ${undT||"cualquiera"} aguante el arranque: si llega igualado al descanso, el pronóstico se complica.`;
+risk=riskOf(m,q,inPlay,sc);
 // estado
 const g=done&&m.pred?grade(m):null,k=mk(m),man=plRolDe()==="dueno"?MARKS[k]||"":"",auto=g?(g.main?"ACERTADA":"FALLADA"):"PENDIENTE",st=man||auto;
 const pr=q.fav==="H"?q.H:q.fav==="A"?q.A:q.D;
@@ -3273,11 +3280,12 @@ function calTxt(s){try{const p=parseInt((s.querySelector("b")||{}).textContent,1
 
 /* paquete 7: notas personales en cada partido */
 const PN=store.get("panel-notas",{})||{};let pnT=0;
-function pnAdd(){document.querySelectorAll("#fx .ex2").forEach(ex=>{if(ex.querySelector(".pnw"))return;const a=ex.closest("article[data-k]");if(!a)return;const k=a.dataset.k,w=document.createElement("div");w.className="pnw";
+function anMove(){document.querySelectorAll("#fx article[data-k]").forEach(a=>{const x=a.querySelector("details.sx.pj>.sxb");if(!x)return;let w=x.querySelector(":scope>.anft");if(!w){w=document.createElement("div");w.className="anft";x.appendChild(w)}const n=[".exsrc",".pnw",".exm"].map(c=>a.querySelector(c)).filter(Boolean);if(n.some(e=>e.parentNode!==w))w.append(...n)})}
+function pnAdd(){document.querySelectorAll("#fx .ex2").forEach(ex=>{const a=ex.closest("article[data-k]");if(!a||a.querySelector(".pnw"))return;const k=a.dataset.k,w=document.createElement("div");w.className="pnw";
   const id="pn"+Math.random().toString(36).slice(2,8);w.innerHTML='<label for="'+id+'">Mi nota</label><textarea id="'+id+'" maxlength="500" placeholder="Algo que quieras recordar de este partido (solo lo ves vos, en este navegador)"></textarea><small></small>';
   const t=w.querySelector("textarea");t.value=PN[k]||"";t.addEventListener("input",()=>{clearTimeout(pnT);pnT=setTimeout(()=>{const v=t.value.trim();if(v)PN[k]=v;else delete PN[k];store.set("panel-notas",PN);w.querySelector("small").textContent="Guardada."},400)});
   const m=ex.querySelector(".exm");if(m)m.before(w);else ex.appendChild(w)})}
-{const fx=$("fx");if(fx&&"MutationObserver" in window){let pend=0;new MutationObserver(()=>{if(pend)return;pend=1;setTimeout(()=>{pend=0;try{pnAdd()}catch(e){}},50)}).observe(fx,{childList:true,subtree:true})}try{pnAdd()}catch(e){}}
+{const fx=$("fx");if(fx&&"MutationObserver" in window){let pend=0;new MutationObserver(()=>{if(pend)return;pend=1;setTimeout(()=>{pend=0;try{pnAdd();anMove()}catch(e){}},50)}).observe(fx,{childList:true,subtree:true})}try{pnAdd();anMove()}catch(e){}}
 
 /* paquete 7: volver a donde estabas después de abrir un partido destacado */
 {const b=document.createElement("button");b.id="backb";b.type="button";b.hidden=true;b.innerHTML='<span aria-hidden="true">←</span> Volver a donde estabas';document.body.appendChild(b);let y=0,tm=0;
@@ -3350,15 +3358,18 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
 /* paquete 4: tarjeta compacta con el análisis al tocar */
 let VW=store.get("panel-vista","compacta");const EXO=new Set();
 function exKey(ex){const a=ex.closest("article[data-k]");return a?a.dataset.k:""}
-function exSet(ex,on){ex.classList.toggle("exo",on);const b=ex.querySelector(".exmore");if(b){b.setAttribute("aria-expanded",String(on));b.firstChild.textContent=on?"Ocultar análisis":"Ver análisis completo"}const k=exKey(ex);if(k){if(on)EXO.add(k);else EXO.delete(k)}}
+function exLbl(a){const b=a&&a.querySelector(".exmore");if(!b)return;const d=a.querySelector("details.det"),p=d&&d.querySelector("details.sx.pj"),on=!!(d&&d.open&&(!p||p.open));b.firstChild.textContent=on?"Ocultar análisis":"Ver análisis completo";b.setAttribute("aria-expanded",String(on));a.querySelector(".ex2").classList.toggle("exo",on)}
+function anOpen(a){const d=a.querySelector("details.det");if(!d)return;const k=a.dataset.k,p=d.querySelector("details.sx.pj"),on=d.open&&(!p||p.open);if(on){d.open=false;openPj.delete("det|"+k);exLbl(a);return false}openPj.add(k);openPj.add("det|"+k);if(p)p.open=true;d.open=true;setTimeout(()=>{const q=d.querySelector("details.sx.pj");if(q&&!q.open)q.open=true;exLbl(a);(q||d).scrollIntoView({behavior:"smooth",block:"start"})},80);return true}
+function exSet(ex,on){ex.classList.toggle("exo",on);exLbl(ex.closest("article[data-k]"));const k=exKey(ex);if(k){if(on)EXO.add(k);else EXO.delete(k)}}
 function exAdd(){document.querySelectorAll("#fx .ex2").forEach(ex=>{if(ex.querySelector(".exmore"))return;const b=document.createElement("button");b.type="button";b.className="exmore";b.appendChild(document.createTextNode("Ver análisis completo"));
   const r=ex.querySelector(".exr");if(r)r.before(b);else ex.appendChild(b);exSet(ex,VW==="completa"||EXO.has(exKey(ex)))});
  const fx=$("fx"),t=fx&&fx.querySelector(".fxt");if(t&&!fx.querySelector(".vwt")){const v=document.createElement("div");v.className="vwt";v.setAttribute("role","group");v.setAttribute("aria-label","Vista de las tarjetas");v.innerHTML='<button type="button" data-vw="compacta">Compacta</button><button type="button" data-vw="completa">Completa</button>';t.after(v)}
  document.querySelectorAll("[data-vw]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vw===VW)))}
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest(".exmore,[data-vw],[data-goto]");if(!t)return;
- if(t.classList.contains("exmore")){const ex=t.closest(".ex2");exSet(ex,!ex.classList.contains("exo"));try{anEv("tarjeta: "+(ex.classList.contains("exo")?"abrir":"cerrar")+" análisis")}catch(x){}return}
+ if(t.classList.contains("exmore")){const a=t.closest("article[data-k]");if(!a)return;const o=anOpen(a);try{anEv("tarjeta: "+(o?"abrir":"cerrar")+" análisis")}catch(x){}return}
  if(t.dataset.vw){VW=t.dataset.vw;store.set("panel-vista",VW);EXO.clear();document.querySelectorAll("#fx .ex2").forEach(ex=>exSet(ex,VW==="completa"));document.querySelectorAll("[data-vw]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vw===VW)));try{anEv("vista: "+VW)}catch(x){}return}
- const k=t.dataset.goto;if(k)setTimeout(()=>{const a=[...document.querySelectorAll("#fx article[data-k]")].find(x=>x.dataset.k===k),ex=a&&a.querySelector(".ex2");if(ex)exSet(ex,true)},80)});
+ const k=t.dataset.goto;if(k)setTimeout(()=>{const a=[...document.querySelectorAll("#fx article[data-k]")].find(x=>x.dataset.k===k),d=a&&a.querySelector("details.det");if(d&&!d.open)anOpen(a)},80)});
+document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches||!d.matches("#fx details.det,#fx details.sx.pj"))return;const a=d.closest("article[data-k]");try{exLbl(a);anMove()}catch(x){}},true);
 {const fx=$("fx");if(fx&&"MutationObserver" in window){let pend=0;new MutationObserver(()=>{if(pend)return;pend=1;setTimeout(()=>{pend=0;try{exAdd()}catch(e){}},40)}).observe(fx,{childList:true,subtree:true})}try{exAdd()}catch(e){}}
 
 /* paquete 3: ajustes (mis ligas y zona horaria) */
