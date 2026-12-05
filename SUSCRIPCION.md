@@ -7,14 +7,15 @@
 | Partidos, probabilidades 1X2 y resultados en vivo | ✓ | ✓ | ✓ |
 | Mayor probabilidad de los partidos por jugarse | — | ✓ | ✓ |
 | Marcador probable, goles, córners y tarjetas esperados | 3 partidos por día, con cuenta | ✓ | ✓ |
-| Alineaciones con su efecto, investigación previa y cara a cara | 3 partidos por día, con cuenta | — | ✓ |
+| Estadísticas: últimos 5, investigación previa, alineaciones y cara a cara | ✓ | ✓ | ✓ |
+| Chat de cada partido y probabilidad con alineaciones confirmadas | — | — | ✓ |
 | Leer capturas por día | 1 | 3 | 10 |
 | Precio | 0 | 4,99 USD al mes (`plus_mes`) | 9,99 USD al mes (`pro_mes`) o 39,99 USD al año (`plus_anio`) |
 | Prueba | | | 7 días de Pro, una vez por cuenta |
 
-Precios en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P). Dueño, colaboradores y afiliados son Pro. El nivel lo da `nivel_de()` en `ops/supabase-11.sql`; la página lo usa para mostrar u ocultar (Básico recibe el mismo paquete de análisis que Pro, la diferencia en alineaciones y previa es de pantalla).
+Precios en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P). Dueño, colaboradores y afiliados son Pro. El nivel lo da `nivel_de()` en `ops/supabase-11.sql`; la página lo usa para mostrar u ocultar (Básico recibe el mismo paquete de análisis que Pro; la diferencia, el chat y la probabilidad con alineaciones, es de pantalla).
 
-- **Lo Plus no está en la web pública.** Con la variable `PREMIUM=1`, `build-web.js` saca de `web/data.json` el pronóstico completo, la previa, las alineaciones, el cara a cara, los promedios de los equipos y la forma (ver `ops/premium.js`).
+- **Lo Plus no está en la web pública.** Con la variable `PREMIUM=1`, `build-web.js` saca de `web/data.json` el pronóstico completo, el guion y los promedios que usa el modelo (ver `ops/premium.js`). Las estadísticas (alineaciones, cara a cara, forma reciente) son públicas.
   - El robot sube esa parte a la tabla `analisis` de Supabase (`ops/subir-analisis.js`).
   - El panel la pide con `ver_analisis()`, que revisa el plan antes de responder.
 - **Pago con Yape, sin cobro automático:**

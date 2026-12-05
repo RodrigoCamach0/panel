@@ -1,7 +1,7 @@
 // Qué parte de data.json es del plan Plus: el análisis completo de cada partido. Lo usan subir-analisis.js (lo sube a Supabase) y build-web.js (lo saca de la web pública).
 // Uso: const P=require('./premium.js'); P.bundle(partido,datos) · P.strip(datos)
-// Público (gratis): lista de partidos, probabilidad 1X2, resultados (con el pronóstico completo de los partidos terminados), tablas, historial y aprendizajes.
-// Plus: pronóstico completo (marcador, goles, ambos marcan, ajustes), previa, alineaciones, cara a cara, promedios de los equipos (córners, tarjetas, remates) y forma reciente.
+// Público (gratis): lista de partidos, probabilidad 1X2, resultados (con el pronóstico completo de los partidos terminados), tablas, historial, aprendizajes y las estadísticas que muestra cualquier sitio: alineaciones, cara a cara y forma reciente.
+// Plus: lo de la IA: pronóstico completo (marcador, goles, ambos marcan, ajustes), guion del partido y los promedios que usa el modelo (córners, tarjetas, remates).
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const key=m=>`${m.date}|${m.home}|${m.away}`;
 function pick(obj,name){if(!obj)return undefined;if(obj[name]!==undefined)return obj[name];const n=norm(name);for(const k of Object.keys(obj))if(norm(k)===n)return obj[k];return undefined}
@@ -11,6 +11,6 @@ function bundle(m,D){const ts=(D.teamStats||{})[m.comp]||null,tf=D.teamForm||nul
  const fh=pick(tf,m.home),fa=pick(tf,m.away);if(fh||fa)b.tf={[m.home]:fh||null,[m.away]:fa||null};
  return Object.keys(b).length?b:null}
 // los partidos terminados conservan el pronóstico completo: ya no se vende y hace falta para calificarlos (ACERTADA / FALLADA) igual para todos
-function strip(D){for(const m of D.matches||[]){if(m.pred&&m.status!=="final"){const p=m.pred;m.pred={H:p.H,D:p.D,A:p.A}}delete m.script;delete m.lineups;delete m.h2h}
- delete D.teamStats;delete D.teamForm;D.premium=true;return D}
+function strip(D){for(const m of D.matches||[]){if(m.pred&&m.status!=="final"){const p=m.pred;m.pred={H:p.H,D:p.D,A:p.A}}delete m.script}
+ delete D.teamStats;D.premium=true;return D}
 module.exports={bundle,strip,key};
