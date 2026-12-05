@@ -29,7 +29,7 @@ section{padding:28px 0;border-bottom:1px solid var(--line)}
 .kpi span{color:var(--mute);font-size:14px}
 .kpi small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
 .bars{display:grid;gap:8px;max-width:720px}
-.bar{display:grid;grid-template-columns:110px 1fr 120px;gap:10px;align-items:center;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(110px,170px) 1fr 120px;gap:10px;align-items:center;font-size:14px}
 .track{position:relative;height:14px;background:var(--soft);border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .fill{position:absolute;inset:0 auto 0 0;background:var(--pitch);border-radius:7px}
 .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--yel)}
@@ -68,6 +68,18 @@ footer{padding:24px 0 40px;color:var(--mute);font-size:13.5px}
 <h2>¿Los porcentajes se cumplen?</h2>
 <p class="sub">Todas las lecturas calificadas, agrupadas por la probabilidad que el panel les daba. Si el modelo está bien calibrado, la barra verde llega cerca de la marca amarilla: lo que se dio a un 70 % debería cumplirse cerca del 70 % de las veces.</p>
 <div class="bars" id="cal"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Semana a semana</h2>
+<p class="sub">Cuántas veces se cumplió la mayor probabilidad cada semana. La marca amarilla es lo que el panel esperaba en promedio esa semana: el modelo ajusta sus números con cada partido cerrado, así que se puede seguir cómo va.</p>
+<div class="bars" id="sem"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Por liga</h2>
+<p class="sub">La mayor probabilidad en cada liga con al menos 3 partidos calificados.</p>
+<div class="bars" id="lig"></div>
 </div></section>
 
 <section><div class="wrap">
@@ -119,7 +131,8 @@ function grade(m){
  var G={k:"gol",lab:ov?"Más de 2,5":"Menos de 2,5",p:ov?o:1-o,hit:ov?tot>2:tot<3};
  var B={k:"amb",lab:bs?"Sí":"No",p:bs?b:1-b,hit:bs?both:!both};
  var top=[R,G,B].sort(function(a,b){return b.p-a.p})[0];
- if(p.lh!=null&&p.la!=null&&isFinite(+p.lh)&&isFinite(+p.la)){var T=tvl(+p.lh,+p.la,m.home,m.away);top={k:"top",lab:T.l,p:T.p,hit:T.ok(hg,ag)}}
+ if(m.grd&&m.grd.l)top={k:"top",lab:m.grd.l,p:+m.grd.p,hit:!!m.grd.hit};
+ else if(p.lh!=null&&p.la!=null&&isFinite(+p.lh)&&isFinite(+p.la)){var T=tvl(+p.lh,+p.la,m.home,m.away);top={k:"top",lab:T.l,p:T.p,hit:T.ok(hg,ag)}}
  var sc=p.score&&p.score.length===2?p.score:null,scHit=sc&&sc[0]===hg&&sc[1]===ag;
  var oh=act==="1"?1:0,od=act==="X"?1:0,oa=act==="2"?1:0,brier=Math.pow(p.H-oh,2)+Math.pow(p.D-od,2)+Math.pow(p.A-oa,2);
  return{m:m,valid:valid,why:p.rebuilt?"reconstruido":p.late?"congelado tarde":!(at<ko)?"congelado después del inicio":"",onGH:isFinite(at)&&at>=GH_START,R:R,G:G,B:B,top:top,sc:sc,scHit:scHit,brier:brier,ko:ko,at:at};
@@ -152,6 +165,14 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){return r.json()}).then(fu
   var h=s.filter(function(r){return r.hit}).length,avg=s.reduce(function(a,r){return a+r.p},0)/s.length;
   var e=el("div","bar");e.innerHTML="<span>"+Math.round(b[0]*100)+"–"+(b[1]>1?100:Math.round(b[1]*100))+" %</span>"+'<div class="track"><div class="fill" style="width:'+(h/s.length*100).toFixed(1)+'%"></div><div class="mark" style="left:'+(avg*100).toFixed(1)+'%"></div></div>'+"<em>"+pc(h/s.length)+" · "+h+" de "+s.length+"</em>";C.appendChild(e)});
  if(!C.children.length)C.appendChild(el("p","muted","Faltan partidos calificados."));
+ function barras(id,grupos,min){var B=document.getElementById(id);grupos.forEach(function(g){var s=g[1];if(s.length<min)return;var hh=s.filter(function(x){return x.top.hit}).length,av=s.reduce(function(a,x){return a+x.top.p},0)/s.length;
+  var e=el("div","bar");e.innerHTML="<span>"+esc(g[0])+"</span>"+'<div class="track"><div class="fill" style="width:'+(hh/s.length*100).toFixed(1)+'%"></div><div class="mark" style="left:'+(av*100).toFixed(1)+'%"></div></div>'+"<em>"+pc(hh/s.length)+" · "+hh+" de "+s.length+"</em>";B.appendChild(e)});
+  if(!B.children.length)B.appendChild(el("p","muted","Faltan partidos calificados."))}
+ var lun=function(ds){var t=new Date(ds+"T12:00:00Z"),w=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-w);return t.toISOString().slice(0,10)},SW={};
+ V.forEach(function(x){var k=lun(x.m.date);(SW[k]=SW[k]||[]).push(x)});
+ barras("sem",Object.keys(SW).sort().slice(-10).map(function(k){return["Sem. "+k.slice(8,10)+"/"+k.slice(5,7),SW[k]]}),1);
+ var SL={};V.forEach(function(x){(SL[x.m.comp]=SL[x.m.comp]||[]).push(x)});
+ barras("lig",Object.keys(SL).map(function(k){return[k,SL[k]]}).sort(function(a,b){return b[1].length-a[1].length}),3);
  var fl=document.getElementById("fl"),fq=document.getElementById("fq");
  Array.from(new Set(all.map(function(x){return x.m.comp}))).sort().forEach(function(c){var o=el("option");o.value=c;o.textContent=c;fl.appendChild(o)});
  function draw(){

@@ -15,6 +15,8 @@ function variable(e){const P=e.pred;if(P.tv)return{l:P.tv.l,p:+P.tv.p,ok:L.tvTes
 const VER=2;
 function hsh(t){let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+// calificación de la variable de mayor probabilidad de un partido cerrado: {l,p,hit} o null
+function califica(e){const P=e.pred;if(!P||P.lh==null||!/^\d+-\d+$/.test(e.score||''))return null;const[x,y]=e.score.split('-').map(Number),V=variable(e),hit=V.ok?V.ok(x,y,e.stats||null):null;return hit==null?null:{l:V.l,p:Math.round(V.p*1000)/1000,hit:!!hit}}
 function leccion(e){const P=e.pred;if(!P||P.late||P.lh==null||!/^\d+-\d+$/.test(e.score||''))return null;
  const[x,y]=e.score.split('-').map(Number),V=variable(e),hit=V.ok?V.ok(x,y,e.stats||null):null;if(hit==null)return null;
  const H=e.home,A=e.away,lh=+P.lh,la=+P.la,E=lh+la,G=x+y,pc=Math.round(V.p*100),k=e.date+'|'+H+'|'+A,hk=hsh(k);
@@ -43,11 +45,12 @@ if(require.main===module){
  const D=JSON.parse(fs.readFileSync(DATA,'utf8'));D.lessons=D.lessons||[];
  const hist=new Map((D.history||[]).map(e=>[`${e.date}|${e.home}|${e.away}`,e]));let n=0;
  for(const l of D.lessons){if(!l.gen||l.v===VER)continue;const e=hist.get(l.k);let r=null;try{r=e&&leccion(e)}catch(x){}if(r){Object.assign(l,{text:r.text,tag:r.tag,v:VER});n++}}
+ let gr=0;for(const e of D.history||[]){let g=null;try{g=califica(e)}catch(x){}if(g&&JSON.stringify(g)!==JSON.stringify(e.grd)){e.grd=g;gr++}}
  const have=new Set(D.lessons.filter(l=>l.gen).map(l=>l.k));
  for(const e of D.history||[]){const k=`${e.date}|${e.home}|${e.away}`;if(have.has(k))continue;let l=null;try{l=leccion(e)}catch(x){}if(l){D.lessons.push(l);have.add(k);n++}}
  // las generadas: como mucho las 150 más recientes; las escritas a mano no se tocan
  const gen=D.lessons.filter(l=>l.gen).sort((p,q)=>String(q.date).localeCompare(String(p.date))),keep=new Set(gen.slice(0,150));
  D.lessons=D.lessons.filter(l=>!l.gen||keep.has(l));
- if(n)fs.writeFileSync(DATA,JSON.stringify(D,null,1));
- console.log(`lecciones: ${n} nuevas · ${D.lessons.filter(l=>l.gen).length} por partido · ${D.lessons.filter(l=>!l.gen).length} escritas`)}
-module.exports={leccion};
+ if(n||gr)fs.writeFileSync(DATA,JSON.stringify(D,null,1));
+ console.log(`lecciones: ${gr} calificados · ${n} nuevas · ${D.lessons.filter(l=>l.gen).length} por partido · ${D.lessons.filter(l=>!l.gen).length} escritas`)}
+module.exports={leccion,califica};
