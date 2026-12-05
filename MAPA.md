@@ -18,6 +18,8 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - 3737: </script>
 - 3739: <script>
 - 3740: </script>
+- 3741: <script>
+- 3741: </script>
 
 ### Funciones (línea: nombres)
 
@@ -376,6 +378,7 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - 3678: markSeen
 - 3681: toast
 - 3684: load
+- 3741: go
 
 ## data.json (no leerlo entero: usar node o jq)
 
