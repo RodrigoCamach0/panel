@@ -63,4 +63,12 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('calibración: baja el % exagerado a lo que se cumple',C.active&&Math.abs(q-.6)<.05);
  t('calibración: con pocos datos no toca el %',calP(calFit(pts.slice(0,10)),.8)===.8);
  t('calibración: respeta el orden (más % crudo, más % calibrado)',calP(C,.9)>calP(C,.7))}
+{const g=n=>{const i=html.indexOf('function '+n+'(');let d=0;for(let k=html.indexOf('{',i);k<html.length;k++){if(html[k]=='{')d++;else if(html[k]=='}'){d--;if(!d)return html.slice(i,k+1)}}};
+ const ci=html.indexOf('const CHHALF='),X=new Function('chTeam','esc',html.slice(ci,html.indexOf('\n',ci))+g('chHalfFr')+g('chHalfM')+g('chBar')+g('chParse')+';return{chHalfFr,chHalfM,chBar,chParse}')(()=>false,s=>s);
+ const m={home:'Local',away:'Visita'},f1=X.chParse(' 2.5 corners en el primer tiempo ',m),f2=X.chParse(' y en el segundo tiempo ',m);
+ t('chat: entiende córners del primer tiempo con su línea',f1.stat==='corners'&&f1.half===1&&f1.k===2&&f1.dir==='over');
+ t('chat: entiende el segundo tiempo',f2.half===2);
+ t('chat: los dos tiempos suman el total',Math.abs(X.chHalfFr('corners',1)+X.chHalfFr('corners',2)-1)<1e-9);
+ const H=X.chHalfM({lh:1.5,la:1},1),pAll=H.P(()=>true);t('chat: goles del primer tiempo, probabilidades que suman 1',Math.abs(pAll-1)<1e-6&&Math.abs(H.lh-.66)<1e-9);
+ const b=X.chBar('El primero es de <b>A</b>: <b>70 %</b>. Se estima así.'),b2=X.chBar('Más: <b>42 %</b>, poco.<small>x</small>');t('chat: la barra va al final de la oración',/70 %<\/b>\.<span class="chbar">/.test(b)&&/<\/span> Se estima/.test(b)&&/poco\.<span class="chbar">/.test(b2))}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);

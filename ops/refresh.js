@@ -1,5 +1,10 @@
 // Actualiza data.json desde ESPN (público): cierra partidos pasados con marcador y estadísticas, marca en juego, agrega partidos de los próximos días y actualiza tablas con los resultados nuevos.
 const fs=require('fs'),path=require('path');const P=path.join(__dirname,'data.json');const d=JSON.parse(fs.readFileSync(P,'utf8'));
+// equipos con el mismo nombre en otra liga: el de Ecuador es Barcelona SC, no el FC Barcelona de España (cruzaba escudo, forma y tabla)
+{const REN={"Liga Ecuador":{"FC Barcelona":"Barcelona SC"}};for(const[c,R]of Object.entries(REN))for(const[a,b]of Object.entries(R)){
+ for(const T of[d.standings,d.teamStats])if(T&&T[c]&&T[c][a]){T[c][b]=T[c][a];delete T[c][a]}
+ for(const L of[d.matches,d.leagueResults,d.history])(L||[]).forEach(m=>{if(m.comp!==c)return;let ch=false;if(m.home===a){m.home=b;ch=true}if(m.away===a){m.away=b;ch=true}if(ch&&L===d.matches&&m.status!=='final'&&m.pred&&!m.pred.at)delete m.pred});
+ if(d.escudos&&d.escudos[a]==='2686')delete d.escudos[a]}}
 const SL={"Serie A":"ita.1","Premier League":"eng.1","LaLiga":"esp.1","Liga MX":"mex.1","Bundesliga":"ger.1","División Profesional":"bol.1","Brasileirão":"bra.1","MLS":"usa.1","Copa Libertadores":"conmebol.libertadores","Ligue 1":"fra.1","Liga Portugal":"por.1","Liga Argentina":"arg.1","Champions League":"uefa.champions","Europa League":"uefa.europa","Conference League":"uefa.europa.conf","Copa Sudamericana":"conmebol.sudamericana","Liga Colombia":"col.1","Liga Chile":"chi.1","Liga Perú":"per.1","Liga Ecuador":"ecu.1","Liga Uruguay":"uru.1","Liga Paraguay":"par.1"};
 const LEAGUE=new Set(["LaLiga","Premier League","Serie A","Bundesliga","Liga MX","División Profesional","Brasileirão","MLS","Ligue 1","Liga Portugal","Liga Argentina","Liga Colombia","Liga Chile","Liga Perú","Liga Ecuador","Liga Uruguay","Liga Paraguay","Champions League"]);
 const NOW=Date.now(),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00',bot=t=>{const x=new Date(t-4*3600e3).toISOString();return[x.slice(0,10),x.slice(11,16)]};
