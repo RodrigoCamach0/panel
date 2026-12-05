@@ -2780,8 +2780,11 @@ function tbGo(t){const q=$("q");if(!q)return;q.value=t;q.dispatchEvent(new Event
 // lista corta: 3 partidos y una flecha para ver el resto, así las otras secciones quedan cerca
 let FXALL=/^#p=/.test(location.hash);
 function fxShort(fx){const box=$("fxmore");if(!fx||!box)return;const A=[...fx.querySelectorAll("article.m")],on=!FXALL&&!ui.q&&A.length>4;
- A.forEach((a,i)=>a.classList.toggle("fxh",on&&i>=3));fx.querySelectorAll(".day").forEach(d=>d.classList.toggle("fxh",on&&!d.querySelector("article.m:not(.fxh)")));fx.querySelectorAll("section.fxs").forEach(x=>x.classList.toggle("fxh",on&&!x.querySelector("article.m:not(.fxh)")));
- box.hidden=A.length<=4||!!ui.q;box.classList.toggle("open",!on);$("fxallt").textContent=on?`Ver los ${A.length} partidos`:"Mostrar solo 3";}
+ // cuántos se ven al principio: 3 en una columna; en PC con Directo (2 columnas) 4, y se completa la fila del día para que no quede un hueco
+ const two=isDir()&&matchMedia("(min-width:900px)").matches;let n=two?4:3;if(two&&A[n-1]){const dy=A[n-1].closest(".day"),inD=A.slice(0,n).filter(a=>a.closest(".day")===dy).length;if(inD%2&&A[n]&&A[n].closest(".day")===dy)n++}
+ A.forEach((a,i)=>a.classList.toggle("fxh",on&&i>=n));fx.querySelectorAll(".day").forEach(d=>d.classList.toggle("fxh",on&&!d.querySelector("article.m:not(.fxh)")));fx.querySelectorAll("section.fxs").forEach(x=>x.classList.toggle("fxh",on&&!x.querySelector("article.m:not(.fxh)")));
+ box.hidden=A.length<=4||!!ui.q;box.classList.toggle("open",!on);$("fxallt").textContent=on?`Ver los ${A.length} partidos`:"Mostrar menos";}
+let FXRZ=0;addEventListener("resize",()=>{clearTimeout(FXRZ);FXRZ=setTimeout(()=>{try{fxShort($("fx"))}catch(e){}},200)});
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#fxall");if(t){const was=FXALL,fx0=$("fx"),ref=fx0&&[...fx0.querySelectorAll("article.m:not(.fxh)")].pop(),y0=ref?ref.getBoundingClientRect().top:0;FXALL=!FXALL;try{fxShort(fx0)}catch(x){}
  /* al abrir, la pantalla se queda donde estaba (el último partido visible no se mueve) y los nuevos aparecen debajo */
  if(!was&&ref){const fix=()=>{const d=ref.getBoundingClientRect().top-y0;if(Math.abs(d)>1)window.scrollBy(0,d)};fix();requestAnimationFrame(fix);setTimeout(fix,120);t.blur()}
