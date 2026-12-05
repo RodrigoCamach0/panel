@@ -71,4 +71,7 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('chat: los dos tiempos suman el total',Math.abs(X.chHalfFr('corners',1)+X.chHalfFr('corners',2)-1)<1e-9);
  const H=X.chHalfM({lh:1.5,la:1},1),pAll=H.P(()=>true);t('chat: goles del primer tiempo, probabilidades que suman 1',Math.abs(pAll-1)<1e-6&&Math.abs(H.lh-.66)<1e-9);
  const b=X.chBar('El primero es de <b>A</b>: <b>70 %</b>. Se estima así.'),b2=X.chBar('Más: <b>42 %</b>, poco.<small>x</small>');t('chat: la barra va al final de la oración',/70 %<\/b>\.<span class="chbar">/.test(b)&&/<\/span> Se estima/.test(b)&&/poco\.<span class="chbar">/.test(b2))}
+{const i=html.indexOf('function rachaCalc('),R=new Function(html.slice(i,html.indexOf('\n',i))+';return rachaCalc')();
+ const a=R([true,true,true,false,true,true,true,true,false]),b=R([false,true]),c=R([]);
+ t('racha: actual desde el más reciente y mejor racha',a.cur===3&&a.best===4);t('racha: si el último falló, la actual es 0',b.cur===0&&b.best===1&&c.cur===0&&c.best===0)}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
