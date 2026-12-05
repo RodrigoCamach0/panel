@@ -75,4 +75,11 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
 {const i=html.indexOf('function rachaCalc('),R=new Function(html.slice(i,html.indexOf('\n',i))+';return rachaCalc')();
  const a=R([true,true,true,false,true,true,true,true,false]),b=R([false,true]),c=R([]);
  t('racha: actual desde el más reciente y mejor racha',a.cur===3&&a.best===4);t('racha: si el último falló, la actual es 0',b.cur===0&&b.best===1&&c.cur===0&&c.best===0)}
+{const N=require('./noticias.js'),S=(hs,ha,ph,r)=>({home:{shots:hs,possession:ph,reds:r||0},away:{shots:ha,possession:100-ph,reds:0}});
+ t('noticias: gana el que tiró menos',N.cuerpo({home:'A',away:'B',score:'2-0',stats:S(5,14,33)})==='A le ganó 2-0 a B, pese a que B tiró 14 veces y tuvo el 67 % de la pelota.');
+ t('noticias: goleada de visitante y expulsión',N.cuerpo({home:'A',away:'B',score:'0-3',stats:S(9,10,50,1)})==='B goleó 3-0 a A de visitante. A terminó con diez.');
+ t('noticias: empate sin estadísticas',N.cuerpo({home:'A',away:'B',score:'1-1'})==='A y B empataron 1-1.');
+ const ah=new Date('2026-12-05T20:00:00-04:00'),d={news:[{time:'2026-12-05T10:00:00-04:00',kind:'noticia',title:'Manual',comp:''},{time:'2026-11-20T10:00:00-04:00',kind:'noticia',title:'Vieja',comp:''}],
+  history:[{date:'2026-12-04',time:'15:00',home:'A',away:'B',score:'1-0',comp:'X'}],matches:[{date:'2026-12-05',time:'10:00',home:'C',away:'D',score:'2-2',status:'final',comp:'Y'},{date:'2026-12-05',time:'19:00',home:'E',away:'F',score:'0-0',status:'en juego'}]},n=N.armar(d,ah);
+ t('noticias: una por partido terminado, conserva las manuales recientes y saca las viejas',n.length===3&&n.some(x=>x.title==='Final: A 1-0 B')&&n.some(x=>x.title==='Final: C 2-2 D')&&n.some(x=>x.title==='Manual')&&!n.some(x=>/E|Vieja/.test(x.title)))}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
