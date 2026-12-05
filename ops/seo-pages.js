@@ -19,7 +19,7 @@ module.exports=function(root,out){
  const urls=[];
  // páginas por partido
  for(const m of M){const done=m.status==='final',P=m.pred,ph=pos(m.comp,m.home),pa=pos(m.comp,m.away),v=venue(m);
-  const title=`${m.home} vs ${m.away}: probabilidades y pronóstico · ${m.comp}`;
+  const title=`${m.home} vs ${m.away}: probabilidades y análisis · ${m.comp}`;
   const desc=P?`${m.home} ${pc(P.H)} %, empate ${pc(P.D)} %, ${m.away} ${pc(P.A)} %. ${m.comp}, ${fecha(m.date)} a las ${m.time||'--:--'} (hora de Bolivia).`:`Probabilidades, marcadores probables y estadísticas esperadas de ${m.home} vs ${m.away} (${m.comp}, ${fecha(m.date)}).`;
   const main=`${P?`<h2>Probabilidades${done?' (calculadas antes del partido)':''}</h2><div class="p3"><div><b>${pc(P.H)} %</b>gana ${esc(m.home)}</div><div><b>${pc(P.D)} %</b>empate</div><div><b>${pc(P.A)} %</b>gana ${esc(m.away)}</div></div>${P.score?`<p>Marcador de referencia: <b>${esc(P.score.join('-'))}</b>.</p>`:''}`:`<p>Las probabilidades de este partido se calculan en el panel con los últimos datos (forma, tabla, localía, bajas y clima).</p>`}
 ${done&&m.score?`<p><b>Resultado final:</b> ${esc(m.home)} ${esc(m.score)} ${esc(m.away)}.</p>`:''}
