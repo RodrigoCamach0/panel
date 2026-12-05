@@ -46,4 +46,6 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t("chat: corrige «quin hzce el primer dizpzro»",fx("quin hzce el primer dizpzro")==="quien hace el primer disparo");
  t("chat: no cambia nombres de equipos («roma» no pasa a «roja»)",fx("gana la roma")==="gana la roma");
  t("chat: no cambia palabras comunes («cuotas», «puedo»)",fx("puedo ver las cuotas")==="puedo ver las cuotas")}
+// Aprendizajes: cuentan desde el 1.er cierre, con efecto que crece con los cierres
+{const sh=new Function(grab("lwShrink")+";return lwShrink")();t("aprendizaje: con 1 cierre el efecto es chico",Math.abs(sh(1.5,1)-1)<0.06);t("aprendizaje: con más cierres el efecto crece",sh(1.5,20)-1>sh(1.5,5)-1&&sh(1.5,5)-1>sh(1.5,1)-1);t("aprendizaje: sin desvío no cambia",sh(1,3)===1)}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
