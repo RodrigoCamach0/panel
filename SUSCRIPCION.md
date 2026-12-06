@@ -25,6 +25,7 @@ Precios en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P).
   3. Revisás que el pago llegó en tu app de Yape y tocás «Activar».
   4. Si renueva antes de vencer, los días se suman.
   - También podés poner el plan a mano en *Panel del equipo → Cuentas* (`ops/supabase-12.sql`) y crear códigos de descuento en *Códigos* (`ops/supabase-13.sql`).
+  - **Código de creador** (`ops/supabase-15.sql`): en *Equipo* le ponés al afiliado un código a mano (ej. `CHISITO`) y en *Códigos* creás un descuento con el mismo nombre. Quien lo escribe al pagar recibe el descuento y queda como referido del afiliado; si entró por su enlace, el código ya aparece puesto y el aviso de fin de prueba lo recuerda.
 - **Vencimiento:** el panel avisa 3 días antes. Al vencer vuelve solo al plan Gratis.
 - **Seguridad:** la tabla `suscripciones` solo la escriben funciones del servidor que revisan quién llama. Nadie puede darse Plus desde el navegador; está probado con 43 casos.
 - **Polar, más adelante:** su webhook (una Edge Function con `service_role`) va a escribir en la misma tabla, con `proveedor = 'polar'` y `cliente_id`.
