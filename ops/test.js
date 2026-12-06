@@ -55,7 +55,7 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
 // Aprendizaje por partido terminado (ops/lecciones.js)
 {const{leccion}=require('./lecciones.js');const e={date:'2026-12-01',home:'Local',away:'Visita',comp:'Liga',score:'3-2',pred:{H:.5,D:.25,A:.25,lh:1.4,la:1.1,tv:{k:'o15',l:'Más de 1.5 goles',p:.8}}};const l=leccion(e);
  t('lección: acierto con la variable guardada',l&&l.ok===true&&/^Acierto: Más de 1.5 goles/.test(l.tag)&&l.match==='Local 3-2 Visita');
- const f=leccion(Object.assign({},e,{score:'0-0'}));t('lección: fallo y menos goles de lo esperado',f&&f.ok===false&&/goles/.test(f.text)&&/hacia abajo|menos de goles|bajan/.test(f.text));
+ const f=leccion(Object.assign({},e,{score:'0-0'}));t('lección: fallo y menos goles de lo esperado',f&&f.ok===false&&/goles/.test(f.text)&&/menos goles|bajan|baja los goles/.test(f.text)&&!/se corrige hacia/.test(f.text));
  {const{califica}=require('./lecciones.js');const g=califica(e),g0=califica(Object.assign({},e,{score:'0-0'}));t('califica: guarda la variable mostrada y si se cumplió',g&&g.l==='Más de 1.5 goles'&&g.hit===true&&g0&&g0.hit===false)}
  t('lección: el reconstruido después no genera lección',leccion(Object.assign({},e,{pred:Object.assign({},e.pred,{late:true})}))===null)}
 {const{calFit}=require('./lecciones.js');const calP=new Function(html.slice(html.indexOf('function calP('),html.indexOf('}',html.indexOf('function calP('))+1)+';return calP;')();
@@ -85,4 +85,11 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
 // Chips del partido terminado: cada variable una sola vez (la primera, con su % calibrado)
 {const PS=new Function(grab("picksShown")+";return picksShown")();const r=PS([{label:"La Serena marca",p:.746},{label:"Gana La Serena",p:.63},{label:"La Serena marca",p:.85}]);
  t("chips: «La Serena marca» aparece una vez y con 75 %",r.length===2&&r.filter(x=>x.label==="La Serena marca").length===1&&r[0].p===.746)}
+// Aprendizajes automáticos: el control solo da ganancia si ajustar habría acercado el análisis a lo que pasó
+{const src=html.slice(html.indexOf("const AL_PRUEBAS="),html.indexOf("function autoLessons("));
+ const mkE=(sc,c)=>sc.map((x,i)=>({date:"2026-11-"+String(10+i).padStart(2,"0"),home:"L"+i,away:"V"+i,comp:c,score:x,pred:{lh:1,la:1}})).reverse();
+ const V1=new Function("histList","lgMatchF",src+";return alValid()")(()=>mkE(Array(12).fill("2-2"),"Liga A"),()=>new Set());
+ t("aprendizajes: con goles siempre por encima, el ajuste pasa el control",V1["comp:Liga A"].u===11&&V1["comp:Liga A"].gain>0);
+ const V2=new Function("histList","lgMatchF",src+";return alValid()")(()=>mkE(["3-0","0-0","0-3","1-1","2-0","0-1","0-0","1-2","1-0","0-0","2-1","0-1"],"Liga B"),()=>new Set());
+ t("aprendizajes: sin desvío real, el ajuste no pasa el control",!(V2["comp:Liga B"].gain>0));}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
