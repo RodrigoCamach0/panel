@@ -13,7 +13,7 @@ const f1=x=>String(Math.round(x*10)/10).replace('.',',');
 function variable(e){const P=e.pred;if(P.tv)return{l:P.tv.l,p:+P.tv.p,pr:P.tv.pr!=null?+P.tv.pr:+P.tv.p,ok:L.tvTest(P.tv.k)};const T=L.topVarL(+P.lh,+P.la,null,e.home,e.away).top;return{l:T.l,p:T.p,pr:T.p,ok:T.ok}}
 
 // variantes de redacción: se elige una por partido (siempre la misma para ese partido) para que no se repitan las mismas palabras
-const VER=2;
+const VER=3;
 function hsh(t){let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 // calificación de la variable de mayor probabilidad de un partido cerrado: {l,p,hit} o null
@@ -36,8 +36,8 @@ function leccion(e){const P=e.pred;if(!P||P.late||P.lh==null||!/^\d+-\d+$/.test(
  const ctx=[];if(fav&&fav===A)ctx.push('con el favorito de visita');if(E>=2.6)ctx.push('de muchos goles esperados');if(E<=2.2)ctx.push('cerrados');if(!fav)ctx.push('parejos');
  const pz=pick(['partidos','duelos','juegos'],3),cx=ctx.length?pz+' '+ctx.join(' y '):pick(['partidos así','casos parecidos'],3);
  const deja=hit?pick(['Confirma la lectura del modelo en '+cx+'.','Suma confianza para '+cx+'.','Refuerza el patrón en '+cx+'.','Otro punto a favor del modelo en '+cx+'.','Buena señal para '+cx+'.'],4)
-  :G>=E+1.2?pick(['El modelo esperaba menos goles: en '+cx+' se corrige hacia arriba.','Ajuste: en '+cx+' se suben un poco los goles esperados.','Para la próxima: en '+cx+' se esperan algo más de goles.'],4)
-  :G<=E-1.2?pick(['El modelo esperaba más goles: en '+cx+' se corrige hacia abajo.','Ajuste: en '+cx+' se bajan un poco los goles esperados.','Para la próxima: en '+cx+' se esperan algo menos de goles.'],4)
+  :G>=E+1.2?pick(['El modelo esperaba menos goles: si en '+cx+' se repite, el aprendizaje automático sube los goles esperados (solo si el ajuste demuestra que mejora).','Queda anotado: en '+cx+' se vieron más goles de los previstos; si se repite y el ajuste lo confirma, se suben.','Para la próxima: si en '+cx+' siguen saliendo más goles, el panel lo corrige cuando el control lo confirme.'],4)
+  :G<=E-1.2?pick(['El modelo esperaba más goles: si en '+cx+' se repite, el aprendizaje automático baja los goles esperados (solo si el ajuste demuestra que mejora).','Queda anotado: en '+cx+' hubo menos goles de los previstos; si se repite y el ajuste lo confirma, se bajan.','Para la próxima: si en '+cx+' siguen saliendo menos goles, el panel lo corrige cuando el control lo confirme.'],4)
   :pick(['Queda sumado para afinar '+cx+' de '+e.comp+'.','Se anota para ajustar '+cx+' en '+e.comp+'.','Un caso más para corregir la confianza en '+cx+' de '+e.comp+'.'],4);
  const text=pick([0,1],5)?cap(open)+': '+res+' y '+gol+'. '+deja:cap(open)+'. '+cap(res)+'; '+gol+'. '+deja;
  return{date:e.date,tag:(hit?'Acierto: ':'Fallo: ')+V.l,text,match:H+' '+e.score+' '+A,gen:true,k,ok:hit,v:VER}}
