@@ -82,4 +82,7 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  const ah=new Date('2026-12-05T20:00:00-04:00'),d={news:[{time:'2026-12-05T10:00:00-04:00',kind:'noticia',title:'Manual',comp:''},{time:'2026-11-20T10:00:00-04:00',kind:'noticia',title:'Vieja',comp:''}],
   history:[{date:'2026-12-04',time:'15:00',home:'A',away:'B',score:'1-0',comp:'X'}],matches:[{date:'2026-12-05',time:'10:00',home:'C',away:'D',score:'2-2',status:'final',comp:'Y'},{date:'2026-12-05',time:'19:00',home:'E',away:'F',score:'0-0',status:'en juego'}]},n=N.armar(d,ah);
  t('noticias: una por partido terminado, conserva las manuales recientes y saca las viejas',n.length===3&&n.some(x=>x.title==='Final: A 1-0 B')&&n.some(x=>x.title==='Final: C 2-2 D')&&n.some(x=>x.title==='Manual')&&!n.some(x=>/E|Vieja/.test(x.title)))}
+// Chips del partido terminado: cada variable una sola vez (la primera, con su % calibrado)
+{const PS=new Function(grab("picksShown")+";return picksShown")();const r=PS([{label:"La Serena marca",p:.746},{label:"Gana La Serena",p:.63},{label:"La Serena marca",p:.85}]);
+ t("chips: «La Serena marca» aparece una vez y con 75 %",r.length===2&&r.filter(x=>x.label==="La Serena marca").length===1&&r[0].p===.746)}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
