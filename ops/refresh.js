@@ -5,7 +5,9 @@ const fs=require('fs'),path=require('path');const P=path.join(__dirname,'data.js
  for(const T of[d.standings,d.teamStats])if(T&&T[c]&&T[c][a]){T[c][b]=T[c][a];delete T[c][a]}
  for(const L of[d.matches,d.leagueResults,d.history])(L||[]).forEach(m=>{if(m.comp!==c)return;let ch=false;if(m.home===a){m.home=b;ch=true}if(m.away===a){m.away=b;ch=true}if(ch&&L===d.matches&&m.status!=='final'&&m.pred&&!m.pred.at)delete m.pred});
  if(d.escudos&&d.escudos[a]==='2686')delete d.escudos[a]}}
-const SL={"Serie A":"ita.1","Premier League":"eng.1","LaLiga":"esp.1","Liga MX":"mex.1","Bundesliga":"ger.1","División Profesional":"bol.1","Brasileirão":"bra.1","MLS":"usa.1","Copa Libertadores":"conmebol.libertadores","Ligue 1":"fra.1","Liga Portugal":"por.1","Liga Argentina":"arg.1","Champions League":"uefa.champions","Europa League":"uefa.europa","Conference League":"uefa.europa.conf","Copa Sudamericana":"conmebol.sudamericana","Liga Colombia":"col.1","Liga Chile":"chi.1","Liga Perú":"per.1","Liga Ecuador":"ecu.1","Liga Uruguay":"uru.1","Liga Paraguay":"par.1"};
+const SL={"Serie A":"ita.1","Premier League":"eng.1","LaLiga":"esp.1","Liga MX":"mex.1","Bundesliga":"ger.1","División Profesional":"bol.1","Copa Bolivia":"bol.copa","Brasileirão":"bra.1","MLS":"usa.1","Copa Libertadores":"conmebol.libertadores","Ligue 1":"fra.1","Liga Portugal":"por.1","Liga Argentina":"arg.1","Champions League":"uefa.champions","Europa League":"uefa.europa","Conference League":"uefa.europa.conf","Copa Sudamericana":"conmebol.sudamericana","Liga Colombia":"col.1","Liga Chile":"chi.1","Liga Perú":"per.1","Liga Ecuador":"ecu.1","Liga Uruguay":"uru.1","Liga Paraguay":"par.1"};
+// copas que se agregan aunque todavía no haya partidos suyos en la lista
+const SIEMPRE=new Set(["Copa Bolivia"]);
 const LEAGUE=new Set(["LaLiga","Premier League","Serie A","Bundesliga","Liga MX","División Profesional","Brasileirão","MLS","Ligue 1","Liga Portugal","Liga Argentina","Liga Colombia","Liga Chile","Liga Perú","Liga Ecuador","Liga Uruguay","Liga Paraguay","Champions League"]);
 const NOW=Date.now(),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00',bot=t=>{const x=new Date(t-4*3600e3).toISOString();return[x.slice(0,10),x.slice(11,16)]};
 const kick=m=>new Date(`${m.date}T${m.time||'00:00'}:00-04:00`).getTime();
@@ -43,7 +45,7 @@ const addSt=(c,h,a,sc)=>{const S=(d.standings||{})[c];if(!S||!S[h]||!S[a])return
  if(c==='División Profesional'&&H.hgp!=null){H.hgp++;H.hgf+=x;H.hga+=y;A.agp++;A.agf+=y;A.aga+=x}};
 const stDone=new Set();// las tablas se toman de FotMob con standings.js (no se suman a mano)
 // 4) partidos nuevos de hoy y los próximos 3 días
-const lim=NOW+3.2*864e5;for(const[c,L]of Object.entries(EV)){if(!(d.standings||{})[c]&&!d.matches.some(m=>m.comp===c))continue;for(const e of L){if(e.state!=='pre'||e.t<NOW-2*3600e3||e.t>lim)continue;if(/^TBD/i.test(e.h)||/^TBD/i.test(e.a))continue;if(/POSTPONED|CANCELED/.test(e.name))continue;
+const lim=NOW+3.2*864e5;for(const[c,L]of Object.entries(EV)){if(!(d.standings||{})[c]&&!d.matches.some(m=>m.comp===c)&&!SIEMPRE.has(c))continue;for(const e of L){if(e.state!=='pre'||e.t<NOW-2*3600e3||e.t>lim)continue;if(/^TBD/i.test(e.h)||/^TBD/i.test(e.a))continue;if(/POSTPONED|CANCELED/.test(e.name))continue;
  if(d.matches.some(m=>m.comp===c&&(String(m.espnId)===e.id||(Math.abs(kick(m)-e.t)<36*3600e3&&sim(m.home,e.h)+sim(m.away,e.a)>=1.2))))continue;
  const h=mapTeam(c,e.h)||e.h,a=mapTeam(c,e.a)||e.a,[bd,bt]=bot(e.t);d.matches.push({date:bd,time:bt,comp:c,home:h,away:a,status:'próximo',info:'',url:'',espnId:e.id});esc1(h,e.hid);esc1(a,e.aid);log.added.push(`${bd} ${bt} ${c}: ${h}-${a}`)}}
 // 5) quitar de la lista los terminados hace más de 4 días (ya están en history si tenían pronóstico)
