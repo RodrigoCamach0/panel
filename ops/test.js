@@ -92,7 +92,11 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t("aprendizajes: con goles siempre por encima, el ajuste pasa el control",V1["comp:Liga A"].u===11&&V1["comp:Liga A"].gain>0);
  const V2=new Function("histList","lgMatchF",src+";return alValid()")(()=>mkE(["3-0","0-0","0-3","1-1","2-0","0-1","0-0","1-2","1-0","0-0","2-1","0-1"],"Liga B"),()=>new Set());
  t("aprendizajes: sin desvío real, el ajuste no pasa el control",!(V2["comp:Liga B"].gain>0));}
-{const data={teamStats:{src:"x","Serie A":{Napoli:{corners:6},Roma:{corners:4}},"Ligue 1":{PSG:{corners:8}}}};const B=new Function("data",grab("tsLigas")+grab("tsGen")+grab("tsTeam")+grab("baseStats")+";return baseStats")(data);
+{const data={teamStats:{src:"x","Serie A":{Napoli:{corners:6},Roma:{corners:4}},"Ligue 1":{PSG:{corners:8}}}};const B=new Function("data",grab("tsLigas")+grab("tsGen")+grab("tsMix")+grab("tsTeam")+grab("baseStats")+";return baseStats")(data);
  const r1=B({comp:"Champions League",home:"Napoli",away:"PSG"});t("promedios: en copa usa la liga local de cada equipo",r1.ph.corners===6*1.05&&r1.pa.corners===8*.95&&r1.tsSrc.join()==="dom,dom");
  const r2=B({comp:"Champions League",home:"Viking",away:"Roma"});t("promedios: equipo sin liga usa el promedio general",Math.abs(r2.ph.corners-6*1.05)<1e-9&&r2.tsSrc[0]==="gen");}
+{const data={teamStats:{"Serie A":{Napoli:{corners:6}}},teamRecent:{Napoli:{n:5,corners:8},Viking:{n:5,corners:7}}};const B=new Function("data",grab("tsLigas")+grab("tsGen")+grab("tsMix")+grab("tsTeam")+grab("baseStats")+";return baseStats")(data);
+ const r=B({comp:"Champions League",home:"Napoli",away:"Viking"});t("últimos 5: mitad temporada y mitad últimos 5",Math.abs(r.ph.corners-7*1.05)<1e-9&&r.tsSrc[0]==="dom+rec");t("últimos 5: sin temporada usa solo los últimos 5",Math.abs(r.pa.corners-7*.95)<1e-9&&r.tsSrc[1]==="rec");
+ const{promedio}=require("./recientes.js"),p=promedio([{corners:4,shots:10},{corners:6},{corners:8},{}]);t("últimos 5: el promedio salta los partidos sin dato",p.n===4&&p.corners===6&&p.shots===undefined);
+ const P=require("./premium.js"),D={teamStats:{"Serie A":{Napoli:{corners:6}}},teamRecent:{Napoli:{n:5,corners:8}}},b=P.bundle({comp:"Champions League",home:"Napoli",away:"Viking"},D);t("plus: en copa manda la liga local, los últimos 5 y el promedio general",b.ts.Napoli.liga==="Serie A"&&b.tr.Napoli.corners===8&&b.tsg.corners===6&&!P.strip(D).teamRecent);}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
