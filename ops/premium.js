@@ -5,12 +5,16 @@
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const key=m=>`${m.date}|${m.home}|${m.away}`;
 function pick(obj,name){if(!obj)return undefined;if(obj[name]!==undefined)return obj[name];const n=norm(name);for(const k of Object.keys(obj))if(norm(k)===n)return obj[k];return undefined}
-function bundle(m,D){const ts=(D.teamStats||{})[m.comp]||null,tf=D.teamForm||null,b={};
+function tsLiga(D,t){const A=D.teamStats||{};for(const c of Object.keys(A)){const L=A[c];if(L&&typeof L==="object"&&!Array.isArray(L)){const v=pick(L,t);if(v&&typeof v==="object")return Object.assign({},v,{liga:c})}}return undefined}
+function tsGen(D){const sum={},n={};Object.values(D.teamStats||{}).forEach(L=>{if(L&&typeof L==="object"&&!Array.isArray(L))Object.values(L).forEach(t=>{if(t&&typeof t==="object")["shots","onTarget","corners","fouls","cards"].forEach(k=>{if(t[k]!=null&&isFinite(+t[k])){sum[k]=(sum[k]||0)+ +t[k];n[k]=(n[k]||0)+1}})})});const o={};for(const k in sum)o[k]=Math.round(sum[k]/n[k]*100)/100;return Object.keys(o).length?o:null}
+function bundle(m,D){const ts=(D.teamStats||{})[m.comp]||null,tf=D.teamForm||null,tr=D.teamRecent||null,b={};
  if(m.pred)b.pred=m.pred;if(m.script)b.script=m.script;if(m.lineups)b.lineups=m.lineups;if(m.h2h&&m.h2h.length)b.h2h=m.h2h;
- const th=pick(ts,m.home),ta=pick(ts,m.away);if(th||ta)b.ts={[m.home]:th||null,[m.away]:ta||null};
+ const th=pick(ts,m.home)||tsLiga(D,m.home),ta=pick(ts,m.away)||tsLiga(D,m.away);if(!th||!ta){const g=tsGen(D);if(g)b.tsg=g}
+ const rh=pick(tr,m.home),ra=pick(tr,m.away);if(rh||ra)b.tr={[m.home]:rh||null,[m.away]:ra||null};
+ if(th||ta)b.ts={[m.home]:th||null,[m.away]:ta||null};
  const fh=pick(tf,m.home),fa=pick(tf,m.away);if(fh||fa)b.tf={[m.home]:fh||null,[m.away]:fa||null};
  return Object.keys(b).length?b:null}
 // los partidos terminados conservan el pronóstico completo: ya no se vende y hace falta para calificarlos (ACERTADA / FALLADA) igual para todos
 function strip(D){for(const m of D.matches||[]){if(m.pred&&m.status!=="final"){const p=m.pred;m.pred={H:p.H,D:p.D,A:p.A}}delete m.script}
- delete D.teamStats;D.premium=true;return D}
+ delete D.teamStats;delete D.teamRecent;D.premium=true;return D}
 module.exports={bundle,strip,key};
