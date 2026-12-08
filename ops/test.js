@@ -92,4 +92,7 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t("aprendizajes: con goles siempre por encima, el ajuste pasa el control",V1["comp:Liga A"].u===11&&V1["comp:Liga A"].gain>0);
  const V2=new Function("histList","lgMatchF",src+";return alValid()")(()=>mkE(["3-0","0-0","0-3","1-1","2-0","0-1","0-0","1-2","1-0","0-0","2-1","0-1"],"Liga B"),()=>new Set());
  t("aprendizajes: sin desvío real, el ajuste no pasa el control",!(V2["comp:Liga B"].gain>0));}
+{const data={teamStats:{src:"x","Serie A":{Napoli:{corners:6},Roma:{corners:4}},"Ligue 1":{PSG:{corners:8}}}};const B=new Function("data",grab("tsLigas")+grab("tsGen")+grab("tsTeam")+grab("baseStats")+";return baseStats")(data);
+ const r1=B({comp:"Champions League",home:"Napoli",away:"PSG"});t("promedios: en copa usa la liga local de cada equipo",r1.ph.corners===6*1.05&&r1.pa.corners===8*.95&&r1.tsSrc.join()==="dom,dom");
+ const r2=B({comp:"Champions League",home:"Viking",away:"Roma"});t("promedios: equipo sin liga usa el promedio general",Math.abs(r2.ph.corners-6*1.05)<1e-9&&r2.tsSrc[0]==="gen");}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
