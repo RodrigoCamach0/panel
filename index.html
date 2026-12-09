@@ -3105,6 +3105,7 @@ const chP=x=>Math.round(x*100)+" %",chF=x=>String(Math.round(x*100)/100).replace
 const chLvl=p=>p>=0.75?"muy probable":p>=0.6?"probable":p>=0.475&&p<0.525?"parejo, cerca del 50/50":p>=0.5?"algo más probable que no":p>=0.4?"algo menos probable que no":p>=0.25?"poco probable":"muy poco probable";
 function chTeam(q,t){const n=chN(t);if(q.includes(n))return true;const W=n.split(/[^a-z0-9]+/).filter(x=>x.length>=4&&!/^(club|real|deportivo|atletico|sporting|united|city|union|clube)$/.test(x)),Q=q.split(/[^a-z0-9]+/).filter(x=>x.length>=4);
 const ed=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]};
+const AC=(t.match(/\b[A-Z0-9]{3,4}\b/g)||[]).map(x=>x.toLowerCase()),QA=q.split(/[^a-z0-9]+/);if(AC.some(x=>QA.includes(x)))return true;
 return W.some(w=>Q.some(x=>x===w||(x.length>=4&&w.startsWith(x))||(w.length>=5&&ed(w,x)<=1)))}
 // modelo del partido: los mismos goles esperados que el recuadro y la tabla (con aprendizajes); congelado si ya empezó o terminó
 function chModel(m){const done=m.status==="final",sc=pjScore(m),live=!done&&isLive(m)&&!!sc;let lh,la,R0=null,src;
@@ -3145,6 +3146,7 @@ const under=/\b(menos|under|por debajo|debajo|bajo|maximo|como mucho|hasta|no ma
 let mm=q.match(/(\d+)\.5/);if(mm){f.k=+mm[1];const pre=q.slice(0,q.indexOf(mm[0])).trim().split(" ").slice(-3).join(" ");f.dir=/menos|under|debajo|maximo|hasta|bajo/.test(pre)?"under":/mas|over|\+|arriba|encima|supera/.test(pre)?"over":under&&!over?"under":"over"}
 else{const L=q.match(/\b(al menos|minimo|como minimo|por lo menos|mas de|mas que|arriba de|encima de|superan? (los |las |a )?|pasan? (de|los|las)|\+|menos de|menos que|maximo|como mucho|hasta|no mas de|no pasan? de)\s*(\d+)\b/);
 if(L){const n=+L[L.length-1];if(/al menos|minimo|por lo menos/.test(L[1])){f.k=Math.max(0,n-1);f.dir="over"}else if(/mas de|mas que|arriba|encima|supera|pasa|\+/.test(L[1])&&!/no mas de|no pasa/.test(L[1])){f.k=n;f.dir="over"}else if(/menos de|menos que/.test(L[1])){f.k=Math.max(0,n-1);f.dir="under"}else{f.k=n;f.dir="under"}}
+else if(!under&&/\b[0-9]{1,2} gol(es)?\b/.test(q)){const n=+q.match(/\b([0-9]{1,2}) gol(es)?\b/)[1];if(n===0){f.k=0;f.dir="under"}else{f.k=n-1;f.dir="over"}}
 else if(under)f.dir="under";else if(/\b(y )?(si es )?mas\b|\bover\b/.test(q)&&!/mas probable|lo mas|que mas/.test(q))f.dir="over"}
 if(f.stat==="goals"&&/en 0\b|valla invicta|arco en 0|no (le )?(hacen|meten|marcan) (1 )?gol|sin recibir/.test(q)){f.zero=true}
 if(/\bno marca|\bno anota|\bno mete|\bno convierte|sin marcar/.test(q)&&f.stat==="goals"){f.k=0;f.dir="under"}

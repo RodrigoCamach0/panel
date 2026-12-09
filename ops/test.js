@@ -69,6 +69,9 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  const m={home:'Local',away:'Visita'},f1=X.chParse(' 2.5 corners en el primer tiempo ',m),f2=X.chParse(' y en el segundo tiempo ',m);
  t('chat: entiende córners del primer tiempo con su línea',f1.stat==='corners'&&f1.half===1&&f1.k===2&&f1.dir==='over');
  t('chat: entiende el segundo tiempo',f2.half===2);
+ const f3=X.chParse(' 1 gol de psv ',m),f4=X.chParse(' 2 goles ',m),TM=new Function('chN',g('chTeam')+';return chTeam')(s=>s.normalize('NFD').replace(/[0300-036f]/g,'').toLowerCase());
+ t('chat: «1 gol» es al menos uno y «2 goles» al menos dos',f3.stat==='goals'&&f3.k===0&&f3.dir==='over'&&f4.k===1&&f4.dir==='over');
+ t('chat: reconoce equipos por su sigla (PSV)',TM(' 1 gol de psv ','PSV Eindhoven')&&!TM(' 1 gol de psv ','Atlético de Madrid'));
  t('chat: los dos tiempos suman el total',Math.abs(X.chHalfFr('corners',1)+X.chHalfFr('corners',2)-1)<1e-9);
  const H=X.chHalfM({lh:1.5,la:1},1),pAll=H.P(()=>true);t('chat: goles del primer tiempo, probabilidades que suman 1',Math.abs(pAll-1)<1e-6&&Math.abs(H.lh-.66)<1e-9);
  const b=X.chBar('El primero es de <b>A</b>: <b>70 %</b>. Se estima así.'),b2=X.chBar('Más: <b>42 %</b>, poco.<small>x</small>');t('chat: la barra va al final de la oración',/70 %<\/b>\.<span class="chbar">/.test(b)&&/<\/span> Se estima/.test(b)&&/poco\.<span class="chbar">/.test(b2))}
