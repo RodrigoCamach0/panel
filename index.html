@@ -1678,6 +1678,9 @@ return `<div class="${has?(r>=.8?"hi":r<=.2?"lo":""):""}"><b>${has?`${esc(n)}/${
 const u=safeUrl(m.srcUrl),pk="tr|"+mk(m);
 return `<details class="sx" data-pj="${esc(pk)}" open><summary><span class="lbl">Datos de las previas</span><span class="sl">${m.trends.length} dato${m.trends.length>1?"s":""}</span></summary><div class="sxb"><div class="tr">${rows}${m.src?`<span class="src">Fuente: ${u?`<a href="${esc(u)}">${esc(m.src)}</a>`:esc(m.src)}</span>`:""}</div></div></details>`;
 }
+// nivel de cada liga (Premier = 1): solo se usa cuando se cruzan equipos de ligas distintas (Champions, Libertadores…)
+function teamLgRate(games){const LGRATE={"Premier League":1,"LaLiga":.96,"Serie A":.93,"Bundesliga":.92,"Ligue 1":.87,"Liga Portugal":.82,"Eredivisie":.8,"Belgian Pro League":.76,"Süper Lig":.74,"1. Liga":.7,"Super League":.7,"Eliteserien":.66,"Série A":.84,"Brasileirão":.84,"Liga Profesional":.8,"Liga Argentina":.8,"Liga MX":.76,"Major League Soccer":.74,"MLS":.74,"Primera A":.68,"Liga Colombia":.68,"Liga AUF Uruguaya":.68,"Liga Uruguay":.68,"Primera División":.7,"Liga Chile":.66,"Liga 1":.62,"Liga Perú":.62,"Liga Ecuador":.64,"Division Profesional":.6,"División Profesional":.6,"Liga Paraguay":.62};const c={};(games||[]).forEach(x=>{if(LGRATE[x.comp]!=null)c[x.comp]=(c[x.comp]||0)+1});const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k?LGRATE[k]:.8}
+function isIntl(c){return /Champions|Europa League|Conference|Libertadores|Sudamericana|Mundial de Clubes|Club World|Cup Group Stage/i.test(c||"")}
 function rating(m){
 const ST=(data.standings||{})[m.comp]||null,cl=x=>Math.min(2.5,Math.max(0.4,x)),LC={};
 const lgAvg=c=>{if(LC[c]!=null)return LC[c];const S=(data.standings||{})[c];let v=null;if(S&&c!=="srcUrls"){let gf=0,gp=0;Object.values(S).forEach(t=>{if(t&&t.gp){gf+=t.gf;gp+=t.gp}});if(gp)v=gf/gp}
@@ -1686,9 +1689,10 @@ const mix=(a,b)=>a!=null&&!isNaN(a)?0.6*a+0.4*b:b;
 // fuerza de cualquier equipo, relativa a la media de su liga (si está en alguna de nuestras tablas) o por su forma reciente
 const strength=t=>{const e=(STIDX[tk(t)]||[])[0];if(e){const[c,s]=e,L=lgAvg(c);return{att:mix(s.xg,s.gf)/s.gp/L,def:mix(s.xga,s.ga)/s.gp/L}}
 const g=(FORMA[tk(t)]||[]).slice(0,8);if(g.length>=4)return{att:g.reduce((s,x)=>s+x.gf,0)/g.length/1.35,def:g.reduce((s,x)=>s+x.ga,0)/g.length/1.35};return{att:1,def:1}};
-const st=t=>{const g=(FORMA[tk(t)]||[]).filter(x=>x.date<m.date).slice(0,5),n=g.length,s=ST&&ST[t]&&ST[t].gp?ST[t]:null;
+const INTL=isIntl(m.comp);
+const st=t=>{const g=(FORMA[tk(t)]||[]).filter(x=>x.date<m.date).slice(0,5),n=g.length,s=ST&&ST[t]&&ST[t].gp?ST[t]:null,lr=INTL?teamLgRate(FORMA[tk(t)]):1,fq=x=>INTL&&!isIntl(x.comp)?lr:1;
 if(n<3&&!s)return null;const Ls=s?lgAvg(m.comp):null;
-const ra=n?g.reduce((a,x)=>a+x.gf/(lgAvg(x.comp)*cl(strength(x.opp).def)),0)/n:1,rd=n?g.reduce((a,x)=>a+x.ga/(lgAvg(x.comp)*cl(strength(x.opp).att)),0)/n:1;
+const ra=n?g.reduce((a,x)=>a+fq(x)*x.gf/(lgAvg(x.comp)*cl(strength(x.opp).def)),0)/n:1,rd=n?g.reduce((a,x)=>a+x.ga/(fq(x)*lgAvg(x.comp)*cl(strength(x.opp).att)),0)/n:1;
 const pa=s?mix(s.xg,s.gf)/s.gp/Ls:1,pd=s?mix(s.xga,s.ga)/s.gp/Ls:1,W=s?10:2;
 return{att:Math.max(.3,(n*ra+W*pa)/(n+W)),def:Math.max(.3,(n*rd+W*pd)/(n+W)),n,season:!!s,ra,rd,pa,pd,g}};
 const H=st(m.home),A=st(m.away);if(!H||!A)return null;

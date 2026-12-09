@@ -9,7 +9,7 @@ const html=fs.readFileSync(HTML,'utf8');
 const grab=n=>{const i=html.indexOf('function '+n+'(');if(i<0)throw new Error('falta '+n);let d=0,j=html.indexOf('{',i);for(let k=j;k<html.length;k++){if(html[k]=='{')d++;else if(html[k]=='}'){d--;if(!d)return html.slice(i,k+1)}}};
 global.data=JSON.parse(fs.readFileSync(DATA,'utf8'));
 const f5=(()=>{const a=html.indexOf('/*F5*/'),b=html.indexOf('/*/F5*/');return a>=0&&b>a?html.slice(a+6,b).replace(/const/g,'var').replace(/let/g,'var'):''})();
-eval('var FORM={},GAPC=new Map();'+f5+grab('last3')+grab('buildForm')+grab('rating')+grab('poisson')+';global.buildForm=buildForm;global.rating=rating;global.poisson=poisson');
+eval('var FORM={},GAPC=new Map();'+f5+grab('last3')+grab('buildForm')+grab('teamLgRate')+grab('isIntl')+grab('rating')+grab('poisson')+';global.buildForm=buildForm;global.rating=rating;global.poisson=poisson');
 buildForm();
 // variable de mayor probabilidad: la misma función de la página, así lo que se califica es lo que se mostró
 const tvA=html.indexOf("// ---- Variable de mayor probabilidad ampliada"),tvB=html.indexOf("// variable anterior",tvA),pjmI=html.indexOf("const PJM="),pjmE=html.indexOf("\n",pjmI);
