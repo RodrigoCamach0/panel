@@ -1553,7 +1553,7 @@ const by={};next.forEach(m=>(by[m.date]=by[m.date]||[]).push(m));
 const sec=(id,t,n,body)=>`<section class="fxs fxs-${id}"><h3 class="fxh">${t} <span>${n}</span></h3>${body}</section>`;
 const empty=t=>`<div class="empty emx"><p>${ui.fav&&!favs.size?"Todavía no marcaste equipos. Tocá el nombre de un equipo para agregarlo.":ui.gap?"Ningún partido de estos filtros tiene un desnivel marcado.":t}</p>${ui.day!=="Todos"||ui.comp!=="Todas"||ui.q||ui.fav||ui.gap?`<button type="button" class="more" data-clrf>Quitar los filtros y ver todo</button>`:""}</div>`;
 const nextB=next.length?`<p class="src fxn">Ordenados por hora de inicio (hora de ${esc(tzName(TZ))}).</p>`+Object.keys(by).map(d=>`<div class="day"><h4 class="fxd">${esc(dayLabel(d))}</h4>${by[d].map(lzRow(dirRow)).join("")}</div>`).join(""):empty("No quedan partidos por empezar con estos filtros.");
-const liveB=live.length?`<p class="src fxn"><button type="button" class="more bigb" data-big>Pantalla grande</button> Tocá un partido para ver sus estadísticas y el análisis. ${live.every(m=>m.espn)?"Marcadores directo de ESPN; se renuevan solos cada minuto con la página abierta.":live.some(m=>m.espn)?"Los que dicen «ESPN en vivo» se renuevan cada minuto; los demás muestran el marcador de la última versión publicada.":"Marcador de la última versión publicada (sin conexión con ESPN)."}</p><div class="mcl">${live.map(lzRow(rowC,1)).join("")}</div>`:empty("No hay partidos en juego con estos filtros.");
+const liveB=live.length?`<p class="src fxn"><button type="button" class="more bigb" data-big>Pantalla grande</button> Tocá un partido para ver sus estadísticas y el análisis. ${live.every(m=>m.espn)?"Marcadores directo de ESPN; se renuevan solos cada 20 segundos con la página abierta.":live.some(m=>m.espn)?"Los que dicen «ESPN en vivo» se renuevan cada 20 segundos; los demás muestran el marcador de la última versión publicada.":"Marcador de la última versión publicada (sin conexión con ESPN)."}</p><div class="mcl">${live.map(lzRow(rowC,1)).join("")}</div>`:empty("No hay partidos en juego con estos filtros.");
 const doneB=done.length?`<div class="mcl">${done.map(lzRow(rowC,1)).join("")}</div>`:empty("Todavía no hay partidos finalizados con estos filtros.");
 const body=ui.tab==="next"?nextB:ui.tab==="live"?liveB:ui.tab==="done"?doneB:
  (live.length?sec("live",'<i class="ldot"></i>En vivo',live.length,liveB):"")+sec("next","Por empezar",next.length,nextB)+(done.length?sec("done","Finalizados",done.length,doneB):"");
@@ -4058,11 +4058,11 @@ store.set("panel-ui",ui);render();
 $("q").value=ui.q||"";
 $("q").addEventListener("input",e=>{ui.q=e.target.value.trim().toLowerCase();store.set("panel-ui",ui);fixtures();news();results()});
 document.addEventListener("change",e=>{const s=e.target;if(s&&s.dataset&&s.dataset.mark!=null){if(s.value)MARKS[s.dataset.mark]=s.value;else delete MARKS[s.dataset.mark];store.set("panel-marks",MARKS);fixtures()}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)load(false)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){load(false);if(data&&Date.now()-LASTAUTO>15e3)autoCycle(false)}});
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details[data-pj]")){d.open?openPj.add(d.dataset.pj):openPj.delete(d.dataset.pj)}},true);
 shotUI();
 load(false);
-const poll=setInterval(()=>{if(document.hidden||!data)return;const iv=+store.get("panel-int",1);if(iv>0&&Date.now()-LASTAUTO>=iv*60e3-2000){load(false);autoCycle(false)}},30000);
+const poll=setInterval(()=>{if(document.hidden||!data)return;const iv=+store.get("panel-int",1),vivo=(data.matches||[]).some(isLive),cada=vivo&&iv>0?20e3:iv*60e3;if(iv>0&&Date.now()-LASTAUTO>=cada-2000){if(!vivo||Date.now()-LASTAUTO>=iv*60e3-2000)load(false);autoCycle(false)}},10000);
 const espnFirst=setInterval(()=>{if(data){clearInterval(espnFirst);altUI();discUI();if(altKey())altStatus();autoCycle(false)}},500);setInterval(()=>{if(data)freshness()},5000);
 }
 </script>
