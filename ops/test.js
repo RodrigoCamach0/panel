@@ -71,6 +71,8 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('chat: entiende el segundo tiempo',f2.half===2);
  const f3=X.chParse(' 1 gol de psv ',m),f4=X.chParse(' 2 goles ',m),TM=new Function('chN',g('chTeam')+';return chTeam')(s=>s.normalize('NFD').replace(/[0300-036f]/g,'').toLowerCase());
  t('chat: «1 gol» es al menos uno y «2 goles» al menos dos',f3.stat==='goals'&&f3.k===0&&f3.dir==='over'&&f4.k===1&&f4.dir==='over');
+ const TS=(q,t)=>new RegExp('(^| )'+t+'( |$)').test(q),Y=new Function('chTeam','esc',g('chParse')+';return chParse')(TS,s=>s),c1=Y(' visita se mete hace corners ',m),c2=Y(' cuantos corners recibe local ',m);
+ t('chat: «se deja hacer córners» es lo que concede (córners del rival)',c1.stat==='corners'&&c1.side==='H'&&c1.conc&&c2.side==='A');
  t('chat: reconoce equipos por su sigla (PSV)',TM(' 1 gol de psv ','PSV Eindhoven')&&!TM(' 1 gol de psv ','Atlético de Madrid'));
  t('chat: los dos tiempos suman el total',Math.abs(X.chHalfFr('corners',1)+X.chHalfFr('corners',2)-1)<1e-9);
  const H=X.chHalfM({lh:1.5,la:1},1),pAll=H.P(()=>true);t('chat: goles del primer tiempo, probabilidades que suman 1',Math.abs(pAll-1)<1e-6&&Math.abs(H.lh-.66)<1e-9);
