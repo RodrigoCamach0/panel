@@ -2451,6 +2451,7 @@ document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.targ
 const PL={plan:null,cache:{},uid:null,precio:{mes_usd:4.99,pro_usd:9.99,anio_usd:39.99,prueba_dias:7,gratis_dia:3},tasaAdm:null,busy:false,msg:"",paso:"",planSel:"pro_mes",monto:null,modo:""};
 const plOn=()=>!!(data&&data.premium);
 const plRpc=(n,b)=>window.__sbrpc?window.__sbrpc(n,b||{}):Promise.resolve({status:0,j:{}});
+async function plDisp(){let d="";try{d=localStorage.getItem("xg-disp")||"";if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem("xg-disp",d)}}catch(e){}let hu="";try{let cv="";try{const c=document.createElement("canvas");c.width=220;c.height=40;const x=c.getContext("2d");x.textBaseline="top";x.font="16px Arial";x.fillStyle="#C6FF3D";x.fillRect(2,2,60,20);x.fillStyle="#2a1458";x.fillText("xGol+ ⚽ 1,5",4,8);cv=c.toDataURL()}catch(e){}const n=navigator,sc=screen,t=[n.userAgent,n.language,(n.languages||[]).join(","),sc.width+"x"+sc.height+"x"+sc.colorDepth,window.devicePixelRatio,Intl.DateTimeFormat().resolvedOptions().timeZone,n.hardwareConcurrency,n.platform,cv].join("|");const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));hu=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("").slice(0,40)}catch(e){}return {p_disp:d||null,p_huella:hu||null}}
 const plSes=()=>window.__sbses?window.__sbses():null;
 const plCuentas=()=>{const b=$("acctb");return !!b&&!b.hidden};
 const plEsc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
@@ -2685,8 +2686,8 @@ document.addEventListener("click",async e=>{const t=e.target&&e.target.closest&&
  if(t.matches("[data-plqr]")){const ci=$("plcod");if(ci&&ci.value.trim()&&!(PL.ref&&PL.ref.codigo)&&!await plCodAp(ci.value))return;PL.paso="yape";PL.msg="";plDraw();return}
  if(t.matches("[data-plback]")){PL.paso=PL.paso==="yape"?"confirmar":"";PL.msg="";plDraw();return}
  if(t.matches("[data-plcp]")){try{await navigator.clipboard.writeText(t.dataset.plcp);t.textContent="Copiado"}catch(x){t.textContent="Copialo a mano"}return}
- if(t.matches("[data-pltry]")){if(!plSes()){plCuenta("crear");return}PL.busy=true;if($("pld")&&$("pld").open)plDraw();const r=await plRpc("iniciar_prueba");PL.busy=false;
-  if(r.status===200&&r.j){PL.plan=r.j;plPaint();tst(`Listo: tenés Plus hasta el ${plFecha(r.j.vence)}.`);const v=await plRpc("ver_analisis",{});if(v.status===200&&v.j)plMerge(v.j.d)}else{PL.msg=(r.j&&r.j.message)||"No se pudo empezar la prueba.";tst(PL.msg)}if($("pld")&&$("pld").open)plDraw();return}
+ if(t.matches("[data-pltry]")){if(!plSes()){plCuenta("crear");return}PL.busy=true;if($("pld")&&$("pld").open)plDraw();let r=await plRpc("iniciar_prueba",await plDisp());if(r.status===404)r=await plRpc("iniciar_prueba");PL.busy=false;
+  if(r.status===200&&r.j){PL.plan=r.j;plPaint();tst(`Listo: tenés Pro hasta el ${plFecha(r.j.vence)}.`);const v=await plRpc("ver_analisis",{});if(v.status===200&&v.j)plMerge(v.j.d)}else{PL.msg=(r.j&&r.j.message)||"No se pudo empezar la prueba.";tst(PL.msg)}if($("pld")&&$("pld").open)plDraw();return}
  if(t.matches("[data-plv]")){const k=t.dataset.plv;t.disabled=true;t.textContent="Cargando…";const r=await plRpc("ver_analisis",{ks:[k]});
   if(r.status===200&&r.j){if(PL.plan){PL.plan.usados=r.j.usados;PL.plan.limite=r.j.limite}if(!plMerge(r.j.d)){try{fixtures()}catch(x){}tst(r.j.sin_cupo?"Ya usaste tus análisis gratis de hoy.":"Este partido todavía no tiene análisis completo.")}}
   else{tst((r.j&&r.j.message)||"No se pudo cargar el análisis. Probá de nuevo.");try{fixtures()}catch(x){}}return}
