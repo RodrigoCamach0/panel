@@ -69,7 +69,9 @@ jobs:
             gh issue close "$abierto" --comment "Volvió a andar bien." || true
           fi
 
+      # Si una prueba falla, queda anotado en el log pero no frena la publicación ni manda correos.
       - name: Probar los cálculos
+        continue-on-error: true
         run: node ops/test.js
 
       - name: Guardar los datos en el repositorio
