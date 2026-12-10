@@ -55,6 +55,8 @@ data.history=data.history||[];const hk=h=>`${h.date}|${h.home}|${h.away}`,have=n
 (data.matches||[]).forEach(m=>{if(m.status!=='final'||!m.pred||!/^\d+-\d+$/.test(m.score||''))return;const k=hk(m),e=have.get(k);
  if(!e){const n={date:m.date,time:m.time,comp:m.comp,home:m.home,away:m.away,score:m.score,pred:m.pred,review:m.review||null};if(m.stats&&m.stats.home)n.stats={home:m.stats.home,away:m.stats.away};data.history.unshift(n);have.set(k,n);arch++}
  else{if(e.score!==m.score){e.score=m.score;upd++}if(m.review&&JSON.stringify(m.review)!==JSON.stringify(e.review)){e.review=m.review;upd++}}});
+// correcciones: lo que la página mostró antes del partido cuando el robot no lo congeló (registro del navegador)
+{let CO={};try{CO=require('./correcciones-tv.js')}catch(e){}const apl=x=>{const c=CO[`${x.date}|${x.home}|${x.away}`];if(c&&x.pred&&(!x.pred.tv||x.pred.tv.re)&&(!x.pred.tv||x.pred.tv.l!==c.l||x.pred.tv.re!=='navegador')){x.pred.tv={k:c.k,l:c.l,p:c.p,re:'navegador'};upd++}};(data.matches||[]).forEach(apl);(data.history||[]).forEach(apl)}
 data.history.forEach(h=>{if(h.pred&&!h.pred.tv&&!h.pred.late&&h.pred.lh!=null&&now-kick(h)<=10*864e5){const mm=(data.matches||[]).find(x=>hk(x)===hk(h));if(mm&&mm.pred&&mm.pred.tv){h.pred.tv=mm.pred.tv;upd++;return}let R=null;try{R=rating(h)}catch(e){}const tv=tvOf(h,h.pred.lh,h.pred.la,R);if(tv){h.pred.tv=Object.assign(tv,{re:true});upd++}}});
 data.history.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));data.history=data.history.slice(0,300);
 if(frozen||late||arch||upd){fs.writeFileSync(DATA,JSON.stringify(data,null,1))}
