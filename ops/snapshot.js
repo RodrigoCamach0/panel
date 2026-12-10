@@ -13,7 +13,7 @@ eval('var FORM={},GAPC=new Map();'+f5+grab('last3')+grab('buildForm')+grab('team
 buildForm();
 // variable de mayor probabilidad: la misma función de la página, así lo que se califica es lo que se mostró
 const tvA=html.indexOf("// ---- Variable de mayor probabilidad ampliada"),tvB=html.indexOf("// variable anterior",tvA),pjmI=html.indexOf("const PJM="),pjmE=html.indexOf("\n",pjmI);
-eval((html.slice(pjmI,pjmE)+html.slice(tvA,tvB)).replace(/\bconst /g,"var ").replace(/\blet /g,"var ")+grab("baseStats")+grab("statCal")+grab("cardsCtx")+grab("lgMatchF")+grab("tvExt")+";global.topVar=topVar;global.tvExt=tvExt");
+eval((html.slice(pjmI,pjmE)+html.slice(tvA,tvB)).replace(/\bconst /g,"var ").replace(/\blet /g,"var ")+grab("baseStats")+grab("statCal")+grab("cardsCtx")+grab("lgMatchF")+grab("tvExt")+grab("tsMix")+grab("tsTeam")+grab("tsLigas")+grab("tsGen")+";global.topVar=topVar;global.tvExt=tvExt");
 const pjNum=v=>v!=null&&v!==''&&!isNaN(+v);
 const kick=m=>new Date(`${m.date}T${m.time||'00:00'}:00-04:00`).getTime();
 const now=Date.now(),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00';
