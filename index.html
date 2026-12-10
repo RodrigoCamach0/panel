@@ -2502,6 +2502,7 @@ async function plLoad(force){const s=plSes();const uid=s?s.uid:null;if(!force&&u
  if(!uid){PL.plan=null;plPaint();try{if(plOn())fixtures()}catch(e){}return}
  const r=await plRpc("mi_plan");PL.plan=r.status===200&&r.j&&r.j.sesion!==false?r.j:null;plPaint();plRef();try{plWelCheck()}catch(e){}
  const pend=plStore.get("pl-pend");if(pend&&PL.plan&&!PL.plan.plus){plStore.set("pl-pend",null);PL.planSel=pend;plOpen("confirmar")}
+ if(plStore.get("pl-try")&&PL.plan){plStore.set("pl-try",null);if(!PL.plan.plus&&PL.plan.prueba_disponible){let r=await plRpc("iniciar_prueba",await plDisp());if(r.status===404)r=await plRpc("iniciar_prueba");if(r.status===200&&r.j){PL.plan=r.j;plPaint();tst(`Listo: tenés Pro gratis hasta el ${plFecha(r.j.vence)}.`);try{anEv("prueba: automática")}catch(e){}try{plWelCheck()}catch(e){}}}}
  if(PL.plan&&plOn()){const v=await plRpc("ver_analisis",{});if(v.status===200&&v.j&&v.j.d){if(!plMerge(v.j.d))try{fixtures()}catch(e){}}}}
 // bienvenida cuando el plan sube (pago aprobado o prueba activada): se muestra una vez, en el momento o en la próxima visita
 function plWelCheck(){const p=PL.plan;if(!p||!PL.uid)return;
@@ -2690,7 +2691,7 @@ document.addEventListener("click",async e=>{const t=e.target&&e.target.closest&&
  if(t.matches("[data-plclose]")){const d=t.closest("dialog");if(d)d.close();return}
  if(t.matches("[data-plans]")){plOpen();return}
  if(t.matches("[data-plin]")){if(PL.paso)plStore.set("pl-pend",PL.planSel);plCuenta("entrar");return}
- if(t.matches("[data-plnew]")){if(PL.paso)plStore.set("pl-pend",PL.planSel);plCuenta("crear");return}
+ if(t.matches("[data-plnew]")){if(PL.paso)plStore.set("pl-pend",PL.planSel);else plStore.set("pl-try",1);plCuenta("crear");return}
  if(t.matches("[data-placct]")){plCuenta("");return}
  if(t.matches("[data-pladm]")){const d=$("pld");if(d&&d.open)d.close();plAdmDraw(t.getAttribute("data-pladm")||"");return}
  if(t.matches("[data-plbuy]")){PL.planSel=t.dataset.plbuy;const d=$("pld");if(d&&d.open&&!PL.paso){plDraw();return}plOpen("confirmar");return}
@@ -2698,7 +2699,7 @@ document.addEventListener("click",async e=>{const t=e.target&&e.target.closest&&
  if(t.matches("[data-plqr]")){const ci=$("plcod");if(ci&&ci.value.trim()&&!(PL.ref&&PL.ref.codigo)&&!await plCodAp(ci.value))return;PL.paso="yape";PL.msg="";plDraw();return}
  if(t.matches("[data-plback]")){PL.paso=PL.paso==="yape"?"confirmar":"";PL.msg="";plDraw();return}
  if(t.matches("[data-plcp]")){try{await navigator.clipboard.writeText(t.dataset.plcp);t.textContent="Copiado"}catch(x){t.textContent="Copialo a mano"}return}
- if(t.matches("[data-pltry]")){if(!plSes()){plCuenta("crear");return}PL.busy=true;if($("pld")&&$("pld").open)plDraw();let r=await plRpc("iniciar_prueba",await plDisp());if(r.status===404)r=await plRpc("iniciar_prueba");PL.busy=false;
+ if(t.matches("[data-pltry]")){if(!plSes()){plStore.set("pl-try",1);plCuenta("crear");return}PL.busy=true;if($("pld")&&$("pld").open)plDraw();let r=await plRpc("iniciar_prueba",await plDisp());if(r.status===404)r=await plRpc("iniciar_prueba");PL.busy=false;
   if(r.status===200&&r.j){PL.plan=r.j;plPaint();tst(`Listo: tenés Pro hasta el ${plFecha(r.j.vence)}.`);const v=await plRpc("ver_analisis",{});if(v.status===200&&v.j)plMerge(v.j.d)}else{PL.msg=(r.j&&r.j.message)||"No se pudo empezar la prueba.";tst(PL.msg)}if($("pld")&&$("pld").open)plDraw();return}
  if(t.matches("[data-plv]")){const k=t.dataset.plv;t.disabled=true;t.textContent="Cargando…";const r=await plRpc("ver_analisis",{ks:[k]});
   if(r.status===200&&r.j){if(PL.plan){PL.plan.usados=r.j.usados;PL.plan.limite=r.j.limite}if(!plMerge(r.j.d)){try{fixtures()}catch(x){}tst(r.j.sin_cupo?"Ya usaste tus análisis gratis de hoy.":"Este partido todavía no tiene análisis completo.")}}
@@ -3573,7 +3574,9 @@ document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.targ
 {const R1=render;render=function(){const r=R1.apply(this,arguments);try{heroUp()}catch(e){}return r}}
 /* compartir partidos */
 const SHU="https://xgolplus.pages.dev/";
-const shLink=k=>{let r="";try{const p=PL&&PL.plan;if(p&&p.rol==="afiliado"&&p.codigo)r="?ref="+encodeURIComponent(p.codigo)}catch(e){}return SHU+r+"#p="+encodeURIComponent(k)};
+// /hoy (enlace de la bio): abre directo en los partidos de hoy
+if(location.hash==="#hoy"){try{anEv("entrada: bio")}catch(e){}let n=0;const go=()=>{const f=document.getElementById("fx");if(f&&f.querySelector("[data-k]")){(f.closest("section")||f).scrollIntoView({block:"start"});if(++n<3)setTimeout(go,700);else history.replaceState(null,"",location.pathname+location.search)}else if(n++<40)setTimeout(go,250)};setTimeout(go,300)}
+const shLink=k=>{let r="";try{const p=PL&&PL.plan;if(p&&p.rol==="afiliado"&&p.codigo)r="?ref="+encodeURIComponent(p.codigo)}catch(e){}const q=String(k).split("|"),sl=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ñ/g,"n").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");return q.length===3?SHU+"partido/"+q[0]+"-"+sl(q[1])+"-vs-"+sl(q[2])+".html"+r:SHU+r+"#p="+encodeURIComponent(k)};
 function shToast(t){let e=document.querySelector(".shtoast");if(!e){e=document.createElement("div");e.className="shtoast";e.setAttribute("role","status");document.body.appendChild(e)}e.textContent=t;clearTimeout(e._t);e.hidden=false;e._t=setTimeout(()=>{e.hidden=true},2600)}
 function shInfo(a){const k=a.dataset.k,m=(data&&data.matches||[]).find(x=>mk(x)===k);if(!m)return null;const P=[...a.querySelectorAll(".exp>span:not(.sc):not(.mpx)")].slice(0,3).map(s=>({p:(s.querySelector("b")||{}).textContent||"",l:[...s.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim()}));
  const sc=a.querySelector(".exp .sc b"),mx=a.querySelector(".exp .mpx:not(.mpxl)");const top=mx?{p:(mx.querySelector("b")||{}).textContent||"",l:[...mx.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim()}:null;

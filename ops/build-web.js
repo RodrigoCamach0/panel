@@ -64,6 +64,10 @@ fs.writeFileSync(path.join(out,'_headers'),`/*
 /manifest.webmanifest
   Content-Type: application/manifest+json
 `);
+// ref.js: en las páginas por partido, el código de afiliado (?ref=) pasa al botón que abre el panel
+fs.writeFileSync(path.join(out,'ref.js'),`(function(){var r=new URLSearchParams(location.search).get("ref");if(!r)return;document.querySelectorAll("a[data-ref]").forEach(function(a){var u=a.getAttribute("href"),i=u.indexOf("#");a.setAttribute("href",(i<0?u:u.slice(0,i))+"?ref="+encodeURIComponent(r)+(i<0?"":u.slice(i)))})})();\n`);
+// /hoy: enlace corto para la bio de las redes, abre el panel directo en los partidos de hoy
+fs.mkdirSync(path.join(out,'hoy'),{recursive:true});fs.writeFileSync(path.join(out,'hoy','index.html'),`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Partidos de hoy · xGol+</title><meta http-equiv="refresh" content="0;url=../#hoy"><link rel="canonical" href="https://xgolplus.pages.dev/"></head><body><a href="../#hoy">Ver los partidos de hoy en xGol+</a></body></html>\n`);
 try{const r=require('./seo-pages.js')(root,out);console.log('páginas para Google: '+r.partidos+' partidos, '+r.ligas+' ligas')}catch(e){console.log('páginas para Google: '+e.message)}
 try{require('./make-icons.js')}catch(e){console.log('íconos: '+e.message)}
 // 7b) dirección propia: con SITE_URL (p. ej. https://xgol.pages.dev/) se cambian los enlaces a rodrigocamach0.github.io/panel en toda la web
