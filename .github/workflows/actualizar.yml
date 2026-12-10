@@ -8,6 +8,11 @@ on:
     - cron: "0 */3 * * *"
     - cron: "30 * * * *"
   workflow_dispatch:
+    inputs:
+      modo:
+        description: "rapida (la dispara el vigilante de previa.yml) o completa"
+        required: false
+        default: completa
 
 permissions:
   contents: write
@@ -43,7 +48,7 @@ jobs:
         id: datos
         run: |
           set +e
-          if [ "${{ github.event.schedule }}" = "30 * * * *" ]; then
+          if [ "${{ github.event.schedule }}" = "30 * * * *" ] || [ "${{ inputs.modo }}" = "rapida" ]; then
             node ops/run-all.js --rapida > robot.log 2>&1
           else
             node ops/run-all.js > robot.log 2>&1
