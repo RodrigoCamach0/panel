@@ -15,6 +15,11 @@ function bundle(m,D){const ts=(D.teamStats||{})[m.comp]||null,tf=D.teamForm||nul
  const fh=pick(tf,m.home),fa=pick(tf,m.away);if(fh||fa)b.tf={[m.home]:fh||null,[m.away]:fa||null};
  return Object.keys(b).length?b:null}
 // los partidos terminados conservan el pronóstico completo: ya no se vende y hace falta para calificarlos (ACERTADA / FALLADA) igual para todos
-function strip(D){for(const m of D.matches||[]){if(m.pred&&m.status!=="final"){const p=m.pred;m.pred={H:p.H,D:p.D,A:p.A}}delete m.script}
+// la jugada gratis del día: la mayor probabilidad más alta entre los partidos de hoy que no empezaron (si no hay, los de mañana). Es lo único del análisis que va a la web pública, a propósito: engancha al que llega desde las redes.
+function gratis(D,now){now=now||Date.now();const dia=t=>new Date(t-4*3600e3).toISOString().slice(0,10),hoy=dia(now),man=dia(now+864e5);
+ const kick=m=>Date.parse(m.date+'T'+(/^\d{1,2}:\d{2}$/.test(m.time||'')?m.time.padStart(5,'0'):'23:59')+':00-04:00');
+ const ok=(D.matches||[]).filter(m=>m.status!=='final'&&m.status!=='en juego'&&m.pred&&m.pred.tv&&m.pred.tv.p&&m.pred.tv.l&&kick(m)>now);
+ for(const d of [hoy,man]){const c=ok.filter(m=>m.date===d).sort((a,b)=>b.pred.tv.p-a.pred.tv.p)[0];if(c)return{k:key(c),tv:{k:c.pred.tv.k,l:c.pred.tv.l,p:c.pred.tv.p}}}return null}
+function strip(D){D.gratis=gratis(D);for(const m of D.matches||[]){if(m.pred&&m.status!=="final"){const p=m.pred;m.pred={H:p.H,D:p.D,A:p.A}}delete m.script}
  delete D.teamStats;delete D.teamRecent;D.premium=true;return D}
-module.exports={bundle,strip,key};
+module.exports={bundle,strip,key,gratis};

@@ -94,6 +94,13 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node ops/subir-analisis.js || true
 
+      - name: Avisos al teléfono antes del partido
+        continue-on-error: true
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: node ops/push.js || true
+
       - name: Armar la versión web
         env:
           # la web pública lleva solo lo gratis si la variable PREMIUM=1 y el análisis se subió bien en esta corrida

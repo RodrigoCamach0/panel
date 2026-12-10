@@ -28,7 +28,10 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('plus: la versión pública deja solo 1X2 y sin guion',JSON.stringify(S.matches[0].pred)==='{"H":0.5,"D":0.3,"A":0.2}'&&!S.matches[0].script);
  t('gratis: alineaciones y cara a cara quedan públicas',S.matches[0].lineups.xi===1&&S.matches[0].h2h.length===1);
  t('plus: la versión pública no lleva los promedios del modelo; la forma reciente es pública',!S.teamStats&&S.teamForm&&S.premium===true);
- {const F=P.strip({matches:[{status:'final',score:'2-1',pred:{H:.5,D:.3,A:.2,lh:1.4,B:.4}}]});t('plus: un partido terminado conserva el pronóstico completo para calificarlo',F.matches[0].pred.lh===1.4&&F.matches[0].pred.B===.4)}
+ {const W=require('./push.js'),c=require('crypto'),ua=c.createECDH('prime256v1');ua.generateKeys();const au=c.randomBytes(16).toString('base64url'),now=Date.parse('2026-12-10T21:00:00-04:00');
+ t('avisos: el mensaje cifrado lo abre el teléfono y solo entran los partidos de la próxima hora',W.decrypt(W.encrypt('Bolívar 62 %',ua.getPublicKey().toString('base64url'),au),ua,au)==='Bolívar 62 %'&&W.pendientes({matches:[{date:'2026-12-10',time:'22:00',home:'A',away:'B'},{date:'2026-12-10',time:'23:30',home:'C',away:'D'},{date:'2026-12-10',time:'21:02',home:'E',away:'F'},{date:'2026-12-10',time:'21:30',home:'G',away:'H',status:'en juego'}]},now).map(m=>m.home).join()==='A')}
+{const now=Date.parse('2026-12-10T15:00:00-04:00'),mk=(h,time,p,st)=>({date:'2026-12-10',time,home:h,away:'B',status:st||'',pred:{H:.5,D:.3,A:.2,tv:{k:'1',l:'Gana '+h,p}}}),G=P.gratis({matches:[mk('Ya','12:00',.95),mk('Vivo','16:00',.9,'en juego'),mk('Uno','18:00',.7),mk('Dos','21:00',.8)]},now),S2=P.strip({matches:[mk('Dos','21:00',.8)]});t('plus: la jugada gratis es la más alta de hoy que no empezó, y el partido igual pierde su análisis',G&&G.tv.l==='Gana Dos'&&G.k==='2026-12-10|Dos|B'&&!S2.matches[0].pred.tv)}
+{const F=P.strip({matches:[{status:'final',score:'2-1',pred:{H:.5,D:.3,A:.2,lh:1.4,B:.4}}]});t('plus: un partido terminado conserva el pronóstico completo para calificarlo',F.matches[0].pred.lh===1.4&&F.matches[0].pred.B===.4)}
  t('plus: la clave coincide con la del panel',P.key(D.matches[0])==='2026-12-03|Atlético|Otro')}
 // 6) Dólar paralelo: mediana de los mercados, sin ofertas raras
 {const Q=require('./dolar.js');
