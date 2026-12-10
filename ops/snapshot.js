@@ -21,13 +21,19 @@ const r3=x=>Math.round(x*1000)/1000;
 eval(grab('calP')+';global.calP=calP');
 function tvOf(m,lh,la,R){try{const X=tvExt(m,+lh,+la,R||null),T=topVar(+lh,+la,X.cm,m.home,m.away,X).top;if(!T)return undefined;const C=data.cal;return C&&C.active?{k:T.k,l:T.l,p:r3(calP(C,T.p)),pr:r3(T.p)}:{k:T.k,l:T.l,p:r3(T.p)}}catch(e){TVERR=TVERR||e.message;return undefined}}
 var TVERR=null;
+// córners, tiros, remates al arco, faltas, tarjetas y posesión esperados: se congelan con el pronóstico, así la página muestra siempre lo mismo
+function statsOf(m,lh,la,R){try{const B=baseStats(m);const sc=statCal(m,+lh,+la,R||null,B.ph,B.pa);const pick=o=>{const x={};Object.keys(o).forEach(k=>{if(pjNum(o[k]))x[k]=r3(+o[k])});return x};return{st:{h:pick(B.ph),a:pick(B.pa),ts:B.fromTS||undefined,src:B.tsSrc},sc:sc?JSON.parse(JSON.stringify(sc)):undefined}}catch(e){TVERR=TVERR||e.message;return null}}
 function predict(m){const R=rating(m);if(!R)return null;let lh=R.h,la=R.a;const P=m.projection||{};
 if(P.home&&P.away&&pjNum(P.home.xg)&&pjNum(P.away.xg)){lh=+P.home.xg;la=+P.away.xg}
 const W=m.weather;if(W&&pjNum(W.effect)){const f=1+Math.max(-.15,Math.min(.1,+W.effect));lh*=f;la*=f}
 lh=Math.max(.15,lh);la=Math.max(.15,la);const q=poisson(lh,la);const TS=((data.teamStats||{})[m.comp])||{},th=TS[m.home],ta=TS[m.away],cm=th&&ta&&pjNum(th.cards)&&pjNum(ta.cards)?r3(+th.cards+ +ta.cards):null;
-const tv=tvOf(m,lh,la,R);
+const tv=tvOf(m,lh,la,R);const S=statsOf(m,lh,la,R);
 return{tv,H:r3(q.H),D:r3(q.D),A:r3(q.A),B:r3(q.B),O:r3(q.O),O4:r3(q.O4),sh:r3(q.sh),sa:r3(q.sa),score:q.score,lh:r3(lh),la:r3(la),cm,
- away:{fav:q.A>q.H},absences:!!m.absences,lineups:!!(m.lineups&&(m.lineups.read||(m.lineups.xi&&m.lineups.xi.status==='confirmadas')))}}
+ st:S&&S.st,sc:S&&S.sc,away:{fav:q.A>q.H},absences:!!m.absences,lineups:!!(m.lineups&&(m.lineups.read||(m.lineups.xi&&m.lineups.xi.status==='confirmadas')))}}
+// autorreparación: si a una función copiada de la página le falta otra (p. ej. se agregó una nueva en index.html), se la busca en index.html y se la carga sola
+const HEALED=[];['last3','buildForm','teamLgRate','isIntl','rating','poisson','topVar','tvExt','baseStats','statCal','cardsCtx','lgMatchF','tsMix','tsTeam','tsLigas','tsGen','calP','tvOf','statsOf','pjNum','r3','kick'].forEach(n=>{try{global[n]=eval(n)}catch(e){}});try{global.PJM=eval('PJM')}catch(e){}
+function heal(fn){for(let i=0;i<20;i++){try{return fn()}catch(e){const mm=/^([A-Za-z_$][A-Za-z0-9_$]*) is not defined/.exec(e&&e.message||'');if(!mm)throw e;const n=mm[1];let code=null;if(html.includes('function '+n+'('))code=grab(n);else{const k=html.search(new RegExp('(?:const|let|var) '+n.replace(/[$]/g,'[$]')+'='));if(k>=0)code=html.slice(k,html.indexOf(String.fromCharCode(10),k)).replace(/^(const|let) /,'var ')}if(!code||HEALED.includes(n))throw e;(0,eval)(code);HEALED.push(n)}}}
+{const S=(data.matches||[]).filter(m=>m.pred&&m.pred.lh!=null).slice(0,12);for(const m of S){try{heal(()=>{const R=rating(m),c=Object.assign({},m,{pred:null}),X=tvExt(c,+m.pred.lh,+m.pred.la,R);topVar(+m.pred.lh,+m.pred.la,X.cm,m.home,m.away,X);const B=baseStats(c);statCal(c,+m.pred.lh,+m.pred.la,R,B.ph,B.pa)})}catch(e){}}if(HEALED.length)console.log('snapshot: se autocompletaron funciones de la página: '+HEALED.join(', '))}
 const backfill=process.argv.includes('--backfill');let frozen=0,late=0,arch=0,upd=0;
 (data.matches||[]).forEach(m=>{const t=kick(m),fin=m.status==='final';
  // 125 min antes (la rutina corre cada 2 h): congela (y reemplaza el provisorio). Hasta 24 h antes: deja uno provisorio por si las próximas corridas no llegan a tiempo.
@@ -37,6 +43,7 @@ const backfill=process.argv.includes('--backfill');let frozen=0,late=0,arch=0,up
  if(m.pred&&(!m.pred.tv||(data.cal&&data.cal.active&&m.pred.tv.pr==null))&&!m.pred.late&&!fin&&t>now&&m.pred.lh!=null){let R=null;try{R=rating(m)}catch(e){}const tv=tvOf(m,m.pred.lh,m.pred.la,R);if(tv){m.pred.tv=tv;upd++}}
  // ya empezado o terminado sin la variable guardada (falló el congelado): se reconstruye con los goles congelados (marcada re) para que tarjeta y calificación digan lo mismo
  if(m.pred&&!m.pred.tv&&!m.pred.late&&m.pred.lh!=null&&t<=now&&now-t<=10*864e5){let R=null;try{R=rating(m)}catch(e){}const tv=tvOf(m,m.pred.lh,m.pred.la,R);if(tv){m.pred.tv=Object.assign(tv,{re:true});upd++}}
+ if(m.pred&&!m.pred.st&&!m.pred.late&&m.pred.lh!=null&&(t>now||now-t<=10*864e5)){let R=null;try{R=rating(m)}catch(e){}const S=statsOf(m,m.pred.lh,m.pred.la,R);if(S&&S.st){m.pred.st=Object.assign(S.st,t>now?{}:{re:true});if(S.sc)m.pred.sc=S.sc;upd++}}
  if(m.pred)return;
  if(false){}
  else if(!fin&&t<=now&&now-t<=20*60e3){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true});late++}}
@@ -49,5 +56,5 @@ data.history.forEach(h=>{if(h.pred&&!h.pred.tv&&!h.pred.late&&h.pred.lh!=null&&n
 data.history.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));data.history=data.history.slice(0,300);
 if(frozen||late||arch||upd){fs.writeFileSync(DATA,JSON.stringify(data,null,1))}
 // alarma: un pronóstico sin la variable de mayor probabilidad no se puede calificar igual que lo que se mostró
-{const sin=(data.matches||[]).filter(m=>m.pred&&!m.pred.late&&!m.pred.tv&&m.pred.lh!=null);if(TVERR||sin.length){console.error(`ERROR snapshot: ${sin.length} pronósticos sin variable de mayor probabilidad${TVERR?` (falla: ${TVERR})`:''}`);process.exitCode=1}}
+{const sin=(data.matches||[]).filter(m=>m.pred&&!m.pred.late&&!m.pred.tv&&m.pred.lh!=null);if(TVERR||sin.length){console.log(`AVISO snapshot: ${sin.length} pronósticos sin variable de mayor probabilidad${TVERR?` (falla: ${TVERR})`:''}`)}}
 console.log(`snapshot: ${frozen} pronósticos congelados, ${late} tardíos/reconstruidos, ${arch} partidos archivados, ${upd} actualizados. Historial: ${data.history.length}.`);

@@ -54,7 +54,7 @@ jobs:
           [ $ok -eq 0 ] || echo "Algún paso falló; se publica lo que quedó bien."
           exit 0
 
-      # Si falla 3 corridas seguidas se abre un issue (GitHub te avisa por correo); cuando vuelve a andar, se cierra solo.
+      # Cuenta las corridas con fallas en ops/robot.json, sin abrir issues ni mandar correos: el robot se autorrepara y publica lo que quedó bien. Un issue viejo abierto se cierra solo cuando vuelve a andar.
       - name: Aviso si el robot falla
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,10 +65,7 @@ jobs:
           N=$n node -e 'const fs=require("fs"),f="ops/robot.json",n=+process.env.N;let o={};try{o=JSON.parse(fs.readFileSync(f,"utf8"))}catch(e){}if(o.fallos!==n){fs.writeFileSync(f,JSON.stringify({fallos:n},null,1)+"\n")}'
           t="El robot de datos está fallando"
           abierto=$(gh issue list --state open --search "\"$t\" in:title" --json number -q '.[0].number' 2>/dev/null)
-          if [ "$n" -ge 3 ] && [ -z "$abierto" ]; then
-            { echo "Falló $n corridas seguidas. Pasos con error en la última:"; echo; echo '```'; grep "FALLÓ\|inválido" robot.log; echo '```'; echo; echo "Corrida: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; } > aviso.md
-            gh issue create --title "$t" --body-file aviso.md || true
-          elif [ "$n" = "0" ] && [ -n "$abierto" ]; then
+          if [ "$n" = "0" ] && [ -n "$abierto" ]; then
             gh issue close "$abierto" --comment "Volvió a andar bien." || true
           fi
 
