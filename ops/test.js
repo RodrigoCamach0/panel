@@ -77,6 +77,7 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('snapshot: congela la variable de mayor probabilidad (misma que la página) sin errores',r.status===0&&!/ERROR/.test(r.stderr||''));fs.rmSync(D,{recursive:true,force:true})}
  {const Q=new Function('tsMix','pjNum',g('baseStats')+g('statCal')+';return{baseStats,statCal}')(()=>({v:{corners:9}}),v=>v!=null&&!isNaN(+v)),mf={home:'A',away:'B',pred:{st:{h:{corners:4.2},a:{corners:5.1}},sc:{fH:1}}},B=Q.baseStats(mf);
  t('estadísticas congeladas: la página muestra las guardadas antes del partido',B.ph.corners===4.2&&B.pa.corners===5.1&&B.frozen&&Q.statCal(mf,1,1,null,B.ph,B.pa).fH===1&&B.ph.corners===4.2&&Object.keys(B.ph).length===1)}
+ {const RC=require('./recientes.js');t('recientes: un partido con todo en 0 (ESPN sin datos) no cuenta',RC.sinDatos({corners:0,shots:0,fouls:0},{corners:0,shots:0,fouls:0})&&!RC.sinDatos({corners:0,shots:5,fouls:14},{corners:4,shots:9,fouls:10}))}
  {const Z=new Function(g('teamLgRate')+g('isIntl')+';return{teamLgRate,INTLC:{test:isIntl}}')();
  t('nivel de liga: Bodø (Noruega) pesa menos que Lens (Francia) y la Champions se reconoce como cruce',Z.teamLgRate([{comp:'Eliteserien'},{comp:'Eliteserien'},{comp:'Champions League'}])<Z.teamLgRate([{comp:'Ligue 1'}])&&Z.teamLgRate([{comp:'Premier League'}])===1&&Z.INTLC.test('Champions League')&&!Z.INTLC.test('LaLiga'))}
  t('chat: reconoce equipos por su sigla (PSV)',TM(' 1 gol de psv ','PSV Eindhoven')&&!TM(' 1 gol de psv ','Atlético de Madrid'));
