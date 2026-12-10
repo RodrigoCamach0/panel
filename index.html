@@ -1804,7 +1804,7 @@ let TVC=new Map();
 function topVarM(m,lh,la,R0){const key=mk(m)+"|"+(+lh).toFixed(3)+"|"+(+la).toFixed(3);if(TVC.has(key))return TVC.get(key);const X=tvExt(m,+lh,+la,R0);const r=topVar(+lh,+la,X.cm,m.home,m.away,X);r.X=X;const C=calCur();if(C&&C.active){const f=v=>v&&v.pr==null?Object.assign({},v,{pr:v.p,p:calP(C,v.p)}):v;r.top=f(r.top);if(r.list)r.list=r.list.map(f);if(r.all)r.all=r.all.map(f)}TVC.set(key,r);return r}
 function tvBuild(tv,H,A){const st=String(tv.k).match(/^([ckst])_/);return{k:tv.k,l:tv.l,p:tv.p,ok:tvTest(tv.k),stat:st?TVS[st[1]][0]:/^t[ha]_/.test(tv.k)?"onTarget":tv.k==="g1h"?"ht":null,cards:!!(st&&st[1]==="c"),rel:1}}
 // análisis congelado: muestra la variable guardada; si es anterior a este cambio, la de entonces
-function tvFrozen(m,P){if(P.tv){const T=tvBuild(P.tv,m.home,m.away),L=topVarM(m,+P.lh,+P.la);return{top:T,list:[T,...L.list.filter(v=>v.k!==T.k)],cm:P.cm,X:L.X}}const L=topVarL(+P.lh,+P.la,P.cm!=null?P.cm:null,m.home,m.away);L.X=topVarM(m,+P.lh,+P.la).X;return L}
+function tvFrozen(m,P){if(P.tv){const T=tvBuild(P.tv,m.home,m.away),L=topVarM(m,+P.lh,+P.la);return{top:T,list:[T,...L.list.filter(v=>v.k!==T.k)],cm:P.cm,X:L.X}}return topVarM(m,+P.lh,+P.la)}
 function gradeStats(e){if(e.stats&&e.stats.home)return e.stats;const m=(data.matches||[]).find(x=>x.date===e.date&&x.home===e.home&&x.away===e.away);return m&&m.stats&&m.stats.home?m.stats:null}
 
 function fichaHtml(m,LH,LA,q,R0,inPlay,done,CM){

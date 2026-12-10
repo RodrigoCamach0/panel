@@ -34,6 +34,8 @@ const backfill=process.argv.includes('--backfill');let frozen=0,late=0,arch=0,up
  if(!m.pred&&!fin&&t>now&&t-now<=24*3600e3){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),early:true});frozen++}return}
  // pronósticos congelados antes de este cambio, sin la variable guardada: se completa mientras el partido no empezó
  if(m.pred&&(!m.pred.tv||(data.cal&&data.cal.active&&m.pred.tv.pr==null))&&!m.pred.late&&!fin&&t>now&&m.pred.lh!=null){let R=null;try{R=rating(m)}catch(e){}const tv=tvOf(m,m.pred.lh,m.pred.la,R);if(tv){m.pred.tv=tv;upd++}}
+ // ya empezado o terminado sin la variable guardada (falló el congelado): se reconstruye con los goles congelados (marcada re) para que tarjeta y calificación digan lo mismo
+ if(m.pred&&!m.pred.tv&&!m.pred.late&&m.pred.lh!=null&&t<=now&&now-t<=10*864e5){let R=null;try{R=rating(m)}catch(e){}const tv=tvOf(m,m.pred.lh,m.pred.la,R);if(tv){m.pred.tv=Object.assign(tv,{re:true});upd++}}
  if(m.pred)return;
  if(false){}
  else if(!fin&&t<=now&&now-t<=20*60e3){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true});late++}}
@@ -42,6 +44,7 @@ data.history=data.history||[];const hk=h=>`${h.date}|${h.home}|${h.away}`,have=n
 (data.matches||[]).forEach(m=>{if(m.status!=='final'||!m.pred||!/^\d+-\d+$/.test(m.score||''))return;const k=hk(m),e=have.get(k);
  if(!e){const n={date:m.date,time:m.time,comp:m.comp,home:m.home,away:m.away,score:m.score,pred:m.pred,review:m.review||null};if(m.stats&&m.stats.home)n.stats={home:m.stats.home,away:m.stats.away};data.history.unshift(n);have.set(k,n);arch++}
  else{if(e.score!==m.score){e.score=m.score;upd++}if(m.review&&JSON.stringify(m.review)!==JSON.stringify(e.review)){e.review=m.review;upd++}}});
+data.history.forEach(h=>{if(h.pred&&!h.pred.tv&&!h.pred.late&&h.pred.lh!=null&&now-kick(h)<=10*864e5){const mm=(data.matches||[]).find(x=>hk(x)===hk(h));if(mm&&mm.pred&&mm.pred.tv){h.pred.tv=mm.pred.tv;upd++;return}let R=null;try{R=rating(h)}catch(e){}const tv=tvOf(h,h.pred.lh,h.pred.la,R);if(tv){h.pred.tv=Object.assign(tv,{re:true});upd++}}});
 data.history.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));data.history=data.history.slice(0,300);
 if(frozen||late||arch||upd){fs.writeFileSync(DATA,JSON.stringify(data,null,1))}
 console.log(`snapshot: ${frozen} pronósticos congelados, ${late} tardíos/reconstruidos, ${arch} partidos archivados, ${upd} actualizados. Historial: ${data.history.length}.`);
