@@ -19,7 +19,8 @@ const kick=m=>new Date(`${m.date}T${m.time||'00:00'}:00-04:00`).getTime();
 const now=Date.now(),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00';
 const r3=x=>Math.round(x*1000)/1000;
 eval(grab('calP')+';global.calP=calP');
-function tvOf(m,lh,la,R){try{const X=tvExt(m,+lh,+la,R||null),T=topVar(+lh,+la,X.cm,m.home,m.away,X).top;if(!T)return undefined;const C=data.cal;return C&&C.active?{k:T.k,l:T.l,p:r3(calP(C,T.p)),pr:r3(T.p)}:{k:T.k,l:T.l,p:r3(T.p)}}catch(e){return undefined}}
+function tvOf(m,lh,la,R){try{const X=tvExt(m,+lh,+la,R||null),T=topVar(+lh,+la,X.cm,m.home,m.away,X).top;if(!T)return undefined;const C=data.cal;return C&&C.active?{k:T.k,l:T.l,p:r3(calP(C,T.p)),pr:r3(T.p)}:{k:T.k,l:T.l,p:r3(T.p)}}catch(e){TVERR=TVERR||e.message;return undefined}}
+var TVERR=null;
 function predict(m){const R=rating(m);if(!R)return null;let lh=R.h,la=R.a;const P=m.projection||{};
 if(P.home&&P.away&&pjNum(P.home.xg)&&pjNum(P.away.xg)){lh=+P.home.xg;la=+P.away.xg}
 const W=m.weather;if(W&&pjNum(W.effect)){const f=1+Math.max(-.15,Math.min(.1,+W.effect));lh*=f;la*=f}
@@ -47,4 +48,6 @@ data.history=data.history||[];const hk=h=>`${h.date}|${h.home}|${h.away}`,have=n
 data.history.forEach(h=>{if(h.pred&&!h.pred.tv&&!h.pred.late&&h.pred.lh!=null&&now-kick(h)<=10*864e5){const mm=(data.matches||[]).find(x=>hk(x)===hk(h));if(mm&&mm.pred&&mm.pred.tv){h.pred.tv=mm.pred.tv;upd++;return}let R=null;try{R=rating(h)}catch(e){}const tv=tvOf(h,h.pred.lh,h.pred.la,R);if(tv){h.pred.tv=Object.assign(tv,{re:true});upd++}}});
 data.history.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));data.history=data.history.slice(0,300);
 if(frozen||late||arch||upd){fs.writeFileSync(DATA,JSON.stringify(data,null,1))}
+// alarma: un pronóstico sin la variable de mayor probabilidad no se puede calificar igual que lo que se mostró
+{const sin=(data.matches||[]).filter(m=>m.pred&&!m.pred.late&&!m.pred.tv&&m.pred.lh!=null);if(TVERR||sin.length){console.error(`ERROR snapshot: ${sin.length} pronósticos sin variable de mayor probabilidad${TVERR?` (falla: ${TVERR})`:''}`);process.exitCode=1}}
 console.log(`snapshot: ${frozen} pronósticos congelados, ${late} tardíos/reconstruidos, ${arch} partidos archivados, ${upd} actualizados. Historial: ${data.history.length}.`);
