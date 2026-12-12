@@ -1576,7 +1576,7 @@ return `<article class="m mc${done?" dn":""}${favs.has(m.home)||favs.has(m.away)
 function team(n){return `<button class="tm${favs.has(n)?" on":""}" type="button" data-fav="${esc(n)}" aria-pressed="${favs.has(n)}" title="Marcar como mi equipo">${tmBadge(n)}${esc(n)}${STAR}</button>`}
 function gapInfo(m){const k=mk(m);if(GAPC.has(k))return GAPC.get(k);let out=null;
 try{if(m.status!=="final"){const R=rating(m);if(R){let lh=R.h,la=R.a;const P=m.projection||{};if(P.home&&P.away&&pjNum(P.home.xg)&&pjNum(P.away.xg)){lh=+P.home.xg;la=+P.away.xg}
-const W=m.weather;if(W&&pjNum(W.effect)){const f=1+Math.max(-.15,Math.min(.1,+W.effect));lh*=f;la*=f}
+const W=m.weather;if(W&&pjNum(W.effect)){const f=1+Math.max(-.15,Math.min(.1,+W.effect));lh*=f;la*=f}const PX=pzXg(m);if(PX)[lh,la]=PX;
 const q=poisson(lh,la),hf=q.H>=q.A,F=hf?m.home:m.away,U=hf?m.away:m.home,pF=hf?q.H:q.A;
 const S=(data.standings||{})[m.comp]||{},sF=S[F],sU=S[U],lF=last3(m,F),lU=last3(m,U);
 const w=l=>l.filter(g=>g.gf>g.ga).length,gf=l=>l.reduce((s,g)=>s+g.gf,0),ga=l=>l.reduce((s,g)=>s+g.ga,0),sc=l=>l.filter(g=>g.gf>0).length,cn=l=>l.filter(g=>g.ga>0).length;
@@ -1808,7 +1808,12 @@ return{f:Math.min(1.4,Math.max(0.7,f)),notes}}
 function tvExt(m,lh,la,R0){const B=baseStats(m);try{statCal(m,lh,la,R0||null,B.ph,B.pa)}catch(e){}const ph=B.ph,pa=B.pa,two=k=>pjNum(ph[k])&&pjNum(pa[k])?+ph[k]+ +pa[k]:null;let cc={f:1,notes:[]};try{cc=cardsCtx(m,lh,la)}catch(e){}
 return{cm:two("cards"),co:two("corners"),sh:two("shots"),ot:two("onTarget"),oth:pjNum(ph.onTarget)?+ph.onTarget:null,ota:pjNum(pa.onTarget)?+pa.onTarget:null,ref:!!(m.referee&&m.referee.yellows!=null),cf:cc.f,cfn:cc.notes}}
 let TVC=new Map();
-function pzOk(m){const P=m&&m.pred;return P&&P.lh!=null&&P.la!=null&&!P.early&&!P.late&&P.tv?P:null}
+// pronóstico guardado por el robot (provisorio o congelado): manda sobre el recálculo del navegador
+function pzOk(m){const P=m&&m.pred;return P&&P.lh!=null&&P.la!=null&&!P.late&&P.tv?P:null}
+// goles esperados que dan exactamente esos porcentajes de ganador (la web pública solo trae H/D/A): así todos ven el mismo 1X2
+function xgDe(H,D,A){let h=1.3,a=1.1,st=.4;const er=(x,y)=>{const q=poisson(x,y);return(q.H-H)**2+(q.D-D)**2+(q.A-A)**2};let e=er(h,a);for(let i=0;i<200&&st>.0005&&e>1e-8;i++){let b=null;for(const[x,y]of[[h+st,a],[h-st,a],[h,a+st],[h,a-st],[h+st,a+st],[h-st,a-st],[h+st,a-st],[h-st,a+st]]){if(x<.15||y<.15)continue;const v=er(x,y);if(v<e){e=v;b=[x,y]}}if(b){h=b[0];a=b[1]}else st/=2}return[h,a]}
+const XGC=new Map();
+function pzXg(m){if(!m||m.status==="final")return null;const Z=pzOk(m);if(Z)return[+Z.lh,+Z.la];const P=m.pred;if(!P||P.lh!=null||!(P.H>0)||!(P.D>0)||!(P.A>0))return null;const k=P.H+"|"+P.D+"|"+P.A;if(!XGC.has(k))XGC.set(k,xgDe(+P.H,+P.D,+P.A));return XGC.get(k)}
 function topVarM(m,lh,la,R0){const PZ=pzOk(m);if(PZ&&Math.abs(+lh-PZ.lh)<5e-4&&Math.abs(+la-PZ.la)<5e-4)return tvFrozen(m,PZ);return topVarRaw(m,lh,la,R0)}
 function topVarRaw(m,lh,la,R0){const key=mk(m)+"|"+(+lh).toFixed(3)+"|"+(+la).toFixed(3);if(TVC.has(key))return TVC.get(key);const X=tvExt(m,+lh,+la,R0);const r=topVar(+lh,+la,X.cm,m.home,m.away,X);r.X=X;const C=calCur();if(C&&C.active){const f=v=>v&&v.pr==null?Object.assign({},v,{pr:v.p,p:calP(C,v.p)}):v;r.top=f(r.top);if(r.list)r.list=r.list.map(f);if(r.all)r.all=r.all.map(f)}TVC.set(key,r);return r}
 function tvBuild(tv,H,A){const st=String(tv.k).match(/^([ckst])_/);return{k:tv.k,l:tv.l,p:tv.p,ok:tvTest(tv.k),stat:st?TVS[st[1]][0]:/^t[ha]_/.test(tv.k)?"onTarget":tv.k==="g1h"?"ht":null,cards:!!(st&&st[1]==="c"),rel:1}}
@@ -1906,7 +1911,7 @@ let auto=false;
 const SG=(data.standings||{})[m.comp]||{};
 let R0=null;if(ph.xg==null||pa.xg==null){const R=R0=rating(m);if(R){ph.xg=R.h;pa.xg=R.a;auto=true}}
 const W=m.weather||null,wf=W&&pjNum(W.effect)?Math.max(-.15,Math.min(.1,+W.effect)):0;if(wf&&pjNum(ph.xg)&&pjNum(pa.xg)){ph.xg=+ph.xg*(1+wf);pa.xg=+pa.xg*(1+wf)}
-const PFz=m.pred&&m.pred.lh!=null&&(done||(live&&!!pjScore(m)))?m.pred:null;if(PFz){ph.xg=+PFz.lh;pa.xg=+PFz.la}else if(pjNum(ph.xg)&&pjNum(pa.xg)){ph.xg=Math.max(.15,+ph.xg);pa.xg=Math.max(.15,+pa.xg)}
+const PFz=m.pred&&m.pred.lh!=null&&(done||(live&&!!pjScore(m)))?m.pred:null;const PXg=!PFz&&!done?pzXg(m):null;if(PFz){ph.xg=+PFz.lh;pa.xg=+PFz.la}else if(PXg){ph.xg=PXg[0];pa.xg=PXg[1]}else if(pjNum(ph.xg)&&pjNum(pa.xg)){ph.xg=Math.max(.15,+ph.xg);pa.xg=Math.max(.15,+pa.xg)}
 const CAL=statCal(m,ph.xg,pa.xg,R0||(()=>{try{return rating(m)}catch(e){return null}})(),ph,pa);
 const rows=PJM.filter(([k])=>pjNum(ph[k])&&pjNum(pa[k])).map(([k,t])=>pjRow(t,ph[k],pa[k],k)).join("");
 if(!rows)return"";
@@ -2049,7 +2054,7 @@ const condTypes=[["1","Gana el local"],["X","Empate"],["2","Gana el visitante"],
 function findMatch(h,a){const k=s=>tk(s);const cand=(data.matches||[]).filter(m=>m.status!=="final"||Date.now()-kick(m)<6*3600e3);
 const sc=(x,y)=>{x=k(x);y=k(y);if(!x||!y)return 0;if(x===y)return 3;if(x.includes(y)||y.includes(x))return 2;const xs=x.split(" "),ys=y.split(" ");return xs.some(w=>w.length>3&&ys.includes(w))?1:0};
 let best=null,bs=0;cand.forEach(m=>{const s1=sc(h,m.home)+sc(a,m.away),s2=sc(h,m.away)+sc(a,m.home);const s=Math.max(s1,s2);if(s>bs){bs=s;best={m,swap:s2>s1}}});return bs>=3?best:null}
-function lambdasOf(m){const R=rating(m);if(!R)return null;const PZ=pzOk(m);if(PZ)return[+PZ.lh,+PZ.la,R];let lh=R.h,la=R.a;const P=m.projection||{};if(P.home&&P.away&&pjNum(P.home.xg)&&pjNum(P.away.xg)){lh=+P.home.xg;la=+P.away.xg}
+function lambdasOf(m){const R=rating(m);if(!R)return null;const PZ=pzXg(m);if(PZ)return[PZ[0],PZ[1],R];let lh=R.h,la=R.a;const P=m.projection||{};if(P.home&&P.away&&pjNum(P.home.xg)&&pjNum(P.away.xg)){lh=+P.home.xg;la=+P.away.xg}
 const W=m.weather;if(W&&pjNum(W.effect)){const f=1+Math.max(-.15,Math.min(.1,+W.effect));lh*=f;la*=f}return[Math.max(.15,lh),Math.max(.15,la),R]}
 function condProb(m,t,line,swap){const L=lambdasOf(m);if(!L)return null;let[lh,la]=L;const sc=pjScore(m),live=isLive(m)&&sc,done=m.status==="final";
 if(done)return{done:true};let gh=0,ga=0;if(live){const mn=pjMinute(m,m.stats),rf=Math.max(0,(93-mn)/90);lh*=rf;la*=rf;gh=sc[0];ga=sc[1]}
