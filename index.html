@@ -1611,7 +1611,7 @@ let FORM={},GAPC=new Map();
 /*F5*/function h2hList(m){const out=[],seen=new Set();const add=(date,home,away,score,comp,src)=>{const k=String(date).slice(0,7)+"|"+tk(home)+"|"+tk(away);if(seen.has(k))return;seen.add(k);out.push({date,home,away,score,comp,src})};
 (m.h2h||[]).forEach(x=>{if(x&&x.date&&/^\d+-\d+$/.test(String(x.score||"")))add(x.date,x.home,x.away,x.score,x.comp||"","")});
 // encuentros que ya están en nuestros datos
-(FORMA[tk(m.home)]||[]).forEach(g=>{if(g.date<m.date&&tk(g.opp)===tk(m.away))add(g.date,g.ha==="L"?m.home:m.away,g.ha==="L"?m.away:m.home,g.ha==="L"?`${g.gf}-${g.ga}`:`${g.ga}-${g.gf}`,g.comp||"","")});
+(FORMA[fk(m.home,m.comp)]||[]).forEach(g=>{if(g.date<m.date&&tk(g.opp)===tk(m.away))add(g.date,g.ha==="L"?m.home:m.away,g.ha==="L"?m.away:m.home,g.ha==="L"?`${g.gf}-${g.ga}`:`${g.ga}-${g.gf}`,g.comp||"","")});
 return out.sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,6)}
 function h2hRecent(m){const lim=new Date(new Date(m.date+"T12:00:00Z").getTime()-730*864e5).toISOString().slice(0,10);return h2hList(m).filter(x=>String(x.date)>=lim).slice(0,4)}
 function h2hAdj(m,h,a){const r=h2hRecent(m);if(r.length<2)return[h,a,0];let gh=0,ga=0;r.forEach(x=>{const[s1,s2]=x.score.split("-").map(Number);const homeIsHome=tk(x.home)===tk(m.home);gh+=homeIsHome?s1:s2;ga+=homeIsHome?s2:s1});gh/=r.length;ga/=r.length;const w=0.1;return[(1-w)*h+w*gh,(1-w)*a+w*ga,r.length]}
@@ -1621,13 +1621,19 @@ return `<div class="h2h"><p class="h2t2">Historial H2H <span class="sl">· peso 
 const tk=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\b(fc|cf|club|sc|ac|cd|de|the|1)\b/g," ").replace(/\s+/g," ").trim();
 const COMPMAP={"série a":"Brasileirão","serie a":"Serie A","laliga":"LaLiga","premier league":"Premier League","bundesliga":"Bundesliga","liga mx":"Liga MX","mls":"MLS","ligue 1":"Ligue 1","liga portugal":"Liga Portugal","liga portugal betclic":"Liga Portugal","liga profesional":"Liga Argentina","primera division":"División Profesional","copa bolivia":"Copa Bolivia","champions league":"Champions League","europa league":"Europa League","conference league":"Conference League","copa libertadores":"Copa Libertadores"};
 const compOf=c=>COMPMAP[String(c||"").toLowerCase()]||c;
-let FORMA={},STIDX={};const sameG=(y,x)=>Math.abs(new Date(y.date)-new Date(x.date))<=2*864e5&&y.gf===x.gf&&y.ga===x.ga&&y.ha===x.ha;
+let FORMA={},STIDX={},FKC={};
+// clave de un equipo para su forma: si dos clubes de ligas distintas se llaman igual (Liverpool de Inglaterra y Liverpool FC de Uruguay), va separada por liga
+function fkIdx(D){const C={};Object.entries(D.standings||{}).forEach(([c,S])=>{if(!S||typeof S!=="object"||c==="srcUrls"||isIntl(c))return;Object.keys(S).forEach(t=>{if(!S[t]||!S[t].gp)return;const x=C[tk(t)]=C[tk(t)]||{};(x[t]=x[t]||[]).push(c)})});Object.keys(C).forEach(k=>{if(new Set(Object.values(C[k]).flat()).size<2)C[k]=null});return C}
+function fk(t,c){const k=tk(t),l=FKC[k]&&FKC[k][t];return l?k+"|"+(l.includes(c)?c:l[0]):k}
+// dos clubes con el nombre idéntico (Racing, Universidad Católica): la liga de esa lista de partidos es la que tiene a más de sus rivales
+function fkLg(t,games){const l=(FKC[tk(t)]||{})[t];if(!l||l.length<2)return;const n=c=>{const N=new Set(Object.keys(data.standings[c]).map(tk));return(games||[]).filter(g=>N.has(tk(g.opp))).length};return l.map(c=>[c,n(c)]).sort((a,b)=>b[1]-a[1])[0][0]}
+const sameG=(y,x)=>Math.abs(new Date(y.date)-new Date(x.date))<=2*864e5&&y.gf===x.gf&&y.ga===x.ga&&y.ha===x.ha;
 function lessonFx(m,H,A,h,a){if(typeof NOLFX!=="undefined"&&NOLFX)return{h,a,notes:[]};const notes=[],RF=[],ST=(data.standings||{})[m.comp]||null;let fh=1,fa=1,_ph=1,_pa=1;const _push=notes.push.bind(notes);notes.push=n=>{RF.push([n[0],fh/_ph,fa/_pa]);_ph=fh;_pa=fa;return _push(n)};
 const g5=T=>(T&&T.g)||[],conc=T=>g5(T).filter(x=>x.ga>0).length;
 // Defensas permeables
 if(g5(H).length>=4&&g5(A).length>=4&&conc(H)>=4&&conc(A)>=4){notes.push(["Defensas permeables",`las dos defensas recibieron gol en ${conc(H)} y ${conc(A)} de sus últimos 5: refuerza que marquen los dos`,0])}
 // Cansancio europeo
-const eu=t=>(FORMA[tk(t)]||[]).some(x=>/Champions|Europa|Conference/i.test(x.comp||"")&&x.date<m.date&&(new Date(m.date)-new Date(x.date))/864e5<=4),busy=t=>(FORMA[tk(t)]||[]).some(x=>x.date<m.date&&(new Date(m.date)-new Date(x.date))/864e5<=4);
+const eu=t=>(FORMA[fk(t,m.comp)]||[]).some(x=>/Champions|Europa|Conference/i.test(x.comp||"")&&x.date<m.date&&(new Date(m.date)-new Date(x.date))/864e5<=4),busy=t=>(FORMA[fk(t,m.comp)]||[]).some(x=>x.date<m.date&&(new Date(m.date)-new Date(x.date))/864e5<=4);
 const eH=eu(m.home),eA=eu(m.away);
 if(eH&&!busy(m.away)){notes.push(["Cansancio europeo",`${m.home} jugó copa europea hace 4 días o menos y ${m.away} llega descansado`,0])}
 else if(eA&&!busy(m.home)){notes.push(["Cansancio europeo",`${m.away} jugó copa europea hace 4 días o menos y ${m.home} llega descansado`,0])}
@@ -1652,15 +1658,15 @@ if(typeof autoLessonFx==="function"&&typeof data!=="undefined"&&data){autoLesson
 // ajuste manual escrito en el análisis
 const LA=m.lessonAdj;if(LA){if(+LA.h>0)fh*=+LA.h;if(+LA.a>0)fa*=+LA.a;(LA.notes||[]).forEach(n=>notes.push(n))}
 const LW=typeof lessonWeights==="function"?lessonWeights():{},wts={};if(Object.keys(LW).length){let wh=1,wa=1;RF.forEach(([t,rh,ra])=>{const w=LW[t]&&LW[t].active?LW[t].w:1;if(w!==1&&(rh!==1||ra!==1))wts[t]=w;wh*=1+(rh-1)*w;wa*=1+(ra-1)*w});fh=wh;fa=wa}
-const c=x=>Math.min(1.15,Math.max(0.85,x));return{h:h*c(fh),a:a*c(fa),notes,fh:c(fh),fa:c(fa),wts}}/*/F5*/function buildForm(){FORM={};FORMA={};STIDX={};GAPC=new Map();const seenG=new Set();
+const c=x=>Math.min(1.15,Math.max(0.85,x));return{h:h*c(fh),a:a*c(fa),notes,fh:c(fh),fa:c(fa),wts}}/*/F5*/function buildForm(){FORM={};FORMA={};STIDX={};FKC=fkIdx(data);GAPC=new Map();const seenG=new Set();
 [...(data.leagueResults||[]),...(data.results||[])].forEach(r=>{const k=`${r.comp}|${r.date}|${r.home}|${r.away}`;if(seenG.has(k))return;seenG.add(k);
 const [h,a]=String(r.score||"").split("-").map(Number);if(isNaN(h)||isNaN(a))return;
-const add=(team,opp,gf,ga,ha)=>{const key=r.comp+"|"+team;(FORM[key]=FORM[key]||[]).push({date:r.date,opp,gf,ga,ha,comp:r.comp});const g=FORMA[tk(team)]=FORMA[tk(team)]||[];const e={date:r.date,opp,gf,ga,ha,comp:r.comp};if(!g.some(y=>y.date===r.date||sameG(y,e)))g.push(e)};
+const add=(team,opp,gf,ga,ha)=>{const key=r.comp+"|"+team;(FORM[key]=FORM[key]||[]).push({date:r.date,opp,gf,ga,ha,comp:r.comp});const K=fk(team,r.comp),g=FORMA[K]=FORMA[K]||[];const e={date:r.date,opp,gf,ga,ha,comp:r.comp};if(!g.some(y=>y.date===r.date||sameG(y,e)))g.push(e)};
 add(r.home,r.away,h,a,"L");add(r.away,r.home,a,h,"V")});
-Object.entries(data.teamForm||{}).forEach(([team,e])=>{const g=FORMA[tk(team)]=FORMA[tk(team)]||[];(e.games||[]).forEach(x=>{if(/friendl|amistos/i.test(x.comp||""))return;if(!g.some(y=>y.date===x.date||sameG(y,x)))g.push({date:x.date,opp:x.opp,gf:x.gf,ga:x.ga,ha:x.ha,comp:compOf(x.comp),pen:x.pen})})});
+Object.entries(data.teamForm||{}).forEach(([team,e])=>{const K=fk(team,fkLg(team,e.games)),g=FORMA[K]=FORMA[K]||[];(e.games||[]).forEach(x=>{if(/friendl|amistos/i.test(x.comp||""))return;if(!g.some(y=>y.date===x.date||sameG(y,x)))g.push({date:x.date,opp:x.opp,gf:x.gf,ga:x.ga,ha:x.ha,comp:compOf(x.comp),pen:x.pen})})});
 Object.values(FORM).forEach(l=>l.sort((x,y)=>y.date.localeCompare(x.date)));Object.values(FORMA).forEach(l=>l.sort((x,y)=>y.date.localeCompare(x.date)));
-Object.entries(data.standings||{}).forEach(([c,S])=>{if(!S||typeof S!=="object"||c==="srcUrls")return;Object.keys(S).forEach(t=>{if(S[t]&&S[t].gp)(STIDX[tk(t)]=STIDX[tk(t)]||[]).push([c,S[t]])})});}
-function last3(m,team){return(FORMA[tk(team)]||[]).filter(g=>g.date<m.date).slice(0,5)}
+Object.entries(data.standings||{}).forEach(([c,S])=>{if(!S||typeof S!=="object"||c==="srcUrls")return;Object.keys(S).forEach(t=>{if(S[t]&&S[t].gp)(STIDX[fk(t,c)]=STIDX[fk(t,c)]||[]).push([c,S[t]])})});}
+function last3(m,team){return(FORMA[fk(team,m.comp)]||[]).filter(g=>g.date<m.date).slice(0,5)}
 function cabbr(c){const M={"LaLiga":"LL","Premier League":"PL","Serie A":"SA","Bundesliga":"BL","Liga MX":"MX","División Profesional":"BOL","Copa Bolivia":"CBO","Brasileirão":"BR","MLS":"MLS","Copa Libertadores":"LIB","Champions League":"UCL","Europa League":"UEL","Conference League":"UECL","Liga Profesional":"ARG","Copa Argentina":"CA","Copa do Brasil":"CDB","Supercopa Argentina":"SUP","Supercopa Internacional":"SUP","Copa del Rey":"CDR","DFB Pokal":"DFB","FA Cup":"FAC","EFL Cup":"EFL","Coppa Italia":"CI","Copa Sudamericana":"SUD","Ligue 1":"L1","Liga Portugal":"LPT","Liga Argentina":"ARG","Coupe de France":"CDF","Taça de Portugal":"TP","UEFA Champions League":"UCL"};return M[c]||String(c||"").split(/\s+/).map(w=>w[0]).join("").slice(0,4).toUpperCase()}
 function form3(m){
 const H=last3(m,m.home),A=last3(m,m.away);if(!H.length&&!A.length)return"";
@@ -1688,10 +1694,10 @@ const lgAvg=c=>{if(LC[c]!=null)return LC[c];const S=(data.standings||{})[c];let 
 if(v==null){let s=0,n=0;Object.keys(FORM).forEach(k=>{if(k.startsWith(c+"|"))FORM[k].forEach(x=>{s+=x.gf;n++})});v=n>=20?s/n:1.35}return LC[c]=v};
 const mix=(a,b)=>a!=null&&!isNaN(a)?0.6*a+0.4*b:b;
 // fuerza de cualquier equipo, relativa a la media de su liga (si está en alguna de nuestras tablas) o por su forma reciente
-const strength=t=>{const e=(STIDX[tk(t)]||[])[0];if(e){const[c,s]=e,L=lgAvg(c);return{att:mix(s.xg,s.gf)/s.gp/L,def:mix(s.xga,s.ga)/s.gp/L}}
-const g=(FORMA[tk(t)]||[]).slice(0,8);if(g.length>=4)return{att:g.reduce((s,x)=>s+x.gf,0)/g.length/1.35,def:g.reduce((s,x)=>s+x.ga,0)/g.length/1.35};return{att:1,def:1}};
+const strength=t=>{const e=(STIDX[fk(t,m.comp)]||[])[0];if(e){const[c,s]=e,L=lgAvg(c);return{att:mix(s.xg,s.gf)/s.gp/L,def:mix(s.xga,s.ga)/s.gp/L}}
+const g=(FORMA[fk(t,m.comp)]||[]).slice(0,8);if(g.length>=4)return{att:g.reduce((s,x)=>s+x.gf,0)/g.length/1.35,def:g.reduce((s,x)=>s+x.ga,0)/g.length/1.35};return{att:1,def:1}};
 const INTL=isIntl(m.comp);
-const st=t=>{const g=(FORMA[tk(t)]||[]).filter(x=>x.date<m.date).slice(0,5),n=g.length,s=ST&&ST[t]&&ST[t].gp?ST[t]:null,lr=INTL?teamLgRate(FORMA[tk(t)]):1,fq=x=>INTL&&!isIntl(x.comp)?lr:1;
+const st=t=>{const g=(FORMA[fk(t,m.comp)]||[]).filter(x=>x.date<m.date).slice(0,5),n=g.length,s=ST&&ST[t]&&ST[t].gp?ST[t]:null,lr=INTL?teamLgRate(FORMA[fk(t,m.comp)]):1,fq=x=>INTL&&!isIntl(x.comp)?lr:1;
 if(n<3&&!s)return null;const Ls=s?lgAvg(m.comp):null;
 const ra=n?g.reduce((a,x)=>a+fq(x)*x.gf/(lgAvg(x.comp)*cl(strength(x.opp).def)),0)/n:1,rd=n?g.reduce((a,x)=>a+x.ga/(fq(x)*lgAvg(x.comp)*cl(strength(x.opp).att)),0)/n:1;
 const pa=s?mix(s.xg,s.gf)/s.gp/Ls:1,pd=s?mix(s.xga,s.ga)/s.gp/Ls:1,W=s?10:2;
@@ -1924,7 +1930,7 @@ const pos=t=>S[t]&&S[t].pos?` (${S[t].pos}.º)`:"",nm=l=>l.map(g=>esc(g.opp)+esc
 const ALT={"Bolívar":["La Paz",3640],"The Strongest":["La Paz",3640],"Always Ready":["El Alto",4090],"Real Potosí":["Potosí",3900],"Nacional Potosí":["Potosí",3900],"CDT Real Oruro":["Oruro",3700],"GV San José":["Oruro",3700],"ABB":["Sucre",2800],"Independiente Petrolero":["Sucre",2800],"Aurora":["Cochabamba",2560],"Universitario de Vinto":["Vinto",2600],"Real Tomayapo":["Tarija",1850],"Oriente Petrolero":["Santa Cruz",420],"Blooming":["Santa Cruz",420],"Guabirá":["Montero",300],"San Antonio Bulo Bulo":["Bulo Bulo",300]};
 [[m.home,q.sh,"L",m.away,AB.home,AB.away,GR.home],[m.away,q.sa,"V",m.home,AB.away,AB.home,GR.away]].forEach(([t,p,side,opp,bT,bO,custom])=>{if(p<0.75)return;
 const where=side==="L"?"de local":"de visita",oWhere=side==="L"?"de visita":"de local";
-const vt=(FORMA[tk(t)]||[]).filter(g=>g.date<m.date&&g.ha===side).slice(0,5),vo=(FORMA[tk(opp)]||[]).filter(g=>g.date<m.date&&g.ha!==side).slice(0,5);
+const vt=(FORMA[fk(t,m.comp)]||[]).filter(g=>g.date<m.date&&g.ha===side).slice(0,5),vo=(FORMA[fk(opp,m.comp)]||[]).filter(g=>g.date<m.date&&g.ha!==side).slice(0,5);
 const facts=[],risks=[],pro=[];
 if(vt.length>=2){const sc=vt.filter(g=>g.gf>0),bl=vt.filter(g=>g.gf===0),gf=vt.reduce((s,g)=>s+g.gf,0);
 facts.push(`<b>${esc(t)} ${where}</b>: marcó en ${sc.length} de sus últimos ${vt.length} (${gf} gol${gf===1?"":"es"})${bl.length?`; se quedó en cero contra ${nm(bl)}`:""}.`);
@@ -3965,7 +3971,7 @@ function eqTeams(){const s=new Map();Object.entries(data.standings||{}).forEach(
 function eqNext(t,n){const now=Date.now();return(data.matches||[]).filter(m=>(m.home===t||m.away===t)&&m.status!=="final"&&kick(m)>now-2*3600e3).sort((a,b)=>kick(a)-kick(b)).slice(0,n)}
 function eqVar(m){try{const l=lambdasOf(m);if(!l)return"";const T=topVarM(m,l[0],l[1]).top;return `${Math.round(T.p*100)} % ${esc(T.l)}`}catch(e){return""}}
 function eqRec(s,p){if(!s||!s[p+"gp"])return"—";return `${s[p+"gp"]} PJ · ${s[p+"gf"]}-${s[p+"ga"]}`}
-function eqTeamCard(t,c){const comp=c||(eqTeams().find(x=>x[0]===t)||[])[1],S=((data.standings||{})[comp]||{})[t]||{},g=(FORMA[tk(t)]||[]).slice(0,10),f1=x=>String(Math.round(x*10)/10).replace(".",",");const mx=Math.max(1,...g.map(x=>Math.max(x.gf,x.ga)));
+function eqTeamCard(t,c){const comp=c||(eqTeams().find(x=>x[0]===t)||[])[1],S=((data.standings||{})[comp]||{})[t]||{},g=(FORMA[fk(t,comp)]||[]).slice(0,10),f1=x=>String(Math.round(x*10)/10).replace(".",",");const mx=Math.max(1,...g.map(x=>Math.max(x.gf,x.ga)));
 return `<div class="eqc"><h3>${esc(t)} <small>${esc(comp||"")}${S.pos?` · ${S.pos}.º con ${S.pts} pts`:""}</small></h3><div class="eqkp"><span><b>${S.gp?f1(S.gf/S.gp):"—"}</b>goles a favor por partido</span><span><b>${S.gp?f1(S.ga/S.gp):"—"}</b>en contra por partido</span><span><b>${S.xg!=null&&S.gp?f1(S.xg/S.gp):"—"}</b>xG por partido</span><span><b>${eqRec(S,"h")}</b>de local</span><span><b>${eqRec(S,"a")}</b>de visita</span></div>
 ${g.length?`<h4>Últimos ${g.length} partidos (del más reciente al más antiguo)</h4><div class="eqf">${g.map(x=>`<div class="eqg ${x.gf>x.ga?"W":x.gf<x.ga?"L":"D"}" title="${esc(x.gf+"-"+x.ga+" "+(x.ha==="L"?"vs":"en")+" "+x.opp)}"><i style="height:${Math.round(x.gf/mx*44)+2}px"></i><u style="height:${Math.round(x.ga/mx*44)+2}px"></u><em>${x.gf}-${x.ga}</em></div>`).join("")}</div><p class="src">Barra verde: goles a favor. Barra gris: en contra.</p>`:""}
 <h4>Próximos partidos</h4>${eqNext(t,4).map(m=>`<p class="eqn">${esc(relDay(m.date))} ${esc(hT(m))} · ${esc(m.home)} vs ${esc(m.away)} <span class="sl">${esc(m.comp)}</span>${eqVar(m)?` · <b>${eqVar(m)}</b>`:""}</p>`).join("")||`<p class="src">Sin partidos cargados.</p>`}</div>`}
