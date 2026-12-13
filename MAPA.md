@@ -440,7 +440,7 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - `results`: lista · campos: date, comp, home, away, score
 - `teamStats`: objeto (ej.: src, srcUrl, updated, Premier League, LaLiga)
 - `standings`: objeto (ej.: src, srcUrl, updated, LaLiga, Premier League)
-- `history`: lista · campos: date, time, comp, home, away, score, pred, review, stats
+- `history`: lista · campos: date, time, comp, home, away, score, pred, review, stats, grd
 - `lessons`: lista · campos: date, tag, text, match
 - `teamForm`: objeto (ej.: Inter, Genoa, Real Madrid, Alavés, Arsenal)
 - `dolar`: objeto: bs, fuente, fecha
@@ -461,6 +461,7 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - `livestats.js`: Panel de fútbol: estadísticas en vivo y del primer tiempo desde FotMob (m.stats, m.stats.ht, marcador y estado)
 - `make-icons.js`: Genera icon.svg, icon-192.png e icon-512.png de la marca xGol+ (violeta con "xG+" en blanco y lima) en web/, sin dependencias.
 - `mapa.js`: Genera MAPA.md: en qué línea de index.html está cada función y cada bloque, y la forma de data.json.
+- `nombres.js`: Empareja los nombres de ESPN con los de nuestra tabla («Stade Rennais» = «Rennes») para que ningún partido quede sin análisis por el nombre.
 - `noticias.js`: Escribe una noticia corta («Final: A 2-1 B») por cada partido terminado de los últimos 7 días, con lo que dejaron las estadísticas (tiros, posesión, expulsiones
 - `og-partidos.js`: Imagen para compartir de cada partido (1200x630): escudos, equipos, liga, hora y la probabilidad 1X2 (lo gratis). La usa la vista previa de WhatsApp y redes.
 - `premium.js`: Qué parte de data.json es del plan Plus: el análisis completo de cada partido. Lo usan subir-analisis.js (lo sube a Supabase) y build-web.js (lo saca de la web 

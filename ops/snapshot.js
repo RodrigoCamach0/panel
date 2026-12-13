@@ -62,4 +62,5 @@ data.history.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));data.hist
 if(frozen||late||arch||upd){fs.writeFileSync(DATA,JSON.stringify(data,null,1))}
 // alarma: un pronóstico sin la variable de mayor probabilidad no se puede calificar igual que lo que se mostró
 {const sin=(data.matches||[]).filter(m=>m.pred&&!m.pred.late&&!m.pred.tv&&m.pred.lh!=null);if(TVERR||sin.length){console.log(`AVISO snapshot: ${sin.length} pronósticos sin variable de mayor probabilidad${TVERR?` (falla: ${TVERR})`:''}`)}}
+{const sin=(data.matches||[]).filter(m=>{const t=kick(m);return m.status!=='final'&&!m.pred&&t>now&&t-now<=24*3600e3});if(sin.length)console.log('OJO, sin pronóstico: '+sin.map(m=>`${m.comp} ${m.home}-${m.away}`).join('; '))}
 console.log(`snapshot: ${frozen} pronósticos congelados, ${late} tardíos/reconstruidos, ${arch} partidos archivados, ${upd} actualizados. Historial: ${data.history.length}.`);
