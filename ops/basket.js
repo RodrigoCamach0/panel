@@ -2,7 +2,7 @@
 // lo congela unos 20 minutos antes (FZMIN) y lo califica al terminar. Todo queda en basket.json (no toca data.json).
 // Uso: BALLDONTLIE_KEY=... node ops/basket.js   (sin clave no hace nada y no falla)
 const fs=require('fs'),path=require('path'),M=require('./basket-model.js');
-const root=path.join(__dirname,'..'),F=path.join(root,'basket.json'),K=process.env.BALLDONTLIE_KEY,FZMIN=+(process.env.FZMIN||22),SEASON=+(process.env.NBA_SEASON||2026);
+const root=path.join(__dirname,'..'),F=path.join(root,'basket.json'),K=(process.env.BALLDONTLIE_KEY||"").trim(),FZMIN=+(process.env.FZMIN||22),SEASON=+(process.env.NBA_SEASON||2026);
 if(!K){console.log('basket: sin BALLDONTLIE_KEY, no se hace nada');process.exit(0)}
 const sl=ms=>new Promise(r=>setTimeout(r,ms)),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00',bo=t=>new Date(t-4*3600e3).toISOString();
 let calls=0;async function get(q){for(let i=0;i<4;i++){if(calls++)await sl(12500);const r=await fetch('https://api.balldontlie.io/v1/'+q,{headers:{Authorization:K}});if(r.status===429){await sl(20000);continue}if(!r.ok)throw new Error('balldontlie '+r.status);return r.json()}throw new Error('balldontlie: demasiados pedidos')}
