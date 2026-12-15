@@ -3849,7 +3849,7 @@ function cdAdd(){document.querySelectorAll(".ex2 .exp").forEach(ex=>{if(ex.datas
 
 /* baloncesto (NBA): lee basket.json que arma el robot (ops/basket.js) y lo muestra; acá no se recalcula el pronóstico */
 {const BKL={GSW:"gs",NOP:"no",NYK:"ny",SAS:"sa",UTA:"utah",WAS:"wsh"},bkLogo=a=>a?"https://a.espncdn.com/i/teamlogos/nba/500/"+(BKL[a]||a.toLowerCase())+".png":"";
-let BK=null;const BKOPEN=new Set(),BKCHAT={};
+let BK=null,BKPL=null;const BKOPEN=new Set(),BKCHAT={};
 const bkHM=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),bkDay=t=>{const d=new Date(t),k=x=>x.getFullYear()+"-"+x.getMonth()+"-"+x.getDate(),h=new Date(Date.now()),m=new Date(Date.now()+864e5),y=new Date(Date.now()-864e5);return k(d)===k(h)?"Hoy":k(d)===k(m)?"Mañana":k(d)===k(y)?"Ayer":d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"numeric"})};
 const bkPct=x=>Math.round(x*100)+" %",bkF=x=>String(Math.round(x*10)/10).replace(".",","),bkOrd=n=>n+".º";
 function bkPhi(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
@@ -3905,7 +3905,7 @@ function bkRow(g){const p=g.pred,fin=g.status==="final",live=g.status==="en jueg
   (p?'<div class="bkbar" aria-hidden="true"><i style="width:'+Math.round(p.H*100)+'%"></i><u style="width:'+Math.round(p.A*100)+'%"></u></div><div class="bkx">Local '+esc(g.home)+" · puntos esperados "+Math.round(p.lh)+"-"+Math.round(p.la)+" (total "+p.total+")"+(p.notes&&p.notes.length?" · "+esc(p.notes.join(" · "))+" (días seguidos)":"")+"</div>":'<div class="bkx">Sin pronóstico todavía: sale cuando falten 36 horas.</div>')+"</div>"+st+
   (p?'<div class="bktv"><b>'+bkPct(p.tv.p)+"</b> "+esc(p.tv.l)+' <span class="bkx">mayor probabilidad</span> '+fz+"</div>":"")+
   (bkT(g.home)?'<details class="bkdet"'+(BKOPEN.has("s"+k)?" open":"")+' data-bko="s'+k+'"><summary>Ver estadísticas y análisis</summary>'+bkStats(g)+"</details>":"")+bkChat(g)+"</div>"}
-function bkDraw(B){const el=$("bk");if(!el||!B)return;BK=B;const now=Date.now(),G=B.games||[];
+function bkDraw(B){const el=$("bk");if(!el||!B)return;BK=B;try{BKPL=plNivel()}catch(e){BKPL=""}const now=Date.now(),G=B.games||[];
  const up=G.filter(g=>g.status!=="final"&&g.t<now+48*3600e3&&g.t>now-5*3600e3),done=G.filter(g=>g.status==="final"&&g.pred&&g.t>now-4*864e5).sort((a,b)=>b.t-a.t).slice(0,12),S=B.stats;
  let h=S&&S.n?'<p class="bkef">Mayor probabilidad: se cumplió en <b>'+S.ok+" de "+S.n+"</b> partidos ("+Math.round(S.ok/S.n*100)+' %). <span class="bkx">Desde que empezó la sección.</span></p>':'<p class="bkef bkx">La efectividad aparece cuando terminen los primeros partidos calificados.</p>';
  let last="";up.forEach(g=>{const d=g.status==="en juego"?"En vivo":bkDay(g.t);if(d!==last){h+='<h3 class="bkd">'+esc(d)+"</h3>";last=d}h+=bkRow(g)});
@@ -3921,7 +3921,7 @@ function bkDraw(B){const el=$("bk");if(!el||!B)return;BK=B;const now=Date.now(),
 function bkLoad(){if(!$("bk")||/claude\.ai|claudeusercontent/.test(location.hostname))return;fetch("basket.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(B=>{if(B){const a=document.activeElement;if(a&&a.closest&&a.closest("#bk form"))return;bkDraw(B)}else $("bk").innerHTML='<p class="src">Todavía no hay datos de baloncesto.</p>'}).catch(()=>{const e=$("bk");if(e&&/Cargando/.test(e.textContent))e.innerHTML='<p class="src">No se pudieron cargar los partidos de la NBA. Se reintenta en unos minutos.</p>'})}
 bkLoad();setInterval(bkLoad,3*60e3);
 // si cambia el plan (inicia sesión o pasa a Pro), se vuelve a dibujar para mostrar u ocultar el chat
-let bkPl=null;setInterval(()=>{let n="";try{n=plNivel()}catch(e){}if(bkPl!==null&&n!==bkPl&&BK)bkDraw(BK);bkPl=n},4000)}
+setInterval(()=>{let n="";try{n=plNivel()}catch(e){}if(BK&&n!==BKPL)bkDraw(BK)},1500)}
 /* paquete 2: barra fija al bajar (logo, búsqueda y hoy) */
 {const top=document.querySelector("header.top"),lg=document.querySelector("header .brand svg");if(top&&"IntersectionObserver" in window){
  const b=document.createElement("div");b.id="sbar";b.setAttribute("aria-label","Barra rápida");
