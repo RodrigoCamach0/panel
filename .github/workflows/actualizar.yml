@@ -59,6 +59,14 @@ jobs:
           [ $ok -eq 0 ] || echo "Algún paso falló; se publica lo que quedó bien."
           exit 0
 
+      # Baloncesto (NBA): partidos, pronósticos, congelado y calificación en basket.json. Si falla, no frena nada.
+      - name: Baloncesto (NBA)
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          BALLDONTLIE_KEY: ${{ secrets.BALLDONTLIE_KEY }}
+        run: node ops/basket.js || true
+
       # Cuenta las corridas con fallas en ops/robot.json, sin abrir issues ni mandar correos: el robot se autorrepara y publica lo que quedó bien. Un issue viejo abierto se cierra solo cuando vuelve a andar.
       - name: Aviso si el robot falla
         env:
@@ -83,7 +91,7 @@ jobs:
         run: |
           git config user.name "panel-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json ops/robot.json
+          git add data.json ops/robot.json basket.json
           git commit -m "Datos actualizados $(date -u +'%Y-%m-%d %H:%M') UTC" || echo "Sin cambios en los datos"
           git push || (git pull --rebase -X theirs && git push)
 

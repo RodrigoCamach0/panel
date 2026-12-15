@@ -17,6 +17,8 @@ const cp=(a,b)=>{for(const x of fs.readdirSync(a)){const s=path.join(a,x),d=path
 // los resultados de liga (solo sirven para listas de equipos) van aparte y se cargan después: la primera carga pesa menos
 // con PREMIUM=1 (variable del repo, y solo si el robot pudo subir el análisis a Supabase) la web pública lleva solo la parte gratis: lo Plus sale de Supabase
 {const D=JSON.parse(fs.readFileSync(path.join(root,'data.json'),'utf8')),X={updated:D.updated,data:{}};if(process.env.PREMIUM==='1'){require('./premium.js').strip(D);console.log('datos: versión gratis (lo Plus queda en Supabase)')}for(const k of ['leagueResults'])if(D[k]!==undefined){X.data[k]=D[k];delete D[k]}D.extra='data-extra.json';fs.writeFileSync(path.join(out,'data.json'),JSON.stringify(D));fs.writeFileSync(path.join(out,'data-extra.json'),JSON.stringify(X))}
+// 4b) baloncesto: solo los partidos de la última semana y los próximos 3 días (la historia completa queda en el repo para el modelo)
+{try{const B=JSON.parse(fs.readFileSync(path.join(root,"basket.json"),"utf8")),now=Date.now();B.games=(B.games||[]).filter(g=>g.t>now-7*864e5&&g.t<now+3*864e5);fs.writeFileSync(path.join(out,"basket.json"),JSON.stringify(B))}catch(e){}}
 // 5) manifiesto e ícono
 fs.writeFileSync(path.join(out,'manifest.webmanifest'),JSON.stringify({name:"xGol+ · Proyecciones de fútbol",short_name:"xGol+",description:"Proyecciones estadísticas de fútbol, en vivo y con aprendizajes.",start_url:".",scope:".",display:"standalone",background_color:"#1F0D52",theme_color:"#3B1A8C",lang:"es",icons:[{src:"icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"},{src:"icon-192.png",sizes:"192x192",type:"image/png"},{src:"icon-512.png",sizes:"512x512",type:"image/png"},{src:"icon.svg",sizes:"any",type:"image/svg+xml",purpose:"maskable"}]},null,1));
 // el ícono (icon.svg y PNG) lo genera make-icons.js con la marca xGol+ (ops/brand.js)
@@ -53,6 +55,8 @@ fs.writeFileSync(path.join(out,'_headers'),`/*
 /data.json
   Cache-Control: no-cache
 /data-extra.json
+  Cache-Control: no-cache
+/basket.json
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache

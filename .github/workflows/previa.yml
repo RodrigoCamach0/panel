@@ -24,13 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: data.json
+          sparse-checkout: |
+            data.json
+            basket.json
           sparse-checkout-cone-mode: false
       - name: Esperar y congelar cada partido unos 20 minutos antes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ks=$(node -e 'const d=require("./data.json"),now=Date.now();const k=m=>new Date(`${m.date}T${m.time||"00:00"}:00-04:00`).getTime();const s=new Set();for(const m of d.matches||[]){const t=k(m)-now;if(m.status!=="final"&&m.status!=="en juego"&&t>10*60e3&&t<=126*60e3&&(!m.pred||m.pred.early))s.add(Math.round(k(m)/1000))}console.log([...s].sort((a,b)=>a-b).join(" "))')
+          ks=$(node -e 'const d=require("./data.json"),now=Date.now();const k=m=>new Date(`${m.date}T${m.time||"00:00"}:00-04:00`).getTime();const s=new Set();let b={games:[]};try{b=require("./basket.json")}catch(e){}for(const g of b.games||[]){const t=g.t-now;if(g.status==="programado"&&t>10*60e3&&t<=126*60e3&&(!g.pred||g.pred.early))s.add(Math.round(g.t/1000))}for(const m of d.matches||[]){const t=k(m)-now;if(m.status!=="final"&&m.status!=="en juego"&&t>10*60e3&&t<=126*60e3&&(!m.pred||m.pred.early))s.add(Math.round(k(m)/1000))}console.log([...s].sort((a,b)=>a-b).join(" "))')
           echo "Horarios por congelar: ${ks:-ninguno}"
           fin=$(( $(date +%s) + 105*60 ))
           for k in $ks; do

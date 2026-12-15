@@ -1315,6 +1315,15 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 @media (prefers-reduced-motion:reduce){.mpx.ok,.gr.ok{animation:none}}
 .tb{position:relative;overflow:hidden}.tb.tbl{background:none;box-shadow:none;color:transparent;overflow:visible}.tb .tbi{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:var(--logosh)}
 :root{--logosh:drop-shadow(0 0 1px light-dark(rgba(0,0,0,.35),rgba(255,255,255,.7)))}
+.bk{margin-top:34px}.bk .sec{display:flex;align-items:center;gap:10px}.bkb{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--lima);color:#1a1530;letter-spacing:.3px}
+.bkef{margin:0 0 12px;font-size:14px}.bkef b{font-size:18px}.bkd{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+.bkg{display:grid;grid-template-columns:58px 1fr auto;gap:6px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px}
+.bkt{font-weight:800;font-size:16px}.bkt small{display:block;font-size:11px;font-weight:600;color:var(--mute)}.bkm{min-width:0}.bkn{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;line-height:1.3}.bkn img{width:22px;height:22px;object-fit:contain}.bkn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkn em{margin-left:auto;font-style:normal;font-weight:800}
+.bkbar{display:flex;height:6px;border-radius:6px;overflow:hidden;margin:6px 0 4px;background:var(--soft)}.bkbar i{background:var(--pitch)}.bkbar u{background:var(--lima)}
+.bkx{font-size:12px;color:var(--mute)}.bktv{grid-column:2/4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}.bktv b{font-size:18px;color:var(--pitch)}
+@media (prefers-color-scheme:dark){.bktv b{color:var(--lima)}}.bks{grid-column:3;grid-row:1;justify-self:end;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.bks.ok{background:#1f8a4c;color:#fff;border-color:#1f8a4c}.bks.ko{background:var(--red);color:#fff;border-color:var(--red)}.bks.lv{color:var(--red);border-color:var(--red)}.bkfz{font-size:11px;padding:1px 7px;border-radius:999px;border:1px dashed var(--line);color:var(--mute)}.bkfz.c{border-style:solid;color:var(--ink)}
+@media (max-width:520px){.bkg{grid-template-columns:48px 1fr;padding:10px 12px}.bks{grid-column:1/3;grid-row:auto;justify-self:start}.bktv{grid-column:1/3}}
 </style>
 </head>
 <body>
@@ -1372,7 +1381,8 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 <p id="altst" class="altst" role="status">Sin clave configurada: solo se usa ESPN.</p></details>
 <div id="fx"><div class="skl" aria-label="Cargando partidos"><i></i><i></i><i></i></div></div>
 <div class="fxmore" id="fxmore" hidden><button type="button" class="fxall" id="fxall"><span id="fxallt">Ver más partidos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-<p class="fxgo">O seguí con: <a href="#tablas">Tablas</a><a href="#historial">Historial</a><a href="#resultados">Resultados</a><a href="#capturas">Analizar captura</a></p></div>
+<p class="fxgo">O seguí con: <a href="#basquet">Baloncesto</a><a href="#tablas">Tablas</a><a href="#historial">Historial</a><a href="#resultados">Resultados</a><a href="#capturas">Analizar captura</a></p></div>
+<section class="bk" id="basquet" aria-labelledby="bkh"><h2 class="sec" id="bkh">Baloncesto · NBA <span class="bkb">BETA</span></h2><p class="lead">Probabilidades calculadas con los puntos de cada partido de la temporada (los recientes pesan más). Se congelan unos 20 minutos antes del inicio y se califican al terminar. Son probabilidades, no certezas.</p><div id="bk"><p class="src">Cargando partidos de la NBA…</p></div></section>
 </div>
 <aside class="side">
 <details class="sd solo-dueno" id="sdlog"><summary>Qué cambió <span class="sl" id="logn"></span></summary><ul class="log" id="log"></ul></details>
@@ -3833,6 +3843,26 @@ function cdAdd(){document.querySelectorAll(".ex2 .exp").forEach(ex=>{if(ex.datas
  const f=document.querySelector("#fx .ex2 .exp");if(f&&!document.querySelector(".exhint")){const t=document.createElement("span");t.className="exhint";t.textContent="Tocá cualquier número para ver qué significa.";f.before(t)}}
 {const fx=$("fx");if(fx&&"MutationObserver" in window){let pend=0;new MutationObserver(()=>{if(pend)return;pend=1;setTimeout(()=>{pend=0;try{cdAdd()}catch(e){}},60)}).observe(fx,{childList:true,subtree:true})}try{cdAdd()}catch(e){}}
 
+/* baloncesto (NBA): lee basket.json que arma el robot (ops/basket.js) y lo muestra; acá no se recalcula nada */
+{const BKL={GSW:"gs",NOP:"no",NYK:"ny",SAS:"sa",UTA:"utah",WAS:"wsh"},bkLogo=a=>a?"https://a.espncdn.com/i/teamlogos/nba/500/"+(BKL[a]||a.toLowerCase())+".png":"";
+const bkHM=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),bkDay=t=>{const d=new Date(t),h=new Date(Date.now()),k=x=>x.getFullYear()+"-"+x.getMonth()+"-"+x.getDate(),m=new Date(Date.now()+864e5),y=new Date(Date.now()-864e5);return k(d)===k(h)?"Hoy":k(d)===k(m)?"Mañana":k(d)===k(y)?"Ayer":d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"numeric"})};
+const bkPct=x=>Math.round(x*100)+" %";
+function bkRow(g){const p=g.pred,fin=g.status==="final",live=g.status==="en juego",sc=g.hs!=null&&(fin||live);
+ const st=fin&&g.res===true?'<span class="bks ok">ACERTADA</span>':fin&&g.res===false?'<span class="bks ko">FALLADA</span>':live?'<span class="bks lv">EN VIVO'+(g.period?" · "+(g.period>4?"prórroga":g.period+".º cuarto"):"")+"</span>":fin?'<span class="bks">FINAL</span>':g.status==="postergado"?'<span class="bks">POSTERGADO</span>':"";
+ const tm=(n,a,v,pc)=>'<div class="bkn"><img alt="" loading="lazy" src="'+esc(bkLogo(a))+'"><span>'+esc(n)+"</span>"+(sc?"<em>"+v+"</em>":pc!=null?'<em class="bkx">'+bkPct(pc)+"</em>":"")+"</div>";
+ const fz=p&&!fin&&!live?(p.early?'<span class="bkfz" title="Puede cambiar hasta que se congele, unos 20 minutos antes del inicio">Provisorio · se congela 20 min antes</span>':'<span class="bkfz c" title="Guardado antes del partido: es lo que se califica">Congelado '+esc(String(p.at||"").slice(11,16))+" BOT</span>"):"";
+ return '<div class="bkg"><div class="bkt">'+(live||fin?"":bkHM(g.t))+"<small>"+(live||fin?"":"")+"</small></div><div class=\"bkm\">"+tm(g.home,g.ha,g.hs,p&&!sc?p.H:null)+tm(g.away,g.aa,g.as,p&&!sc?p.A:null)+(p?'<div class="bkbar" aria-hidden="true"><i style="width:'+Math.round(p.H*100)+'%"></i><u style="width:'+Math.round(p.A*100)+'%"></u></div><div class="bkx">Local '+esc(g.home)+" · puntos esperados "+Math.round(p.lh)+"-"+Math.round(p.la)+" (total "+p.total+")</div>":'<div class="bkx">Sin pronóstico todavía: sale cuando falten 36 horas.</div>')+"</div>"+st+
+  (p?'<div class="bktv"><b>'+bkPct(p.tv.p)+"</b> "+esc(p.tv.l)+' <span class="bkx">mayor probabilidad</span> '+fz+"</div>":"")+"</div>"}
+function bkDraw(B){const el=$("bk");if(!el)return;const now=Date.now(),G=(B&&B.games)||[];
+ const up=G.filter(g=>g.status!=="final"&&g.t<now+48*3600e3&&g.t>now-5*3600e3),done=G.filter(g=>g.status==="final"&&g.pred&&g.t>now-4*864e5).sort((a,b)=>b.t-a.t).slice(0,12),S=B&&B.stats;
+ let h=S&&S.n?'<p class="bkef">Mayor probabilidad: se cumplió en <b>'+S.ok+" de "+S.n+"</b> partidos ("+Math.round(S.ok/S.n*100)+' %). <span class="bkx">Desde que empezó la sección.</span></p>':'<p class="bkef bkx">La efectividad aparece cuando terminen los primeros partidos calificados.</p>';
+ let last="";up.forEach(g=>{const d=g.status==="en juego"?"En vivo":bkDay(g.t);if(d!==last){h+='<h3 class="bkd">'+esc(d)+"</h3>";last=d}h+=bkRow(g)});
+ if(!up.length)h+='<p class="src">No hay partidos de la NBA en las próximas 48 horas.</p>';
+ if(done.length)h+='<h3 class="bkd">Últimos resultados</h3>'+done.map(bkRow).join("");
+ h+='<p class="src">Datos de partidos: balldontlie.io. Horarios en tu hora local. Actualizado '+esc(String((B&&B.updated)||"").slice(0,16).replace("T"," "))+" (hora de Bolivia).</p>";el.innerHTML=h;
+ el.querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>{im.style.visibility="hidden"},{once:true}))}
+function bkLoad(){if(!$("bk")||/claude\.ai|claudeusercontent/.test(location.hostname))return;fetch("basket.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(B=>{if(B)bkDraw(B);else $("bk").innerHTML='<p class="src">Todavía no hay datos de baloncesto.</p>'}).catch(()=>{const e=$("bk");if(e&&/Cargando/.test(e.textContent))e.innerHTML='<p class="src">No se pudieron cargar los partidos de la NBA. Se reintenta en unos minutos.</p>'})}
+bkLoad();setInterval(bkLoad,3*60e3)}
 /* paquete 2: barra fija al bajar (logo, búsqueda y hoy) */
 {const top=document.querySelector("header.top"),lg=document.querySelector("header .brand svg");if(top&&"IntersectionObserver" in window){
  const b=document.createElement("div");b.id="sbar";b.setAttribute("aria-label","Barra rápida");
