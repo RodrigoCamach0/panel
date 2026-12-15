@@ -1,8 +1,9 @@
 name: Previa (congelar a 20 min)
 
-# Cada 10 minutos mira si algún partido empieza dentro de 10 a 22 minutos y todavía no tiene el pronóstico definitivo
-# (ya con alineaciones). Si hay, dispara la corrida rápida del robot, que lo congela y publica la página.
-# Si no hay ninguno, termina en segundos sin tocar nada.
+# GitHub no respeta el «cada 10 minutos» (a veces pasan 80 minutos entre corridas), así que cada corrida se queda
+# vigilando hasta 105 minutos: para cada horario de inicio con partidos sin congelar, espera hasta 21 minutos antes
+# y recién ahí dispara la corrida rápida del robot, que congela el análisis (snapshot.js, FZMIN=22) y publica la página.
+# Si llega una corrida nueva, reemplaza a la anterior (lee los datos más frescos). Repo público: los minutos no se cobran.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -12,23 +13,31 @@ permissions:
   contents: read
   actions: write
 
+concurrency:
+  group: previa
+  cancel-in-progress: true
+
 jobs:
   vigilar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 112
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: data.json
           sparse-checkout-cone-mode: false
-      - name: ¿Hay partidos por congelar?
-        id: mirar
-        run: |
-          n=$(node -e 'const d=require("./data.json"),now=Date.now();const k=m=>new Date(`${m.date}T${m.time||"00:00"}:00-04:00`).getTime();console.log((d.matches||[]).filter(m=>{const t=k(m)-now;return m.status!=="final"&&t>10*60e3&&t<=22*60e3&&(!m.pred||m.pred.early)}).length)')
-          echo "Partidos por congelar: $n"
-          echo "n=$n" >> "$GITHUB_OUTPUT"
-      - name: Disparar el robot
-        if: steps.mirar.outputs.n != '0'
+      - name: Esperar y congelar cada partido unos 20 minutos antes
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run actualizar.yml -f modo=rapida
+        run: |
+          ks=$(node -e 'const d=require("./data.json"),now=Date.now();const k=m=>new Date(`${m.date}T${m.time||"00:00"}:00-04:00`).getTime();const s=new Set();for(const m of d.matches||[]){const t=k(m)-now;if(m.status!=="final"&&m.status!=="en juego"&&t>10*60e3&&t<=126*60e3&&(!m.pred||m.pred.early))s.add(Math.round(k(m)/1000))}console.log([...s].sort((a,b)=>a-b).join(" "))')
+          echo "Horarios por congelar: ${ks:-ninguno}"
+          fin=$(( $(date +%s) + 105*60 ))
+          for k in $ks; do
+            obj=$(( k - 21*60 )); now=$(date +%s)
+            [ $obj -gt $fin ] && break
+            [ $now -gt $(( k - 10*60 )) ] && continue
+            [ $obj -gt $now ] && { echo "Espero $(( (obj-now)/60 )) min para el horario $(date -u -d @$k +%H:%M) UTC"; sleep $(( obj - now )); }
+            echo "Congelo los partidos de las $(date -u -d @$k +%H:%M) UTC"
+            gh workflow run actualizar.yml -R "$GITHUB_REPOSITORY" -f modo=rapida
+          done
