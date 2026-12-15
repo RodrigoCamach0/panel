@@ -1443,15 +1443,21 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastok" type="button">Listo</button></div>
 
 <script>
+window.__appOk=1;
+// teléfonos viejos: funciones que les faltan
+if(!Array.prototype.flat)Object.defineProperty(Array.prototype,"flat",{configurable:true,writable:true,value:function(d){d=d===undefined?1:d;return this.reduce(function(a,x){return a.concat(Array.isArray(x)&&d>0?x.flat(d-1):x)},[])}});
+if(!Array.prototype.flatMap)Object.defineProperty(Array.prototype,"flatMap",{configurable:true,writable:true,value:function(f,t){return this.map(f,t).flat(1)}});
+if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(p){o[p[0]]=p[1]});return o};
+if(typeof Promise!=="undefined"&&!Promise.prototype.finally)Promise.prototype.finally=function(f){return this.then(function(v){return Promise.resolve(f()).then(function(){return v})},function(e){return Promise.resolve(f()).then(function(){throw e})})};
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
 const DAYS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 const MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const LIVE={"LaLiga":"https://www.flashscore.com/football/spain/laliga/","Premier League":"https://www.flashscore.com/football/england/premier-league/","Serie A":"https://www.flashscore.com/football/italy/serie-a/","Bundesliga":"https://www.flashscore.com/football/germany/bundesliga/","Ligue 1":"https://www.flashscore.com/football/france/ligue-1/","Liga Portugal":"https://www.flashscore.com/football/portugal/liga-portugal/","Liga Argentina":"https://www.flashscore.com/football/argentina/liga-profesional/","División Profesional":"https://www.flashscore.com/football/bolivia/division-profesional/","Brasileirão":"https://www.flashscore.com/football/brazil/serie-a-betano/","MLS":"https://www.flashscore.com/football/usa/mls/","Copa Libertadores":"https://www.flashscore.com/football/south-america/copa-libertadores/","Champions League":"https://www.flashscore.com/football/europe/champions-league/","Europa League":"https://www.flashscore.com/football/europe/europa-league/","Conference League":"https://www.flashscore.com/football/europe/conference-league/"};
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
-const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let data=null,prev=null,newsLimit=8,fresh=new Set();
 const openPj=new Set();
@@ -4050,7 +4056,7 @@ function detFull(m){const done=m.status==="final",live=isLive(m),f3=done?"":form
 function plProBox(){return `<div class="plk plkp" role="note"><span class="plt">Pro</span><p>Alineaciones con su efecto en la probabilidad, investigación previa y cara a cara son del plan <b>Pro</b> (${plUsd(PL.precio.pro_usd||9.99)} USD/mes o ${plUsd(PL.precio.anio_usd)} USD/año).</p><div class="ab"><button type="button" data-plans>Pasar a Pro</button></div></div>`}
 function detFullC(m){const done=m.status==="final",live=!done;return execSum(m,done,live)+liveBox(m,done,live)+ctx(m)+(m.info?'<div class="info">'+esc(m.info)+'</div>':"")+proj(m,done,live)+lineup(m,done,live)}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches||!d.matches("details.det")||!d.open||!data)return;const z=d.querySelector(":scope>.detlazy");if(!z)return;const m=(data.matches||[]).find(x=>mk(x)===z.dataset.detk);if(!m)return;try{z.outerHTML=z.dataset.detc?detFullC(m):detFull(m)}catch(x){z.textContent="No se pudo armar el detalle."}},true);
-function render(){if(data){autoAdd();applyEspn();(data.matches||[]).forEach(applyStats)}buildForm();if(data){RTC=new WeakMap();TVC=new Map();QC=null;autoStep();alMigrate2();if(learnStep())autoStep();computeLW();try{tvPhiCalc()}catch(e){}RTC=new WeakMap();TVC=new Map();QC=null;if(GAPC&&GAPC.clear)GAPC.clear()}hist();filters();board();sinceBox();fixtures();log();news();results();try{tbDraw()}catch(e){}freshness()}
+function render(){const R=(n,f)=>{try{f()}catch(e){console.error("render "+n,e);(window.__errs=window.__errs||[]).push(n+": "+(e&&e.message||e))}};if(data){R("autoAdd",autoAdd);R("espn",applyEspn);R("stats",()=>(data.matches||[]).forEach(applyStats))}R("forma",buildForm);if(data){RTC=new WeakMap();TVC=new Map();QC=null;R("auto",autoStep);R("migrar",alMigrate2);R("aprender",()=>{if(learnStep())autoStep()});R("pesos",computeLW);R("phi",tvPhiCalc);RTC=new WeakMap();TVC=new Map();QC=null;if(GAPC&&GAPC.clear)GAPC.clear()}R("historial",hist);R("filtros",filters);R("tablero",board);R("cambios",sinceBox);R("partidos",fixtures);R("registro",log);R("noticias",news);R("resultados",results);R("tablas",tbDraw);R("frescura",freshness)}
 {let TAP=null,TT=0,ancN=0;document.addEventListener("pointerdown",e=>{TAP=e.target;TT=Date.now()},true);const inst=()=>{if(render.__ancla)return;const RA0=render;
  // ancla: lo que se tocó (su tarjeta o su sección), o la primera tarjeta que se ve; al redibujar, todo queda en el mismo lugar de la pantalla
  render=function(){const t=Date.now()-TT<2500&&TAP&&TAP.isConnected?TAP:document.activeElement,fx=$("fx");let sel=null,at=0;
@@ -4131,5 +4137,7 @@ const espnFirst=setInterval(()=>{if(data){clearInterval(espnFirst);altUI();discU
  /* en la web propia se usa el lector gratis (ocr/, en el navegador): solo hace falta servir la página por http(s). La Edge Function «claude» queda para más adelante */
  if(!/^https?:$/.test(location.protocol))off()})();</script>
 <script>(function(){var M={"#tabsec":"#tablas","#histsec":"#historial","#ressec":"#resultados","#shotsec":"#capturas"};function go(){var n=M[location.hash];if(!n)return;history.replaceState(null,"",n);var el=document.querySelector(n);if(el)el.scrollIntoView()}go();addEventListener("hashchange",go)})()</script>
+<div id="oldbr" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;padding:14px 16px;border-radius:14px;background:#1d1640;color:#fff;font:15px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)"><b>Tu navegador no pudo cargar xGol+ completo.</b><br>Abrilo en Chrome o Safari actualizados (si entraste desde Instagram o Facebook, tocá ⋯ y «Abrir en el navegador»). <a href="./" style="color:#c6f432">Volver a intentar</a></div>
+<script>setTimeout(function(){if(!window.__appOk){var o=document.getElementById("oldbr");if(o)o.hidden=false}},6000)</script>
 </body>
 </html>
