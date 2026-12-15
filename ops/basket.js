@@ -18,15 +18,18 @@ async function games(q){let cur=null,out=[];do{const j=await get('games?'+q+'&pe
    status:x.status_state==='final'?'final':x.status_state==='scheduled'?'programado':'en juego',hs:x.status_state==='scheduled'?null:x.home_team_score,as:x.status_state==='scheduled'?null:x.visitor_team_score,period:x.period||0,clock:x.time||null});
   if(x.postponed)g.status='postergado';if(!byId.has(x.id)){byId.set(x.id,g);B.games.push(g)}}
  const fin=B.games.filter(g=>g.status==='final'),R=M.fit(fin.map(g=>({date:g.date,home:g.home,away:g.away,hs:g.hs,as:g.as})),today);
+ // días seguidos: el equipo jugó el día anterior (fecha de Bolivia; los partidos de la NBA son de noche en EE. UU.)
+ const played=new Set(B.games.filter(g=>g.status!=="postergado").flatMap(g=>[g.home+"|"+g.date,g.away+"|"+g.date])),prev=d=>new Date(new Date(d+"T12:00:00Z").getTime()-864e5).toISOString().slice(0,10);
+ const CAL=M.calib(B.games.filter(g=>g.res!=null&&g.pred&&g.pred.tv));
  let fz=0,pv=0,gr=0;
  for(const g of B.games){const left=g.t-now;
-  if(g.status==='programado'&&left>0&&left<=36*3600e3&&(!g.pred||g.pred.early)){const p=M.predict(R,g.home,g.away);if(p){g.pred=Object.assign(p,{at:iso(now)},left<=FZMIN*60e3?{}:{early:true});left<=FZMIN*60e3?fz++:pv++}}
+  if(g.status==='programado'&&left>0&&left<=36*3600e3&&(!g.pred||g.pred.early)){const p=M.predict(R,g.home,g.away,{bh:played.has(g.home+"|"+prev(g.date)),ba:played.has(g.away+"|"+prev(g.date)),k:CAL.k});if(p){g.pred=Object.assign(p,{at:iso(now)},left<=FZMIN*60e3?{}:{early:true});left<=FZMIN*60e3?fz++:pv++}}
   // empezó sin congelar: vale el último provisorio (también es de antes del partido)
   if(g.status!=='programado'&&g.pred&&g.pred.early){delete g.pred.early;g.pred.ult=true}
   if(g.status==='final'&&g.pred&&g.res==null){g.res=M.grade(g.pred.tv,g.home,g.hs,g.as);gr++}}
  B.games.sort((a,b)=>a.t-b.t);
  const done=B.games.filter(g=>g.res!=null);B.stats={n:done.length,ok:done.filter(g=>g.res).length,win:{n:done.filter(g=>g.pred.tv.k==='win').length,ok:done.filter(g=>g.pred.tv.k==='win'&&g.res).length}};
- B.model=R?{mu:+R.mu.toFixed(1),hca:+R.hca.toFixed(1),n:R.n}:null;B.updated=iso(now);B.season=SEASON;
+ B.model=R?{mu:+R.mu.toFixed(1),hca:+R.hca.toFixed(1),n:R.n,cal:CAL}:null;B.updated=iso(now);B.season=SEASON;
  const txt=JSON.stringify(B);JSON.parse(txt);fs.writeFileSync(F,txt);
  console.log(`basket: ${raw.length} partidos leídos (${calls} pedidos), ${pv} provisorios, ${fz} congelados, ${gr} calificados; efectividad ${B.stats.ok}/${B.stats.n}`)
 })().catch(e=>{console.log('basket: FALLÓ '+e.message+' (basket.json sin cambios)');process.exitCode=0});

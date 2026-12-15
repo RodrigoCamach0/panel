@@ -18,6 +18,7 @@ t('más de 2.5 con 2-1 se cumple',L.tvTest('o25')(2,1)===true);t('más de 2.5 co
 t('más de 5.5 tarjetas con 6 se cumple',L.tvTest('c_o_5')(0,0,S)===true);t('menos de 9.5 córners con 10 no se cumple',L.tvTest('k_u_9')(0,0,S)===false);
 t('tiros al arco del local más de 4.5 con 5 se cumple',L.tvTest('th_o_4')(0,0,S)===true);t('gol en el primer tiempo con 1-0 al descanso se cumple',L.tvTest('g1h')(1,0,S)===true);
 t('sin estadísticas no se califica (null)',L.tvTest('k_o_9')(1,0,null)===null);t('suma de tarjetas incluye rojas',L.statSum(S,'cards')===6);
+t("hándicap: -1.5 pide ganar por 2; +1.5 se cumple perdiendo por 1",L.tvTest("hm15")(2,0)===true&&L.tvTest("hm15")(2,1)===false&&L.tvTest("ap15")(2,1)===true&&L.tvTest("ap15")(3,1)===false&&L.tvTest("hp15")(0,1)===true&&L.tvTest("am15")(0,2)===true);{const T=L.topVar(2.6,0.5,null,"Local","Visita");const v=T.all.find(x=>x.k==="hm15"),w=T.all.find(x=>x.k==="ap15");t("hándicap: las dos caras suman 100 % y el +1.5 obvio no se elige",v&&w&&Math.abs(v.p+w.p-1)<1e-9&&!(T.top.k==="ap15"&&T.top.p>L.TVCAP))}
 // 4) Distribución de conteos: más línea, menos probabilidad
 t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.4,10,1.5));
 // 5) Plan Plus: la web pública no lleva el análisis completo y el paquete de Supabase lo trae entero

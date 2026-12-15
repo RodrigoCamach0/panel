@@ -1800,17 +1800,19 @@ const cntOver=(mu,k,phi)=>1-nCdf((k+0.5-mu)/Math.sqrt(Math.max(.3,phi*mu)));
 const TVS={c:["cards","tarjetas",1.25],k:["corners","córners",1.5],s:["shots","tiros",1.3],t:["onTarget","tiros al arco",1.3]};
 function statSum(S,stat){if(!S||!S.home||!S.away)return null;const cv=T=>T.cards!=null?+T.cards:(T.yellows!=null?(+T.yellows||0)+(+T.reds||0):null);if(stat==="cards"){const a=cv(S.home),b=cv(S.away);return a==null||b==null?null:a+b}const a=S.home[stat],b=S.away[stat];return a==null||b==null?null:+a+ +b}
 // prueba de cumplimiento a partir del código guardado (sirve para el análisis congelado)
-function tvTest(k){const G={"1":(x,y)=>x>y,"X":(x,y)=>x===y,"2":(x,y)=>y>x,"1X":(x,y)=>x>=y,"X2":(x,y)=>y>=x,"12":(x,y)=>x!==y,o15:(x,y)=>x+y>=2,o25:(x,y)=>x+y>=3,o35:(x,y)=>x+y>=4,u15:(x,y)=>x+y<=1,u25:(x,y)=>x+y<=2,u35:(x,y)=>x+y<=3,bs:(x,y)=>x>0&&y>0,bn:(x,y)=>!(x>0&&y>0),hs:(x,y)=>x>0,as:(x,y)=>y>0,h15:(x,y)=>x>=2,a15:(x,y)=>y>=2};
+function tvTest(k){const G={"1":(x,y)=>x>y,"X":(x,y)=>x===y,"2":(x,y)=>y>x,"1X":(x,y)=>x>=y,"X2":(x,y)=>y>=x,"12":(x,y)=>x!==y,o15:(x,y)=>x+y>=2,o25:(x,y)=>x+y>=3,o35:(x,y)=>x+y>=4,u15:(x,y)=>x+y<=1,u25:(x,y)=>x+y<=2,u35:(x,y)=>x+y<=3,bs:(x,y)=>x>0&&y>0,bn:(x,y)=>!(x>0&&y>0),hs:(x,y)=>x>0,as:(x,y)=>y>0,h15:(x,y)=>x>=2,a15:(x,y)=>y>=2,hm15:(x,y)=>x-y>=2,ap15:(x,y)=>x-y<=1,am15:(x,y)=>y-x>=2,hp15:(x,y)=>y-x<=1};
 if(G[k])return G[k];if(k==="g1h")return(x,y,S)=>S&&S.ht&&Array.isArray(S.ht.score)?(+S.ht.score[0]+ +S.ht.score[1]>0):null;{const t=String(k).match(/^t([ha])_([ou])_(\d+)$/);if(t){const sd=t[1]==="h"?"home":"away",line=+t[3],ov=t[2]==="o";return(x,y,S)=>{const v=S&&S[sd]&&S[sd].onTarget!=null?+S[sd].onTarget:null;return v==null?null:(ov?v>line:v<=line)}}}const m=String(k).match(/^([ckst])_([ou])_(\d+)$/);if(m){const st=TVS[m[1]][0],line=+m[3],ov=m[2]==="o";return(x,y,S)=>{const v=statSum(S,st);return v==null?null:(ov?v>line:v<=line)}}return()=>null}
 // una línea de estadística vale si está cerca de lo esperado: hasta 15 % (mínimo 1). «Menos de 40.5 tiros» con 33 esperados se cumple casi siempre y no dice nada
 function TVNEAR(mu){return Math.max(1,0.15*mu)}
 function topVar(lh,la,cm,H,A,X){X=X||{};const f=[1];for(let i=1;i<15;i++)f[i]=f[i-1]*i;const pk=(l,k)=>Math.exp(-l)*Math.pow(l,k)/f[k];
-let h=0,d=0,a=0,b=0,o15=0,o25=0,o35=0,hs=0,as=0,h2=0,a2=0,tot=0;for(let i=0;i<12;i++)for(let j=0;j<12;j++){const v=pk(lh,i)*pk(la,j);tot+=v;if(i>j)h+=v;else if(i===j)d+=v;else a+=v;if(i&&j)b+=v;if(i+j>=2)o15+=v;if(i+j>=3)o25+=v;if(i+j>=4)o35+=v;if(i)hs+=v;if(j)as+=v;if(i>=2)h2+=v;if(j>=2)a2+=v}
-[h,d,a,b,o15,o25,o35,hs,as,h2,a2]=[h,d,a,b,o15,o25,o35,hs,as,h2,a2].map(x=>x/tot);
+let h=0,d=0,a=0,b=0,o15=0,o25=0,o35=0,hs=0,as=0,h2=0,a2=0,hm=0,am=0,tot=0;for(let i=0;i<12;i++)for(let j=0;j<12;j++){const v=pk(lh,i)*pk(la,j);tot+=v;if(i>j)h+=v;else if(i===j)d+=v;else a+=v;if(i&&j)b+=v;if(i+j>=2)o15+=v;if(i+j>=3)o25+=v;if(i+j>=4)o35+=v;if(i)hs+=v;if(j)as+=v;if(i>=2)h2+=v;if(j>=2)a2+=v;if(i-j>=2)hm+=v;if(j-i>=2)am+=v}
+[h,d,a,b,o15,o25,o35,hs,as,h2,a2,hm,am]=[h,d,a,b,o15,o25,o35,hs,as,h2,a2,hm,am].map(x=>x/tot);
 const V=[],add=(k,l,p,o)=>{V.push(Object.assign({k,l,p,ok:tvTest(k),rel:1},o||{}))};
 add("1","Gana "+H,h);add("X","Empate",d);add("2","Gana "+A,a);add("1X",H+" o empate",h+d,{dc:true});add("X2",A+" o empate",a+d,{dc:true});add("12","No hay empate",h+a,{dc:true});
 add("o15","Más de 1.5 goles",o15);add("o25","Más de 2.5 goles",o25);add("o35","Más de 3.5 goles",o35);add("u15","Menos de 1.5 goles",1-o15);add("u25","Menos de 2.5 goles",1-o25);add("u35","Menos de 3.5 goles",1-o35);
 add("bs","Ambos marcan",b);add("bn","No marcan los dos",1-b);add("hs",H+" marca",hs);add("as",A+" marca",as);add("h15",H+" marca 2 o más",h2);add("a15",A+" marca 2 o más",a2);
+// hándicap de 1.5 goles: -1.5 = gana por 2 o más; +1.5 = no pierde por 2 o más (el +1.5 de un partido parejo pasa el 85 % y queda afuera por obvio)
+add("hm15","Hándicap "+H+" -1.5 (gana por 2 o más)",hm);add("ap15","Hándicap "+A+" +1.5 (no pierde por 2 o más)",1-hm);add("am15","Hándicap "+A+" -1.5 (gana por 2 o más)",am);add("hp15","Hándicap "+H+" +1.5 (no pierde por 2 o más)",1-am);
 // estadísticas de partido: solo líneas cercanas a lo esperado (las alejadas casi siempre se cumplen y no informan)
 const cnt=(c,mu,rel)=>{if(!(mu>0))return;const[st,nm,phi0]=TVS[c],phi=(typeof TVPHI!=="undefined"&&TVPHI[c]&&TVPHI[c].phi)||phi0,sd=Math.sqrt(phi*mu);for(let k=Math.max(0,Math.floor(mu-sd));k<=Math.ceil(mu+sd);k++){if(Math.abs(k+0.5-mu)>Math.min(0.8*sd,TVNEAR(mu)))continue;const po=cntOver(mu,k,phi);add(`${c}_o_${k}`,`Más de ${k}.5 ${nm}`,po,{stat:st,rel,cards:c==="c"});add(`${c}_u_${k}`,`Menos de ${k}.5 ${nm}`,1-po,{stat:st,rel,cards:c==="c"})}};
 add("g1h","Gol en el primer tiempo",1-Math.exp(-(lh+la)*0.45),{stat:"ht"});[["h",X.oth,H],["a",X.ota,A]].forEach(([sd,mu,nm])=>{if(!(mu>0))return;const sdv=Math.sqrt(1.3*mu);for(let k=Math.max(0,Math.floor(mu-sdv));k<=Math.ceil(mu+sdv);k++){if(Math.abs(k+0.5-mu)>Math.min(0.8*sdv,TVNEAR(mu)))continue;const po=cntOver(mu,k,1.3);add("t"+sd+"_o_"+k,"Más de "+k+".5 tiros al arco de "+nm,po,{stat:"onTarget"});add("t"+sd+"_u_"+k,"Menos de "+k+".5 tiros al arco de "+nm,1-po,{stat:"onTarget"})}});
@@ -1820,7 +1822,7 @@ let FA=null;try{if(typeof qStats==="function"&&typeof data!=="undefined"&&data){
 const scv=v=>v.p*(FA?FA(qFam(v.l)):1);const el=V.filter(v=>v.p>=0.5&&v.p<=TVCAP).sort((x,y)=>scv(y)-scv(x)),rest=V.filter(v=>!el.includes(v)).sort((x,y)=>y.p-x.p);
 const top=el[0]||V.slice().sort((x,y)=>y.p-x.p)[0];return{top,list:[...el,...rest],cm,all:V}}
 // familia de mercado de una variable (para mostrar variedad sin cambiar la principal)
-function tvFam(k){k=String(k||"");return/^(1|X|2|1X|X2|12)$/.test(k)?"Resultado":/^k_/.test(k)?"Córners":/^c_/.test(k)?"Tarjetas":/^(s_|t_|th_|ta_)/.test(k)?"Tiros":"Goles"}
+function tvFam(k){k=String(k||"");return/^(1|X|2|1X|X2|12|hm15|ap15|am15|hp15)$/.test(k)?"Resultado":/^k_/.test(k)?"Córners":/^c_/.test(k)?"Tarjetas":/^(s_|t_|th_|ta_)/.test(k)?"Tiros":"Goles"}
 // la mejor línea de cada otro mercado (entre 55 % y 85 %), en orden: córners, tarjetas, tiros, goles, resultado
 function tvOtros(T,n){const top=T&&T.top;if(!top)return[];const ft=tvFam(top.k),B={};for(const v of (T.all||T.list||[])){if(!(v.p>=0.55&&v.p<=TVCAP))continue;const f=tvFam(v.k);if(f===ft)continue;if(!B[f]||v.p>B[f].p)B[f]=v}
  return["Córners","Tarjetas","Tiros","Goles","Resultado"].filter(f=>B[f]).map(f=>({f,v:B[f]})).slice(0,n||4)}
@@ -3497,7 +3499,7 @@ let RTC=new WeakMap();{const RB=rating;rating=function(m){let r=RTC.get(m);if(r=
 // ==== Mejoras 2026-12: calidad del análisis, interfaz, chat, aprendizajes por equipo y árbitro, respaldo y Acerca de ====
 // --- Calidad: calibración con el historial (Platt regularizado hacia la identidad), confianza, efectividad por tipo y liga ---
 let QC=null;
-const qFam=l=>/córners/.test(l)?"Córners":/tarjetas/.test(l)?"Tarjetas":/tiros/.test(l)?"Tiros":/o empate|No hay empate/.test(l)?"Doble oportunidad":/^Gana|^Empate/.test(l)?"Resultado":/ marca/.test(l)&&!/marcan/.test(l)?"Gol de un equipo":/marcan/.test(l)?"Ambos marcan":"Goles";
+const qFam=l=>/^Hándicap/.test(l)?"Hándicap":/córners/.test(l)?"Córners":/tarjetas/.test(l)?"Tarjetas":/tiros/.test(l)?"Tiros":/o empate|No hay empate/.test(l)?"Doble oportunidad":/^Gana|^Empate/.test(l)?"Resultado":/ marca/.test(l)&&!/marcan/.test(l)?"Gol de un equipo":/marcan/.test(l)?"Ambos marcan":"Goles";
 /* calibración: el % que se muestra es el que de verdad se cumple. Ajuste logístico (Platt) sobre los cierres, con freno hacia «sin cambio»; el robot lo guarda en data.cal */
 function calFit(pts){const cl=p=>Math.max(1e-4,Math.min(1-1e-4,p)),lg=p=>Math.log(cl(p)/(1-cl(p)));let a=1,b=0;const lam=20;
 for(let it=0;it<100;it++){let ga=lam*(a-1),gb=lam*b,haa=lam,hbb=lam,hab=0;pts.forEach(t=>{const x=lg(t.p),q=1/(1+Math.exp(-(a*x+b))),w=q*(1-q);ga+=(q-t.h)*x;gb+=q-t.h;haa+=w*x*x;hbb+=w;hab+=w*x});const det=haa*hbb-hab*hab;if(!det)break;const da=(hbb*ga-hab*gb)/det,db=(haa*gb-hab*ga)/det;a-=da;b-=db;if(Math.abs(da)+Math.abs(db)<1e-7)break}
@@ -3723,8 +3725,9 @@ document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.targ
 /* paquete 6: glosario */
 const GLO=[["Probabilidad","De cada 100 partidos con los mismos números, cuántas veces pasa algo. 70 % no es seguro: 30 de cada 100 veces pasa otra cosa."],
  ["Goles esperados (xG)","Cuántos goles debería marcar un equipo según la calidad de sus ocasiones, no según lo que entró. Ayuda a ver si un equipo tuvo suerte o no."],
- ["Mayor probabilidad","La variable con más chances de cumplirse en un partido, entre resultado, doble oportunidad, goles, ambos marcan, tarjetas, córners y tiros."],
+ ["Mayor probabilidad","La variable con más chances de cumplirse en un partido, entre resultado, doble oportunidad, hándicap, goles, ambos marcan, tarjetas, córners y tiros."],
  ["Doble oportunidad","Que pase una de dos cosas: que gane el local o empate, que gane la visita o empate, o que no haya empate."],
+ ["Hándicap +1.5 / -1.5","Se le suma o resta un gol y medio a un equipo. -1.5: tiene que ganar por 2 goles o más. +1.5: se cumple si gana, empata o pierde por un solo gol."],
  ["Ambos marcan","Que los dos equipos hagan al menos un gol."],
  ["Más de 2,5 goles","Que entre los dos equipos hagan 3 goles o más."],
  ["Desnivel","Partido con una diferencia clara de nivel entre los equipos (tabla, forma y goles)."],
@@ -3851,7 +3854,7 @@ function bkRow(g){const p=g.pred,fin=g.status==="final",live=g.status==="en jueg
  const st=fin&&g.res===true?'<span class="bks ok">ACERTADA</span>':fin&&g.res===false?'<span class="bks ko">FALLADA</span>':live?'<span class="bks lv">EN VIVO'+(g.period?" · "+(g.period>4?"prórroga":g.period+".º cuarto"):"")+"</span>":fin?'<span class="bks">FINAL</span>':g.status==="postergado"?'<span class="bks">POSTERGADO</span>':"";
  const tm=(n,a,v,pc)=>'<div class="bkn"><img alt="" loading="lazy" src="'+esc(bkLogo(a))+'"><span>'+esc(n)+"</span>"+(sc?"<em>"+v+"</em>":pc!=null?'<em class="bkx">'+bkPct(pc)+"</em>":"")+"</div>";
  const fz=p&&!fin&&!live?(p.early?'<span class="bkfz" title="Puede cambiar hasta que se congele, unos 20 minutos antes del inicio">Provisorio · se congela 20 min antes</span>':'<span class="bkfz c" title="Guardado antes del partido: es lo que se califica">Congelado '+esc(String(p.at||"").slice(11,16))+" BOT</span>"):"";
- return '<div class="bkg"><div class="bkt">'+(live||fin?"":bkHM(g.t))+"<small>"+(live||fin?"":"")+"</small></div><div class=\"bkm\">"+tm(g.home,g.ha,g.hs,p&&!sc?p.H:null)+tm(g.away,g.aa,g.as,p&&!sc?p.A:null)+(p?'<div class="bkbar" aria-hidden="true"><i style="width:'+Math.round(p.H*100)+'%"></i><u style="width:'+Math.round(p.A*100)+'%"></u></div><div class="bkx">Local '+esc(g.home)+" · puntos esperados "+Math.round(p.lh)+"-"+Math.round(p.la)+" (total "+p.total+")</div>":'<div class="bkx">Sin pronóstico todavía: sale cuando falten 36 horas.</div>')+"</div>"+st+
+ return '<div class="bkg"><div class="bkt">'+(live||fin?"":bkHM(g.t))+"<small>"+(live||fin?"":"")+"</small></div><div class=\"bkm\">"+tm(g.home,g.ha,g.hs,p&&!sc?p.H:null)+tm(g.away,g.aa,g.as,p&&!sc?p.A:null)+(p?'<div class="bkbar" aria-hidden="true"><i style="width:'+Math.round(p.H*100)+'%"></i><u style="width:'+Math.round(p.A*100)+'%"></u></div><div class="bkx">Local '+esc(g.home)+" · puntos esperados "+Math.round(p.lh)+"-"+Math.round(p.la)+" (total "+p.total+")"+(p.notes&&p.notes.length?" · "+esc(p.notes.join(" · "))+" (días seguidos)":"")+"</div>":'<div class="bkx">Sin pronóstico todavía: sale cuando falten 36 horas.</div>')+"</div>"+st+
   (p?'<div class="bktv"><b>'+bkPct(p.tv.p)+"</b> "+esc(p.tv.l)+' <span class="bkx">mayor probabilidad</span> '+fz+"</div>":"")+"</div>"}
 function bkDraw(B){const el=$("bk");if(!el)return;const now=Date.now(),G=(B&&B.games)||[];
  const up=G.filter(g=>g.status!=="final"&&g.t<now+48*3600e3&&g.t>now-5*3600e3),done=G.filter(g=>g.status==="final"&&g.pred&&g.t>now-4*864e5).sort((a,b)=>b.t-a.t).slice(0,12),S=B&&B.stats;

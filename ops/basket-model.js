@@ -20,15 +20,22 @@ function fit(games,asOf,o={}){const hl=o.hl||40,lam=o.lam||8,t0=new Date(asOf+'T
  const gp={};G.forEach(g=>{gp[g.home]=(gp[g.home]||0)+1;gp[g.away]=(gp[g.away]||0)+1});
  return{mu,hca,off,def,gp,n:G.length,asOf,sdM:o.sdM||14,sdT:o.sdT||19}}
 const Phi=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
-function predict(R,home,away){if(!R||!(home in R.off)||!(away in R.off))return null;
- const lh=R.mu+R.hca/2+R.off[home]-R.def[away],la=R.mu-R.hca/2+R.off[away]-R.def[home],M=lh-la,T=lh+la,H=Phi(M/R.sdM);
+// cx: {bh,ba} = jugó ayer (días seguidos): anota ~1 punto menos y recibe ~0.8 más (efecto conocido de la NBA; con una sola temporada no se puede medir bien)
+// k: autoajuste por calibración (ops/basket.js): si la mayor probabilidad se cumple menos de lo que dice, k>1 y todo se vuelve más prudente
+const B2B=[1,0.8];
+function predict(R,home,away,cx={}){if(!R||!(home in R.off)||!(away in R.off))return null;const k=cx.k||1,sdM=R.sdM*k,sdT=R.sdT*k;
+ let lh=R.mu+R.hca/2+R.off[home]-R.def[away],la=R.mu-R.hca/2+R.off[away]-R.def[home];const notes=[];
+ if(cx.bh){lh-=B2B[0];la+=B2B[1];notes.push(home+" jugó ayer")}if(cx.ba){la-=B2B[0];lh+=B2B[1];notes.push(away+" jugó ayer")}
+ const M=lh-la,T=lh+la,H=Phi(M/sdM);
  const fav=M>=0?home:away,dog=M>=0?away:home,am=Math.abs(M),pf=Math.max(H,1-H),opts=[{l:'Gana '+fav,p:pf,k:'win',t:fav}];
  // el que no es favorito, con ventaja (no pierde por más de N): línea cerca de lo esperado
- for(const h of [Math.floor(am)+3.5,Math.floor(am)+5.5])opts.push({l:dog+' +'+h+' (no pierde por más de '+Math.floor(h)+')',p:Phi((h-am)/R.sdM),k:'hcp',t:dog,h});
+ for(const h of [Math.floor(am)+3.5,Math.floor(am)+5.5])opts.push({l:dog+' +'+h+' (no pierde por más de '+Math.floor(h)+')',p:Phi((h-am)/sdM),k:'hcp',t:dog,h});
  // puntos totales: líneas a no más de 6 puntos de lo esperado
- for(const d of [4,6]){const lo=Math.floor(T-d)+.5,hi=Math.ceil(T+d)-.5;opts.push({l:'Más de '+lo+' puntos',p:1-Phi((lo-T)/R.sdT),k:'over',x:lo},{l:'Menos de '+hi+' puntos',p:Phi((hi-T)/R.sdT),k:'under',x:hi})}
- const tv=opts.sort((a,b)=>b.p-a.p)[0];return{H:+H.toFixed(3),A:+(1-H).toFixed(3),lh:+lh.toFixed(1),la:+la.toFixed(1),total:+T.toFixed(1),margin:+M.toFixed(1),tv:{...tv,p:+tv.p.toFixed(3)},opts:opts.map(o=>({l:o.l,p:+o.p.toFixed(3)}))}}
+ for(const d of [4,6]){const lo=Math.floor(T-d)+.5,hi=Math.ceil(T+d)-.5;opts.push({l:'Más de '+lo+' puntos',p:1-Phi((lo-T)/sdT),k:'over',x:lo},{l:'Menos de '+hi+' puntos',p:Phi((hi-T)/sdT),k:'under',x:hi})}
+ const tv=opts.sort((a,b)=>b.p-a.p)[0];return{H:+H.toFixed(3),A:+(1-H).toFixed(3),lh:+lh.toFixed(1),la:+la.toFixed(1),total:+T.toFixed(1),margin:+M.toFixed(1),tv:{...tv,p:+tv.p.toFixed(3)},opts:opts.map(o=>({l:o.l,p:+o.p.toFixed(3)})),notes,k:+k.toFixed(2)}}
 // ¿se cumplió la variable? con el marcador final
 function grade(tv,home,hs,as){if(hs==null||as==null)return null;const m=tv.t===home?hs-as:as-hs,T=hs+as;
  if(tv.k==='win')return m>0;if(tv.k==='hcp')return m+tv.h>0;if(tv.k==='over')return T>tv.x;if(tv.k==='under')return T<tv.x;return null}
-module.exports={fit,predict,grade,Phi};
+// autoajuste: con 30 o más calificados compara lo que decía la mayor probabilidad con lo que se cumplió
+function calib(done){const n=done.length;if(n<30)return{n,k:1};const cl=done.reduce((a,g)=>a+g.pred.tv.p,0)/n,hit=done.filter(g=>g.res).length/n;return{n,cl:+cl.toFixed(3),hit:+hit.toFixed(3),k:+Math.min(1.25,Math.max(.9,1+(cl-hit)*2.5)).toFixed(2)}}
+module.exports={fit,predict,grade,Phi,calib,B2B};
