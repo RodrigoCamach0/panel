@@ -100,9 +100,9 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  const J=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data.json'),'utf8')),base=(J.matches||[]).find(m=>m.pred&&m.pred.lh!=null&&!m.pred.late);
  const at=min=>{const d=new Date(Date.now()+min*60e3-4*3600e3).toISOString();return{date:d.slice(0,10),time:d.slice(11,16)}};
  const mk=(min,home)=>Object.assign(JSON.parse(JSON.stringify(base)),at(min),{tag:home,status:'programado',score:undefined,pred:Object.assign(JSON.parse(JSON.stringify(base.pred)),{early:true})});
- J.matches=[mk(25,'Prueba A'),mk(55,'Prueba B'),mk(-5,'Prueba C')].map((m,j)=>j===2?Object.assign(m,{status:'en juego'}):m);fs.writeFileSync(path.join(D,'data.json'),JSON.stringify(J));
+ J.matches=[mk(15,'Prueba A'),mk(55,'Prueba B'),mk(-5,'Prueba C')].map((m,j)=>j===2?Object.assign(m,{status:'en juego'}):m);fs.writeFileSync(path.join(D,'data.json'),JSON.stringify(J));
  cp.spawnSync(process.execPath,['snapshot.js'],{cwd:D,encoding:'utf8'});const O=JSON.parse(fs.readFileSync(path.join(D,'data.json'),'utf8')).matches,P=n=>O.find(m=>m.tag===n).pred;
- t('congelado: a 25 min del inicio queda definitivo; a 55 min sigue provisorio; si empezó sin congelar vale el último provisorio',!P('Prueba A').early&&P('Prueba B').early&&!P('Prueba C').early&&P('Prueba C').ult);fs.rmSync(D,{recursive:true,force:true})}
+ t('congelado: a 15 min del inicio queda definitivo; a 55 min sigue provisorio; si empezó sin congelar vale el último provisorio',!P('Prueba A').early&&P('Prueba B').early&&!P('Prueba C').early&&P('Prueba C').ult);fs.rmSync(D,{recursive:true,force:true})}
  {const Z=new Function(g('teamLgRate')+g('isIntl')+';return{teamLgRate,INTLC:{test:isIntl}}')();
  t('nivel de liga: Bodø (Noruega) pesa menos que Lens (Francia) y la Champions se reconoce como cruce',Z.teamLgRate([{comp:'Eliteserien'},{comp:'Eliteserien'},{comp:'Champions League'}])<Z.teamLgRate([{comp:'Ligue 1'}])&&Z.teamLgRate([{comp:'Premier League'}])===1&&Z.INTLC.test('Champions League')&&!Z.INTLC.test('LaLiga'))}
  t('chat: reconoce equipos por su sigla (PSV)',TM(' 1 gol de psv ','PSV Eindhoven')&&!TM(' 1 gol de psv ','Atlético de Madrid'));

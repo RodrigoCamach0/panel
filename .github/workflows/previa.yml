@@ -1,6 +1,6 @@
-name: Previa (congelar a 30 min)
+name: Previa (congelar a 20 min)
 
-# Cada 10 minutos mira si algún partido empieza dentro de 12 a 29 minutos y todavía no tiene el pronóstico definitivo
+# Cada 10 minutos mira si algún partido empieza dentro de 10 a 22 minutos y todavía no tiene el pronóstico definitivo
 # (ya con alineaciones). Si hay, dispara la corrida rápida del robot, que lo congela y publica la página.
 # Si no hay ninguno, termina en segundos sin tocar nada.
 on:
@@ -24,7 +24,7 @@ jobs:
       - name: ¿Hay partidos por congelar?
         id: mirar
         run: |
-          n=$(node -e 'const d=require("./data.json"),now=Date.now();const k=m=>new Date(`${m.date}T${m.time||"00:00"}:00-04:00`).getTime();console.log((d.matches||[]).filter(m=>{const t=k(m)-now;return m.status!=="final"&&t>12*60e3&&t<=29*60e3&&(!m.pred||m.pred.early)}).length)')
+          n=$(node -e 'const d=require("./data.json"),now=Date.now();const k=m=>new Date(`${m.date}T${m.time||"00:00"}:00-04:00`).getTime();console.log((d.matches||[]).filter(m=>{const t=k(m)-now;return m.status!=="final"&&t>10*60e3&&t<=22*60e3&&(!m.pred||m.pred.early)}).length)')
           echo "Partidos por congelar: $n"
           echo "n=$n" >> "$GITHUB_OUTPUT"
       - name: Disparar el robot

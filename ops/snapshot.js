@@ -34,7 +34,7 @@ return{tv,H:r3(q.H),D:r3(q.D),A:r3(q.A),B:r3(q.B),O:r3(q.O),O4:r3(q.O4),sh:r3(q.
 const HEALED=[];['last3','buildForm','teamLgRate','isIntl','rating','poisson','topVar','tvExt','baseStats','statCal','cardsCtx','lgMatchF','tsMix','tsTeam','tsLigas','tsGen','calP','tvOf','statsOf','pjNum','r3','kick'].forEach(n=>{try{global[n]=eval(n)}catch(e){}});try{global.PJM=eval('PJM')}catch(e){}
 function heal(fn){for(let i=0;i<20;i++){try{return fn()}catch(e){const mm=/^([A-Za-z_$][A-Za-z0-9_$]*) is not defined/.exec(e&&e.message||'');if(!mm)throw e;const n=mm[1];let code=null;if(html.includes('function '+n+'('))code=grab(n);else{const k=html.search(new RegExp('(?:const|let|var) '+n.replace(/[$]/g,'[$]')+'='));if(k>=0)code=html.slice(k,html.indexOf(String.fromCharCode(10),k)).replace(/^(const|let) /,'var ')}if(!code||HEALED.includes(n))throw e;(0,eval)(code);HEALED.push(n)}}}
 {const S=(data.matches||[]).filter(m=>m.pred&&m.pred.lh!=null).slice(0,12);for(const m of S){try{heal(()=>{const R=rating(m),c=Object.assign({},m,{pred:null}),X=tvExt(c,+m.pred.lh,+m.pred.la,R);topVar(+m.pred.lh,+m.pred.la,X.cm,m.home,m.away,X);const B=baseStats(c);statCal(c,+m.pred.lh,+m.pred.la,R,B.ph,B.pa)})}catch(e){}}if(HEALED.length)console.log('snapshot: se autocompletaron funciones de la página: '+HEALED.join(', '))}
-const FZMIN=+(process.env.FZMIN||30);
+const FZMIN=+(process.env.FZMIN||22);
 const backfill=process.argv.includes('--backfill');let frozen=0,late=0,arch=0,upd=0;
 (data.matches||[]).forEach(m=>{const t=kick(m),fin=m.status==='final';
  // 30 min antes (ya con alineaciones; un vigilante dispara el robot cada 10 min cerca del inicio): congela y reemplaza el provisorio. Hasta 24 h antes: provisorio que se rehace en cada corrida.
