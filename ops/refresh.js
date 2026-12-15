@@ -5,11 +5,11 @@ const fs=require('fs'),path=require('path');const P=path.join(__dirname,'data.js
  for(const T of[d.standings,d.teamStats])if(T&&T[c]&&T[c][a]){T[c][b]=T[c][a];delete T[c][a]}
  for(const L of[d.matches,d.leagueResults,d.history])(L||[]).forEach(m=>{if(m.comp!==c)return;let ch=false;if(m.home===a){m.home=b;ch=true}if(m.away===a){m.away=b;ch=true}if(ch&&L===d.matches&&m.status!=='final'&&m.pred&&!m.pred.at)delete m.pred});
  if(d.escudos&&d.escudos[a]==='2686')delete d.escudos[a]}}
-const SL={"Serie A":"ita.1","Premier League":"eng.1","LaLiga":"esp.1","Liga MX":"mex.1","Bundesliga":"ger.1","División Profesional":"bol.1","Copa Bolivia":"bol.copa","Copa del Rey":"esp.copa_del_rey","Brasileirão":"bra.1","MLS":"usa.1","Copa Libertadores":"conmebol.libertadores","Ligue 1":"fra.1","Liga Portugal":"por.1","Liga Argentina":"arg.1","Champions League":"uefa.champions","Europa League":"uefa.europa","Conference League":"uefa.europa.conf","Copa Sudamericana":"conmebol.sudamericana","Liga Colombia":"col.1","Liga Chile":"chi.1","Liga Perú":"per.1","Liga Ecuador":"ecu.1","Liga Uruguay":"uru.1","Liga Paraguay":"par.1"};
+const SL={"Serie A":"ita.1","Premier League":"eng.1","LaLiga":"esp.1","Liga MX":"mex.1","Bundesliga":"ger.1","División Profesional":"bol.1","Copa Bolivia":"bol.copa","Copa del Rey":"esp.copa_del_rey","EFL Cup":"eng.league_cup","Coppa Italia":"ita.coppa_italia","Brasileirão":"bra.1","MLS":"usa.1","Copa Libertadores":"conmebol.libertadores","Ligue 1":"fra.1","Liga Portugal":"por.1","Liga Argentina":"arg.1","Champions League":"uefa.champions","Europa League":"uefa.europa","Conference League":"uefa.europa.conf","Copa Sudamericana":"conmebol.sudamericana","Liga Colombia":"col.1","Liga Chile":"chi.1","Liga Perú":"per.1","Liga Ecuador":"ecu.1","Liga Uruguay":"uru.1","Liga Paraguay":"par.1"};
 // copas que se agregan aunque todavía no haya partidos suyos en la lista
-const SIEMPRE=new Set(["Copa Bolivia","Copa del Rey"]);
+const SIEMPRE=new Set(["Copa Bolivia","Copa del Rey","EFL Cup","Coppa Italia"]);
 // copas nacionales: los nombres se buscan en la tabla de la liga del país (ESPN dice «Real Betis», la tabla «Betis»)
-const CUPLIGA={"Copa del Rey":"LaLiga","Copa Bolivia":"División Profesional"};
+const CUPLIGA={"Copa del Rey":"LaLiga","EFL Cup":"Premier League","Coppa Italia":"Serie A","Copa Bolivia":"División Profesional"};
 const LEAGUE=new Set(["LaLiga","Premier League","Serie A","Bundesliga","Liga MX","División Profesional","Brasileirão","MLS","Ligue 1","Liga Portugal","Liga Argentina","Liga Colombia","Liga Chile","Liga Perú","Liga Ecuador","Liga Uruguay","Liga Paraguay","Champions League"]);
 const NOW=Date.now(),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00',bot=t=>{const x=new Date(t-4*3600e3).toISOString();return[x.slice(0,10),x.slice(11,16)]};
 const kick=m=>new Date(`${m.date}T${m.time||'00:00'}:00-04:00`).getTime();
