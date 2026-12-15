@@ -1714,9 +1714,12 @@ if(n<3&&!s)return null;const Ls=s?lgAvg(m.comp):null;
 // copa del país: mitad de peso; si el rival no está en ninguna tabla nuestra es de una categoría más baja: ganarle suma poco y perder o recibir goles pesa
 const wq=x=>x.cup?.5:1,so=x=>x.cup&&!(STIDX[fk(x.opp,"")]||[]).length?{att:.6,def:1.6}:strength(x.opp),nw=g.reduce((a,x)=>a+wq(x),0);
 const ra=n?g.reduce((a,x)=>a+wq(x)*fq(x)*x.gf/(lgAvg(x.comp)*cl(so(x).def)),0)/nw:1,rd=n?g.reduce((a,x)=>a+wq(x)*x.ga/(fq(x)*lgAvg(x.comp)*cl(so(x).att)),0)/nw:1;
-const pa=s?mix(s.xg,s.gf)/s.gp/Ls:1,pd=s?mix(s.xga,s.ga)/s.gp/Ls:1,W=s?10:2;
-return{att:Math.max(.3,(nw*ra+W*pa)/(nw+W)),def:Math.max(.3,(nw*rd+W*pd)/(nw+W)),n,season:!!s,ra,rd,pa,pd,g}};
+// copa del país sin tabla propia: se parte del nivel de su categoría (Segunda ataca menos y recibe más contra uno de primera), y la racha en su liga mueve pero no lo vuelve de primera
+const CN=!s&&isCupNac(m.comp)&&lr<.97,pa=s?mix(s.xg,s.gf)/s.gp/Ls:CN?Math.pow(lr,.8):1,pd=s?mix(s.xga,s.ga)/s.gp/Ls:CN?Math.pow(lr,-.8):1,W=s?10:CN?5:2;
+return{att:Math.max(.3,(nw*ra+W*pa)/(nw+W)),def:Math.max(.3,(nw*rd+W*pd)/(nw+W)),n,season:!!s,ra,rd,pa,pd,g,lr,CN}};
 const H=st(m.home),A=st(m.away);if(!H||!A)return null;
+// copa contra uno de categoría más alta: golear y no recibir goles en su liga no lo vuelve mejor que su nivel (tope de ataque y de defensa)
+if(isCupNac(m.comp))[[H,A],[A,H]].forEach(([T,O])=>{if(T.CN&&O.lr-T.lr>.1){T.att=Math.min(T.att,Math.pow(T.lr,.5));T.def=Math.max(T.def,Math.pow(T.lr,-.5))}});
 let L=ST?lgAvg(m.comp):null;if(L==null){const cs=[...H.g,...A.g].map(x=>lgAvg(x.comp));L=cs.length?cs.reduce((a,b)=>a+b,0)/cs.length:1.35}
 [H,A].forEach(T=>{T.sa=T.season?T.pa*L:null;T.sd=T.season?T.pd*L:null;T.raG=T.ra*L;T.rdG=T.rd*L});
 let kL=1;if(ST){const pre=m.comp+"|",d0=new Date(new Date(m.date+"T12:00:00Z").getTime()-35*864e5).toISOString().slice(0,10);let s=0,n=0;Object.keys(FORM).forEach(k=>{if(k.startsWith(pre))FORM[k].forEach(x=>{if(x.date<m.date&&x.date>=d0){s+=x.gf;n++}})});if(n>=16)kL=(0.6*L+0.4*s/n)/L}
