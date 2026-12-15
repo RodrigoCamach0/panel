@@ -1324,6 +1324,7 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 @media (prefers-color-scheme:dark){.bktv b{color:var(--lima)}}.bks{grid-column:3;grid-row:1;justify-self:end;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
 .bks.ok{background:#1f8a4c;color:#fff;border-color:#1f8a4c}.bks.ko{background:var(--red);color:#fff;border-color:var(--red)}.bks.lv{color:var(--red);border-color:var(--red)}.bkfz{font-size:11px;padding:1px 7px;border-radius:999px;border:1px dashed var(--line);color:var(--mute)}.bkfz.c{border-style:solid;color:var(--ink)}
 @media (max-width:520px){.bkg{grid-template-columns:48px 1fr;padding:10px 12px}.bks{grid-column:1/3;grid-row:auto;justify-self:start}.bktv{grid-column:1/3}}
+.bkdet{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px}.bkdet summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--pitch)}@media (prefers-color-scheme:dark){.bkdet summary{color:var(--lima)}}.bkst{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}.bkst th,.bkst td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}.bkst tbody th{font-weight:600;color:var(--mute);font-size:12px}.bkfm{display:inline-block;width:18px;height:18px;line-height:18px;border-radius:4px;font-style:normal;font-size:11px;font-weight:800;color:#fff;margin:0 1px}.bkfm.w{background:#1f8a4c}.bkfm.l{background:var(--red)}.bkg .chat,.bkg .chlk{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -3846,26 +3847,81 @@ function cdAdd(){document.querySelectorAll(".ex2 .exp").forEach(ex=>{if(ex.datas
  const f=document.querySelector("#fx .ex2 .exp");if(f&&!document.querySelector(".exhint")){const t=document.createElement("span");t.className="exhint";t.textContent="Tocá cualquier número para ver qué significa.";f.before(t)}}
 {const fx=$("fx");if(fx&&"MutationObserver" in window){let pend=0;new MutationObserver(()=>{if(pend)return;pend=1;setTimeout(()=>{pend=0;try{cdAdd()}catch(e){}},60)}).observe(fx,{childList:true,subtree:true})}try{cdAdd()}catch(e){}}
 
-/* baloncesto (NBA): lee basket.json que arma el robot (ops/basket.js) y lo muestra; acá no se recalcula nada */
+/* baloncesto (NBA): lee basket.json que arma el robot (ops/basket.js) y lo muestra; acá no se recalcula el pronóstico */
 {const BKL={GSW:"gs",NOP:"no",NYK:"ny",SAS:"sa",UTA:"utah",WAS:"wsh"},bkLogo=a=>a?"https://a.espncdn.com/i/teamlogos/nba/500/"+(BKL[a]||a.toLowerCase())+".png":"";
-const bkHM=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),bkDay=t=>{const d=new Date(t),h=new Date(Date.now()),k=x=>x.getFullYear()+"-"+x.getMonth()+"-"+x.getDate(),m=new Date(Date.now()+864e5),y=new Date(Date.now()-864e5);return k(d)===k(h)?"Hoy":k(d)===k(m)?"Mañana":k(d)===k(y)?"Ayer":d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"numeric"})};
-const bkPct=x=>Math.round(x*100)+" %";
+let BK=null;const BKOPEN=new Set(),BKCHAT={};
+const bkHM=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),bkDay=t=>{const d=new Date(t),k=x=>x.getFullYear()+"-"+x.getMonth()+"-"+x.getDate(),h=new Date(Date.now()),m=new Date(Date.now()+864e5),y=new Date(Date.now()-864e5);return k(d)===k(h)?"Hoy":k(d)===k(m)?"Mañana":k(d)===k(y)?"Ayer":d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"numeric"})};
+const bkPct=x=>Math.round(x*100)+" %",bkF=x=>String(Math.round(x*10)/10).replace(".",","),bkOrd=n=>n+".º";
+function bkPhi(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+const bkT=n=>(BK&&BK.teams&&BK.teams[n])||null,bkShort=n=>String(n).split(" ").slice(-1)[0];
+const bkRec=(w,l)=>w+"-"+l;
+function bkForm(x){if(!x||!x.last)return"";return x.last.map(g=>'<i class="bkfm '+(g.s>g.a?"w":"l")+'" title="'+esc((g.s>g.a?"Ganó ":"Perdió ")+g.s+"-"+g.a+(g.ha==="L"?" de local contra ":" de visita contra ")+g.o+" ("+g.d.slice(8,10)+"/"+g.d.slice(5,7)+")")+'">'+(g.s>g.a?"G":"P")+"</i>").join("")}
+const bkStreak=x=>!x||!x.streak?"—":x.streak>0?"Ganó "+x.streak+(x.streak>1?" seguidos":""):"Perdió "+(-x.streak)+(x.streak<-1?" seguidos":"");
+function bkStats(g){const p=g.pred,A=bkT(g.home),Bt=bkT(g.away);if(!A||!Bt)return'<p class="src">Todavía no hay estadísticas de estos equipos.</p>';
+ const row=(t,a,b)=>"<tr><td>"+a+"</td><th>"+t+"</th><td>"+b+"</td></tr>";
+ const rest=n=>p&&p.notes&&p.notes.some(x=>x.indexOf(n)===0)?"Jugó ayer":"Descansado";
+ let h='<table class="bkst"><thead><tr><th>'+esc(bkShort(g.home))+"</th><th></th><th>"+esc(bkShort(g.away))+"</th></tr></thead><tbody>"+
+  row("Récord",bkRec(A.w,A.l),bkRec(Bt.w,Bt.l))+row("Local / visita",bkRec(A.hw,A.hl)+" de local",bkRec(Bt.aw,Bt.al)+" de visita")+
+  row("Puntos por partido",bkF(A.ppg),bkF(Bt.ppg))+row("Recibe por partido",bkF(A.opp),bkF(Bt.opp))+
+  row("Ataque (ranking NBA)",A.rkO?bkOrd(A.rkO):"—",Bt.rkO?bkOrd(Bt.rkO):"—")+row("Defensa (ranking NBA)",A.rkD?bkOrd(A.rkD):"—",Bt.rkD?bkOrd(Bt.rkD):"—")+
+  row("Últimos 5",bkForm(A),bkForm(Bt))+row("Racha",bkStreak(A),bkStreak(Bt))+row("Descanso",rest(g.home),rest(g.away))+"</tbody></table>";
+ const hh=g.h2h||[];h+='<p class="bkx"><b>Cara a cara esta temporada:</b> '+(hh.length?hh.map(x=>esc(bkShort(x.h)+" "+x.hs+"-"+x.as+" "+bkShort(x.a))+" ("+x.d.slice(8,10)+"/"+x.d.slice(5,7)+")").join(" · "):"todavía no se enfrentaron.")+"</p>";
+ if(p&&p.opts){const o=p.opts.slice().sort((a,b)=>b.p-a.p).filter(x=>x.l!==p.tv.l).slice(0,5);if(o.length)h+='<p class="bkx"><b>Otras opciones:</b> '+o.map(x=>esc(x.l)+" <b>"+bkPct(x.p)+"</b>").join(" · ")+"</p>"}
+ if(p)h+='<p class="bkx"><b>Lectura:</b> '+esc(bkRead(g))+"</p>";return h}
+function bkRead(g){const p=g.pred,A=bkT(g.home),Bt=bkT(g.away),fav=p.H>=.5?g.home:g.away,F=p.H>=.5?A:Bt,D=p.H>=.5?Bt:A,pf=Math.max(p.H,p.A);
+ let s=(pf>=.7?"Favorito claro: ":pf>=.58?"Favorito: ":"Partido parejo; apenas favorito ")+fav+" ("+bkPct(pf)+"), por "+bkF(Math.abs(p.margin))+" puntos esperados.";
+ if(F&&D&&F.rkN&&D.rkN)s+=" En diferencia de puntos va "+bkOrd(F.rkN)+" de la liga contra "+bkOrd(D.rkN)+".";
+ if(p.notes&&p.notes.length)s+=" "+p.notes.join(" y ")+": llega con menos descanso.";
+ s+=" Total esperado: "+bkF(p.total)+" puntos.";return s}
+/* chat del partido (mismas reglas que el de fútbol: responde con los datos del pronóstico; solo Pro) */
+const bkNorm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function bkWho(g,q){const Q=bkNorm(q),hit=n=>{const w=bkNorm(n).split(" ");return w.some(x=>x.length>3&&Q.indexOf(x)>=0)};const h=hit(g.home)||/\blocal\b/.test(Q),a=hit(g.away)||/visit/.test(Q);return h&&!a?"H":a&&!h?"A":null}
+function bkAns(g,q){const p=g.pred,Q=bkNorm(q);if(!p)return"Todavía no hay pronóstico para este partido: sale cuando falten 36 horas.";
+ const nm=Q.match(/(\d+(?:[.,]\d+)?)/),n=nm?parseFloat(nm[1].replace(",",".")):null,who=bkWho(g,q),A=bkT(g.home),Bt=bkT(g.away);
+ if(/apost|segur|fija|garant/.test(Q))return"Son probabilidades, no certezas: un "+bkPct(p.tv.p)+" también falla. xGol+ no es para apostar dinero.";
+ if(n!=null&&n>=150||/punto|total|over|under/.test(Q)&&!/handicap|ventaja|diferencia|por cuant/.test(Q)){const x=n!=null&&n>=150?n:Math.round(p.total)+.5,po=1-bkPhi((x-p.total)/p.sdT);return"Esperamos <b>"+bkF(p.total)+"</b> puntos entre los dos ("+Math.round(p.lh)+"-"+Math.round(p.la)+"). Más de "+bkF(x)+": <b>"+Math.round(po*100)+" %</b>. Menos de "+bkF(x)+": <b>"+Math.round((1-po)*100)+" %</b>."}
+ if(/handicap|ventaja|diferencia|por cuant|por mas de|\+|-\s*\d/.test(Q)||(n!=null&&n<40&&who)){const t=who||(p.H>=.5?"H":"A"),tn=t==="H"?g.home:g.away,m=t==="H"?p.margin:-p.margin;
+  if(n==null)return tn+": diferencia esperada <b>"+(m>=0?"+":"")+bkF(m)+"</b> puntos. Probabilidad de ganar: <b>"+bkPct(t==="H"?p.H:p.A)+"</b>.";
+  const plus=/\+/.test(q)||/no pierde|ventaja/.test(Q),pr=plus?bkPhi((n+m)/p.sdM):1-bkPhi((n-m)/p.sdM);
+  return plus?tn+" +"+bkF(n)+" (gana, o pierde por menos de "+bkF(n)+"): <b>"+Math.round(pr*100)+" %</b>.":tn+" gana por más de "+bkF(n)+" puntos: <b>"+Math.round(pr*100)+" %</b>. Diferencia esperada: "+(m>=0?"+":"")+bkF(m)+"."}
+ if(/llega|forma|racha|ultim|como viene/.test(Q))return[[g.home,A],[g.away,Bt]].map(([t,x])=>x?"<b>"+esc(t)+"</b>: "+bkRec(x.w,x.l)+", "+bkStreak(x).toLowerCase()+"; últimos 5: "+x.last.map(z=>z.s>z.a?"G":"P").join(" "):esc(t)+": sin datos").join("<br>");
+ if(/cansad|descans|seguid|ayer|b2b/.test(Q))return p.notes&&p.notes.length?esc(p.notes.join(" y "))+": juega días seguidos. Ya está en el cálculo (anota cerca de un punto menos y recibe casi uno más).":"Ninguno de los dos jugó ayer: llegan con descanso normal.";
+ if(/cara a cara|enfrent|h2h|antes|jugaron/.test(Q)){const hh=g.h2h||[];return hh.length?"Esta temporada: "+hh.map(x=>esc(x.h+" "+x.hs+"-"+x.as+" "+x.a)).join("; ")+".":"Todavía no se enfrentaron esta temporada."}
+ if(/ataque|defensa|anota|recibe|ofens/.test(Q))return[[g.home,A],[g.away,Bt]].map(([t,x])=>x?"<b>"+esc(t)+"</b>: anota "+bkF(x.ppg)+" y recibe "+bkF(x.opp)+" por partido (ataque "+bkOrd(x.rkO)+", defensa "+bkOrd(x.rkD)+" de 30)":"").join("<br>");
+ if(/mayor|recomend|mejor opcion|que me|cual/.test(Q))return"La de mayor probabilidad: <b>"+esc(p.tv.l)+"</b> ("+bkPct(p.tv.p)+"). Son probabilidades, no certezas.";
+ if(/gana|ganador|quien|favorit|resultado|probab/.test(Q))return g.home+" <b>"+bkPct(p.H)+"</b> · "+g.away+" <b>"+bkPct(p.A)+"</b>. En el básquet no hay empate (si terminan iguales, hay prórroga). "+esc(bkRead(g));
+ return esc(bkRead(g))+"<br>Podés preguntar: quién gana, más de 220 puntos, hándicap +5, cómo llega cada uno, descanso o cara a cara."}
+function bkChat(g){if(!g.pred||g.status==="final")return"";const k=String(g.id);
+ if(plNivel()!=="pro")return'<div class="chlk"><span class="chlkt">Preguntale a este partido</span><span class="chlkd">Quién gana, puntos, hándicap, cómo llega cada equipo. Respuestas al instante.</span><button type="button" data-plans>Solo Pro</button></div>';
+ const sug=["¿Quién gana?","¿Más de "+(Math.round(g.pred.total)+.5).toString().replace(".",",")+" puntos?","¿"+bkShort(g.pred.H>=.5?g.away:g.home)+" +5,5?","¿Cómo llega cada uno?","¿Alguno jugó ayer?"];
+ return'<details class="chat"'+(BKOPEN.has("c"+k)?" open":"")+' data-bko="c'+k+'"><summary>Preguntale a este partido <span class="sl">respuestas al instante</span></summary><div class="chlog">'+(BKCHAT[k]||[]).map(x=>'<div class="chm '+x.r+'">'+x.t+"</div>").join("")+'</div><div class="chbot"><div class="chq">'+sug.map(t=>'<button type="button" data-bkq="'+esc(t)+'" data-bkk="'+k+'">'+esc(t)+"</button>").join("")+'</div><form class="chf" data-bkchat="'+k+'"><input maxlength="200" autocomplete="off" placeholder="Ej.: ¿'+esc(bkShort(g.home))+' gana por más de 5?" aria-label="Pregunta sobre '+esc(g.home)+" vs "+esc(g.away)+'"><button type="submit">Preguntar</button></form></div></details>'}
+function bkAsk(k,t){t=String(t||"").trim().slice(0,200);const g=BK&&BK.games.find(x=>String(x.id)===k);if(!t||!g)return;let a;try{a=bkAns(g,t)}catch(e){a="No pude calcular esa respuesta con los datos de este partido."}(BKCHAT[k]=BKCHAT[k]||[]).push({r:"u",t:esc(t)},{r:"a",t:a});BKOPEN.add("c"+k);bkDraw(BK)}
 function bkRow(g){const p=g.pred,fin=g.status==="final",live=g.status==="en juego",sc=g.hs!=null&&(fin||live);
  const st=fin&&g.res===true?'<span class="bks ok">ACERTADA</span>':fin&&g.res===false?'<span class="bks ko">FALLADA</span>':live?'<span class="bks lv">EN VIVO'+(g.period?" · "+(g.period>4?"prórroga":g.period+".º cuarto"):"")+"</span>":fin?'<span class="bks">FINAL</span>':g.status==="postergado"?'<span class="bks">POSTERGADO</span>':"";
  const tm=(n,a,v,pc)=>'<div class="bkn"><img alt="" loading="lazy" src="'+esc(bkLogo(a))+'"><span>'+esc(n)+"</span>"+(sc?"<em>"+v+"</em>":pc!=null?'<em class="bkx">'+bkPct(pc)+"</em>":"")+"</div>";
  const fz=p&&!fin&&!live?(p.early?'<span class="bkfz" title="Puede cambiar hasta que se congele, unos 20 minutos antes del inicio">Provisorio · se congela 20 min antes</span>':'<span class="bkfz c" title="Guardado antes del partido: es lo que se califica">Congelado '+esc(String(p.at||"").slice(11,16))+" BOT</span>"):"";
- return '<div class="bkg"><div class="bkt">'+(live||fin?"":bkHM(g.t))+"<small>"+(live||fin?"":"")+"</small></div><div class=\"bkm\">"+tm(g.home,g.ha,g.hs,p&&!sc?p.H:null)+tm(g.away,g.aa,g.as,p&&!sc?p.A:null)+(p?'<div class="bkbar" aria-hidden="true"><i style="width:'+Math.round(p.H*100)+'%"></i><u style="width:'+Math.round(p.A*100)+'%"></u></div><div class="bkx">Local '+esc(g.home)+" · puntos esperados "+Math.round(p.lh)+"-"+Math.round(p.la)+" (total "+p.total+")"+(p.notes&&p.notes.length?" · "+esc(p.notes.join(" · "))+" (días seguidos)":"")+"</div>":'<div class="bkx">Sin pronóstico todavía: sale cuando falten 36 horas.</div>')+"</div>"+st+
-  (p?'<div class="bktv"><b>'+bkPct(p.tv.p)+"</b> "+esc(p.tv.l)+' <span class="bkx">mayor probabilidad</span> '+fz+"</div>":"")+"</div>"}
-function bkDraw(B){const el=$("bk");if(!el)return;const now=Date.now(),G=(B&&B.games)||[];
- const up=G.filter(g=>g.status!=="final"&&g.t<now+48*3600e3&&g.t>now-5*3600e3),done=G.filter(g=>g.status==="final"&&g.pred&&g.t>now-4*864e5).sort((a,b)=>b.t-a.t).slice(0,12),S=B&&B.stats;
+ const k=String(g.id);
+ return'<div class="bkg"><div class="bkt">'+(live||fin?"":bkHM(g.t))+'</div><div class="bkm">'+tm(g.home,g.ha,g.hs,p&&!sc?p.H:null)+tm(g.away,g.aa,g.as,p&&!sc?p.A:null)+
+  (p?'<div class="bkbar" aria-hidden="true"><i style="width:'+Math.round(p.H*100)+'%"></i><u style="width:'+Math.round(p.A*100)+'%"></u></div><div class="bkx">Local '+esc(g.home)+" · puntos esperados "+Math.round(p.lh)+"-"+Math.round(p.la)+" (total "+p.total+")"+(p.notes&&p.notes.length?" · "+esc(p.notes.join(" · "))+" (días seguidos)":"")+"</div>":'<div class="bkx">Sin pronóstico todavía: sale cuando falten 36 horas.</div>')+"</div>"+st+
+  (p?'<div class="bktv"><b>'+bkPct(p.tv.p)+"</b> "+esc(p.tv.l)+' <span class="bkx">mayor probabilidad</span> '+fz+"</div>":"")+
+  (bkT(g.home)?'<details class="bkdet"'+(BKOPEN.has("s"+k)?" open":"")+' data-bko="s'+k+'"><summary>Ver estadísticas y análisis</summary>'+bkStats(g)+"</details>":"")+bkChat(g)+"</div>"}
+function bkDraw(B){const el=$("bk");if(!el||!B)return;BK=B;const now=Date.now(),G=B.games||[];
+ const up=G.filter(g=>g.status!=="final"&&g.t<now+48*3600e3&&g.t>now-5*3600e3),done=G.filter(g=>g.status==="final"&&g.pred&&g.t>now-4*864e5).sort((a,b)=>b.t-a.t).slice(0,12),S=B.stats;
  let h=S&&S.n?'<p class="bkef">Mayor probabilidad: se cumplió en <b>'+S.ok+" de "+S.n+"</b> partidos ("+Math.round(S.ok/S.n*100)+' %). <span class="bkx">Desde que empezó la sección.</span></p>':'<p class="bkef bkx">La efectividad aparece cuando terminen los primeros partidos calificados.</p>';
  let last="";up.forEach(g=>{const d=g.status==="en juego"?"En vivo":bkDay(g.t);if(d!==last){h+='<h3 class="bkd">'+esc(d)+"</h3>";last=d}h+=bkRow(g)});
  if(!up.length)h+='<p class="src">No hay partidos de la NBA en las próximas 48 horas.</p>';
  if(done.length)h+='<h3 class="bkd">Últimos resultados</h3>'+done.map(bkRow).join("");
- h+='<p class="src">Datos de partidos: balldontlie.io. Horarios en tu hora local. Actualizado '+esc(String((B&&B.updated)||"").slice(0,16).replace("T"," "))+" (hora de Bolivia).</p>";el.innerHTML=h;
- el.querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>{im.style.visibility="hidden"},{once:true}))}
-function bkLoad(){if(!$("bk")||/claude\.ai|claudeusercontent/.test(location.hostname))return;fetch("basket.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(B=>{if(B)bkDraw(B);else $("bk").innerHTML='<p class="src">Todavía no hay datos de baloncesto.</p>'}).catch(()=>{const e=$("bk");if(e&&/Cargando/.test(e.textContent))e.innerHTML='<p class="src">No se pudieron cargar los partidos de la NBA. Se reintenta en unos minutos.</p>'})}
-bkLoad();setInterval(bkLoad,3*60e3)}
+ h+='<p class="src">Datos de partidos: balldontlie.io. Horarios en tu hora local. Actualizado '+esc(String(B.updated||"").slice(0,16).replace("T"," "))+" (hora de Bolivia).</p>";
+ const y=scrollY;el.innerHTML=h;scrollTo(0,y);
+ el.querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>{im.style.visibility="hidden"},{once:true}));
+ el.querySelectorAll("details[data-bko]").forEach(d=>d.addEventListener("toggle",()=>{const k=d.getAttribute("data-bko");d.open?BKOPEN.add(k):BKOPEN.delete(k)}));
+ el.querySelectorAll("[data-bkq]").forEach(b=>b.addEventListener("click",()=>bkAsk(b.getAttribute("data-bkk"),b.getAttribute("data-bkq"))));
+ el.querySelectorAll("form[data-bkchat]").forEach(f=>f.addEventListener("submit",e=>{e.preventDefault();const i=f.querySelector("input");bkAsk(f.getAttribute("data-bkchat"),i.value)}));
+ const lg=el.querySelectorAll(".chlog");lg.forEach(x=>{x.scrollTop=x.scrollHeight})}
+function bkLoad(){if(!$("bk")||/claude\.ai|claudeusercontent/.test(location.hostname))return;fetch("basket.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(B=>{if(B){const a=document.activeElement;if(a&&a.closest&&a.closest("#bk form"))return;bkDraw(B)}else $("bk").innerHTML='<p class="src">Todavía no hay datos de baloncesto.</p>'}).catch(()=>{const e=$("bk");if(e&&/Cargando/.test(e.textContent))e.innerHTML='<p class="src">No se pudieron cargar los partidos de la NBA. Se reintenta en unos minutos.</p>'})}
+bkLoad();setInterval(bkLoad,3*60e3);
+// si cambia el plan (inicia sesión o pasa a Pro), se vuelve a dibujar para mostrar u ocultar el chat
+let bkPl=null;setInterval(()=>{let n="";try{n=plNivel()}catch(e){}if(bkPl!==null&&n!==bkPl&&BK)bkDraw(BK);bkPl=n},4000)}
 /* paquete 2: barra fija al bajar (logo, búsqueda y hoy) */
 {const top=document.querySelector("header.top"),lg=document.querySelector("header .brand svg");if(top&&"IntersectionObserver" in window){
  const b=document.createElement("div");b.id="sbar";b.setAttribute("aria-label","Barra rápida");

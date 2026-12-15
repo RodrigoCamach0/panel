@@ -32,7 +32,7 @@ function predict(R,home,away,cx={}){if(!R||!(home in R.off)||!(away in R.off))re
  for(const h of [Math.floor(am)+3.5,Math.floor(am)+5.5])opts.push({l:dog+' +'+h+' (no pierde por más de '+Math.floor(h)+')',p:Phi((h-am)/sdM),k:'hcp',t:dog,h});
  // puntos totales: líneas a no más de 6 puntos de lo esperado
  for(const d of [4,6]){const lo=Math.floor(T-d)+.5,hi=Math.ceil(T+d)-.5;opts.push({l:'Más de '+lo+' puntos',p:1-Phi((lo-T)/sdT),k:'over',x:lo},{l:'Menos de '+hi+' puntos',p:Phi((hi-T)/sdT),k:'under',x:hi})}
- const tv=opts.sort((a,b)=>b.p-a.p)[0];return{H:+H.toFixed(3),A:+(1-H).toFixed(3),lh:+lh.toFixed(1),la:+la.toFixed(1),total:+T.toFixed(1),margin:+M.toFixed(1),tv:{...tv,p:+tv.p.toFixed(3)},opts:opts.map(o=>({l:o.l,p:+o.p.toFixed(3)})),notes,k:+k.toFixed(2)}}
+ const tv=opts.sort((a,b)=>b.p-a.p)[0];return{H:+H.toFixed(3),A:+(1-H).toFixed(3),lh:+lh.toFixed(1),la:+la.toFixed(1),total:+T.toFixed(1),margin:+M.toFixed(1),tv:{...tv,p:+tv.p.toFixed(3)},opts:opts.map(o=>({l:o.l,p:+o.p.toFixed(3)})),notes,k:+k.toFixed(2),sdM:+sdM.toFixed(1),sdT:+sdT.toFixed(1)}}
 // ¿se cumplió la variable? con el marcador final
 function grade(tv,home,hs,as){if(hs==null||as==null)return null;const m=tv.t===home?hs-as:as-hs,T=hs+as;
  if(tv.k==='win')return m>0;if(tv.k==='hcp')return m+tv.h>0;if(tv.k==='over')return T>tv.x;if(tv.k==='under')return T<tv.x;return null}

@@ -28,6 +28,14 @@ async function games(q){let cur=null,out=[];do{const j=await get('games?'+q+'&pe
   if(g.status!=='programado'&&g.pred&&g.pred.early){delete g.pred.early;g.pred.ult=true}
   if(g.status==='final'&&g.pred&&g.res==null){g.res=M.grade(g.pred.tv,g.home,g.hs,g.as);gr++}}
  B.games.sort((a,b)=>a.t-b.t);
+ // estadísticas de cada equipo con los partidos terminados: récord, local/visita, puntos, últimos 5, racha y rankings de ataque y defensa del modelo
+ const T={},FN=B.games.filter(g=>g.status==="final"&&g.hs!=null);for(const g of FN)for(const [t,ab,s,o,ha] of [[g.home,g.ha,g.hs,g.as,"L"],[g.away,g.aa,g.as,g.hs,"V"]]){const x=T[t]=T[t]||{ab,w:0,l:0,hw:0,hl:0,aw:0,al:0,pf:0,pa:0,n:0,g:[]};const w=s>o;x.n++;x.pf+=s;x.pa+=o;w?x.w++:x.l++;if(ha==="L")w?x.hw++:x.hl++;else w?x.aw++:x.al++;x.g.push({d:g.date,o:ha==="L"?g.away:g.home,ha,s,a:o})}
+ const rk=(f,desc)=>{const l=Object.keys(T).filter(t=>R&&t in R.off).sort((a,b)=>desc?f(b)-f(a):f(a)-f(b));l.forEach((t,i)=>{T[t][desc===1?"rkO":desc===2?"rkD":"rkN"]=i+1})};
+ if(R){rk(t=>R.off[t],1);rk(t=>R.def[t],2);rk(t=>R.off[t]+R.def[t],3)}
+ for(const t in T){const x=T[t];x.ppg=+(x.pf/x.n).toFixed(1);x.opp=+(x.pa/x.n).toFixed(1);x.last=x.g.slice(-5).reverse();let st=0;for(const g of x.g.slice().reverse()){const w=g.s>g.a;if(!st)st=w?1:-1;else if((st>0)===w)st+=w?1:-1;else break}x.streak=st;delete x.g;delete x.pf;delete x.pa}
+ B.teams=T;
+ // cara a cara de esta temporada para los partidos que vienen
+ for(const g of B.games)if(g.status!=="final"&&g.t<now+3*864e5)g.h2h=FN.filter(x=>(x.home===g.home&&x.away===g.away)||(x.home===g.away&&x.away===g.home)).map(x=>({d:x.date,h:x.home,a:x.away,hs:x.hs,as:x.as}));
  const done=B.games.filter(g=>g.res!=null);B.stats={n:done.length,ok:done.filter(g=>g.res).length,win:{n:done.filter(g=>g.pred.tv.k==='win').length,ok:done.filter(g=>g.pred.tv.k==='win'&&g.res).length}};
  B.model=R?{mu:+R.mu.toFixed(1),hca:+R.hca.toFixed(1),n:R.n,cal:CAL}:null;B.updated=iso(now);B.season=SEASON;
  const txt=JSON.stringify(B);JSON.parse(txt);fs.writeFileSync(F,txt);
