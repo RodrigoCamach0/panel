@@ -148,9 +148,17 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  const P=require("./premium.js"),D={teamStats:{"Serie A":{Napoli:{corners:6}}},teamRecent:{Napoli:{n:5,corners:8}}},b=P.bundle({comp:"Champions League",home:"Napoli",away:"Viking"},D);t("plus: en copa manda la liga local, los últimos 5 y el promedio general",b.ts.Napoli.liga==="Serie A"&&b.tr.Napoli.corners===8&&b.tsg.corners===6&&!P.strip(D).teamRecent);}
 // chat: «para», «contra», etc. no son equipos (antes «4,5 corners para arsenal» encontraba a Athletico Paranaense)
 {const i=html.indexOf("const CHCOMUN="),j=html.indexOf("function chTeamsIn(",i);const TT=["Arsenal","Real Madrid","Athletico Paranaense","Parma","Paris FC","Borussia Dortmund"];const ti=new Function("chTeamsAll","chN","CHVS","CHSTOP","chStand","chLev",html.slice(i,j)+grab("chTeamsIn")+";return chTeamsIn")(()=>TT,x=>x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""),new Set(),new Set(),()=>null,new Function(grab("chLev")+";return chLev")());const nm=q=>ti(q).map(x=>x.t||x).join(",");t("chat: «para arsenal» solo encuentra Arsenal",nm(" 4 5 corners para arsenal ")==="Arsenal");t("chat: «contra el madrid» encuentra Real Madrid",nm(" gana contra el madrid ").includes("Real Madrid"));t("chat: «paranaense» sigue encontrándose",nm(" como llega paranaense ").includes("Athletico Paranaense"));t("chat: «dortmund» encuentra Borussia Dortmund",nm(" goles de dortmund ").includes("Borussia Dortmund"))}
-console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
 // marcadores compatibles con la jugada de mayor probabilidad
 {const g=n=>{const i=html.indexOf('function '+n+'(');let d=0,j=html.indexOf('{',i);for(let k=j;k<html.length;k++){if(html[k]==='{')d++;else if(html[k]==='}'&&!--d)return html.slice(i,k+1)}};
  const F=new Function(g('tvTest')+';'+g('scCompat')+';return {tvTest,scCompat}')(),alt=[{s:[1,1]},{s:[2,1]},{s:[1,0]}],tv={ok:F.tvTest("12")};
  const [a,b]=F.scCompat(alt,[1,1],tv,false);t("«No hay empate»: el marcador principal no es empate",a[0]!==a[1]);t("«No hay empate»: el segundo marcador tampoco",b&&b.s[0]!==b.s[1]);
  const [c]=F.scCompat(alt,[1,1],tv,true);t("terminado: queda el marcador congelado",c.join("-")==="1-1")}
+// básquet: mitades y cuartos en el chat
+{const g=n=>{const i=html.indexOf('function '+n+'(');let d=0,j=html.indexOf('{',i);for(let k=j;k<html.length;k++){if(html[k]==='{')d++;else if(html[k]==='}'&&!--d)return html.slice(i,k+1)}};
+ const F=new Function('const bkNorm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,""),bkPct=x=>Math.round(x*100)+" %",bkF=x=>String(Math.round(x*10)/10).replace(".",",");'+g('bkPhi')+';'+g('bkPeriodo')+';'+g('bkParte')+';return {bkParte,bkNorm}')();
+ const G={home:"Boston Celtics",away:"Washington Wizards",pred:{total:218.1,sdT:17,margin:11.9,sdM:13,lh:115,la:103,H:.8,A:.2}},A=q=>{const Q=F.bkNorm(q),m=Q.match(/(\d+(?:[.,]\d+)?)/);return F.bkParte(G,q,Q,m?parseFloat(m[1].replace(",",".")):null,null)};
+ const r1=A("101.5 primera mitad");t("básquet: más de 101,5 en la 1.ª mitad tiene respuesta",/1\.ª mitad/.test(r1||"")&&/Más de 101,5/.test(r1));
+ t("básquet: quién gana el primer cuarto",/1\.º cuarto/.test(A("quien gana el primer cuarto")||""));
+ t("básquet: 105.5 solo se toma como 1.ª mitad",/Lo tomo como/.test(A("105.5")||""));
+ t("básquet: más de 210.5 sigue siendo del partido",A("mas de 210.5")===null)}
+console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
