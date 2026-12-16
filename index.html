@@ -1722,13 +1722,13 @@ const strength=t=>{const e=(STIDX[fk(t,m.comp)]||[])[0];if(e){const[c,s]=e,L=lgA
 const g=(FORMA[fk(t,m.comp)]||[]).slice(0,8);if(g.length>=4)return{att:g.reduce((s,x)=>s+x.gf,0)/g.length/1.35,def:g.reduce((s,x)=>s+x.ga,0)/g.length/1.35};return{att:1,def:1}};
 const INTL=isIntl(m.comp)||isCupNac(m.comp);
 const st=t=>{const g=(FORMA[fk(t,m.comp)]||[]).filter(x=>x.date<m.date).slice(0,5),n=g.length,s=ST&&ST[t]&&ST[t].gp?ST[t]:null,lr=INTL?Math.pow(teamLgRate(FORMA[fk(t,m.comp)]),isCupNac(m.comp)?3:1):1,fq=x=>INTL&&!isIntl(x.comp)?lr:1;
-if(n<3&&!s)return null;const Ls=s?lgAvg(m.comp):null;
+const EST=n<3&&!s;const Ls=s?lgAvg(m.comp):null;
 // copa del país: mitad de peso; si el rival no está en ninguna tabla nuestra es de una categoría más baja: ganarle suma poco y perder o recibir goles pesa
 const wq=x=>x.cup?.5:1,so=x=>x.cup&&!(STIDX[fk(x.opp,"")]||[]).length?{att:.6,def:1.6}:strength(x.opp),nw=g.reduce((a,x)=>a+wq(x),0);
 const ra=n?g.reduce((a,x)=>a+wq(x)*fq(x)*x.gf/(lgAvg(x.comp)*cl(so(x).def)),0)/nw:1,rd=n?g.reduce((a,x)=>a+wq(x)*x.ga/(fq(x)*lgAvg(x.comp)*cl(so(x).att)),0)/nw:1;
 // copa del país sin tabla propia: se parte del nivel de su categoría (Segunda ataca menos y recibe más contra uno de primera), y la racha en su liga mueve pero no lo vuelve de primera
-const CN=!s&&isCupNac(m.comp)&&lr<.97,pa=s?mix(s.xg,s.gf)/s.gp/Ls:CN?Math.pow(lr,.8):1,pd=s?mix(s.xga,s.ga)/s.gp/Ls:CN?Math.pow(lr,-.8):1,W=s?10:CN?5:2;
-return{att:Math.max(.3,(nw*ra+W*pa)/(nw+W)),def:Math.max(.3,(nw*rd+W*pd)/(nw+W)),n,season:!!s,ra,rd,pa,pd,g,lr,CN}};
+const CN=!s&&isCupNac(m.comp)&&lr<.97,EC=EST&&!CN&&isCupNac(m.comp)&&!(STIDX[fk(t,"")]||[]).length,pa=s?mix(s.xg,s.gf)/s.gp/Ls:CN?Math.pow(lr,.8):EC?.8:1,pd=s?mix(s.xga,s.ga)/s.gp/Ls:CN?Math.pow(lr,-.8):EC?1.25:1,W=s?10:CN?5:EST?8:2;
+return{est:EST,att:Math.max(.3,(nw*ra+W*pa)/(nw+W)),def:Math.max(.3,(nw*rd+W*pd)/(nw+W)),n,season:!!s,ra,rd,pa,pd,g,lr,CN}};
 const H=st(m.home),A=st(m.away);if(!H||!A)return null;
 // copa contra uno de categoría más alta: golear y no recibir goles en su liga no lo vuelve mejor que su nivel (tope de ataque y de defensa)
 if(isCupNac(m.comp))[[H,A],[A,H]].forEach(([T,O])=>{if(T.CN&&O.lr-T.lr>.1){T.att=Math.min(T.att,Math.pow(T.lr,.5));T.def=Math.max(T.def,Math.pow(T.lr,-.5))}});
@@ -1743,7 +1743,7 @@ if(!hasAB&&cf&&LU.lean===m.home){fh=cf[0];fa=cf[1]}else if(!hasAB&&cf&&LU.lean==
 const lim=x=>Math.min(3.2,Math.max(.2,x)),damp=v=>m.neutral?v:v>1.2?1.2+(v-1.2)*0.6:v;
 const aRaw=L*kL*A.att*aA*H.def*hD*(m.neutral?1:0.87)*fa;
 const H2=h2hAdj(m,lim(L*kL*H.att*hA*A.def*aD*(m.neutral?1:1.15)*fh),lim(damp(aRaw)));
-const LX=lessonFx(m,H,A,H2[0],H2[1]);return{kL,H,A,hasAB,aRaw,h2h:H2[2],h:LX.h,a:LX.a,raw:[H2[0],H2[1]],lx:LX,season:H.season&&A.season,form5:true,n:Math.min(H.n,A.n),lu:fh!==1}}
+const LX=lessonFx(m,H,A,H2[0],H2[1]);return{kL,H,A,est:H.est||A.est,hasAB,aRaw,h2h:H2[2],h:LX.h,a:LX.a,raw:[H2[0],H2[1]],lx:LX,season:H.season&&A.season,form5:true,n:Math.min(H.n,A.n),lu:fh!==1}}
 function poisson(lh,la,gh,ga){gh=gh||0;ga=ga||0;const f=[1];for(let i=1;i<12;i++)f[i]=f[i-1]*i;const p=(l,k)=>Math.exp(-l)*Math.pow(l,k)/f[k];
 let H=0,D=0,A=0,B=0,O=0,O4=0;const cells=[];
 for(let i=0;i<11;i++)for(let j=0;j<11;j++){const q=p(lh,i)*p(la,j),x=gh+i,y=ga+j;if(x>y)H+=q;else if(x===y)D+=q;else A+=q;if(x>0&&y>0)B+=q;if(x+y>=3)O+=q;if(x+y>=4)O4+=q;cells.push([x,y,q])}
@@ -3175,7 +3175,7 @@ return W.some(w=>Q.some(x=>x===w||(x.length>=4&&w.startsWith(x))||(w.length>=5&&
 function chModel(m){const done=m.status==="final",sc=pjScore(m),live=!done&&isLive(m)&&!!sc;let lh,la,R0=null,src;
 try{R0=rating(m)}catch(e){}const PF=m.pred&&m.pred.lh!=null?m.pred:null;
 if((done||live)&&PF){lh=+PF.lh;la=+PF.la;src="el análisis congelado antes del partido"}else{const L=lambdasOf(m);if(L){lh=L[0];la=L[1];R0=L[2];src="los goles esperados del análisis, que ya incluyen los aprendizajes aplicados"}else if(PF){lh=+PF.lh;la=+PF.la;src="el análisis congelado"}}
-if(lh==null)return null;let gh=0,ga=0,rf=1,mn=0;if(live){mn=Math.round(pjMinute(m,m.stats));rf=Math.max(0,(93-mn)/90);gh=sc[0];ga=sc[1]}
+if(lh==null)return null;if(R0&&R0.est&&!(done||live))src+=" (con nivel estimado: falta historial reciente de "+[R0.H.est?m.home:"",R0.A.est?m.away:""].filter(Boolean).join(" y ")+", tomalo con más cautela)";let gh=0,ga=0,rf=1,mn=0;if(live){mn=Math.round(pjMinute(m,m.stats));rf=Math.max(0,(93-mn)/90);gh=sc[0];ga=sc[1]}
 const f=[1];for(let i=1;i<25;i++)f[i]=f[i-1]*i;const pk=(l,k)=>Math.exp(-l)*Math.pow(l,k)/f[k],cells=[];let tot=0;
 for(let i=0;i<11;i++)for(let j=0;j<11;j++){const v=pk(lh*rf,i)*pk(la*rf,j);tot+=v;cells.push([gh+i,ga+j,v])}
 const P=fn=>cells.reduce((a,c)=>a+(fn(c[0],c[1])?c[2]:0),0)/tot;
