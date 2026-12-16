@@ -3882,9 +3882,24 @@ function bkRead(g){const p=g.pred,A=bkT(g.home),Bt=bkT(g.away),fav=p.H>=.5?g.hom
 /* chat del partido (mismas reglas que el de fútbol: responde con los datos del pronóstico; solo Pro) */
 const bkNorm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 function bkWho(g,q){const Q=bkNorm(q),hit=n=>{const w=bkNorm(n).split(" ");return w.some(x=>x.length>3&&Q.indexOf(x)>=0)};const h=hit(g.home)||/\blocal\b/.test(Q),a=hit(g.away)||/visit/.test(Q);return h&&!a?"H":a&&!h?"A":null}
+// mitades y cuartos: parte de los puntos y la diferencia del partido (en la NBA la 1.ª mitad lleva ~50,5 % de los puntos)
+function bkPeriodo(Q){if(/(primer[ao]?|1r?[ao]?|1er)\s*(mitad|tiempo)|\b1h\b|medio tiempo|al descanso|entretiempo|al medio/.test(Q))return{k:"1m",t:"la 1.ª mitad",f:.505,sT:.66,sM:.7};
+ if(/(segund[ao]|2d?[ao]?)\s*(mitad|tiempo)|\b2h\b/.test(Q))return{k:"2m",t:"la 2.ª mitad",f:.495,sT:.66,sM:.7};
+ const c=Q.match(/(primer|1er|1|segundo|2do|2|tercer|3er|3|cuarto|4to|4|ultimo)\s*(?:º|°|o)?\s*(cuarto|periodo|q)\b|\bq([1-4])\b/);if(c){const w=c[3]||c[1],i=/^(primer|1)/.test(w)?1:/^(segundo|2)/.test(w)?2:/^(tercer|3)/.test(w)?3:4;return{k:"q"+i,t:"el "+i+".º cuarto",f:[0,.254,.25,.251,.245][i],sT:.4,sM:.47}}
+ return null}
+function bkParte(g,q,Q,n,who){const p=g.pred;let P=bkPeriodo(Q),sup=false;
+ if(!P&&n!=null&&n>=85&&n<150&&!/handicap|ventaja|diferencia|por cuant|\+/.test(Q)){P=bkPeriodo("primera mitad");sup=true}
+ if(!P)return null;const T=p.total*P.f,sT=p.sdT*P.sT,Mg=p.margin*P.f,sM=p.sdM*P.sM,pre=sup?"Lo tomo como "+P.t+" (para el partido entero esperamos "+bkF(p.total)+"). ":"";
+ const lim=P.k[0]==="q"?[30,85]:[70,150];
+ if(n!=null&&n>=lim[0]&&n<lim[1]&&!/handicap|ventaja|diferencia|por cuant|\+/.test(Q)){const po=1-bkPhi((n-T)/sT);return pre+"En "+P.t+" esperamos <b>"+bkF(T)+"</b> puntos entre los dos. Más de "+bkF(n)+": <b>"+Math.round(po*100)+" %</b>. Menos de "+bkF(n)+": <b>"+Math.round((1-po)*100)+" %</b>."}
+ if(n!=null&&n<40&&(who||/handicap|ventaja|diferencia|por cuant|\+|-\s*\d/.test(Q))){const t=who||(p.H>=.5?"H":"A"),tn=t==="H"?g.home:g.away,m=t==="H"?Mg:-Mg,plus=/\+/.test(q)||/no pierde|ventaja/.test(Q),pr=plus?bkPhi((n+m)/sM):1-bkPhi((n-m)/sM);
+  return plus?"En "+P.t+", "+tn+" +"+bkF(n)+" (la gana, o la pierde por menos de "+bkF(n)+"): <b>"+Math.round(pr*100)+" %</b>.":"En "+P.t+", "+tn+" gana por más de "+bkF(n)+": <b>"+Math.round(pr*100)+" %</b>. Diferencia esperada: "+(m>=0?"+":"")+bkF(m)+"."}
+ const pH=1-bkPhi(-Mg/sM);if(who||/gana|ganador|quien|lleva|adelante/.test(Q))return"Quién gana "+P.t+": "+g.home+" <b>"+bkPct(pH)+"</b> · "+g.away+" <b>"+bkPct(1-pH)+"</b>. Diferencia esperada: "+(Mg>=0?g.home+" +":g.away+" +")+bkF(Math.abs(Mg))+".";
+ return"En "+P.t+" esperamos <b>"+bkF(T)+"</b> puntos entre los dos ("+bkF(p.lh*P.f)+"-"+bkF(p.la*P.f)+"). "+g.home+" la gana con <b>"+bkPct(pH)+"</b>."}
 function bkAns(g,q){const p=g.pred,Q=bkNorm(q);if(!p)return"Todavía no hay pronóstico para este partido: sale cuando falten 36 horas.";
  const nm=Q.match(/(\d+(?:[.,]\d+)?)/),n=nm?parseFloat(nm[1].replace(",",".")):null,who=bkWho(g,q),A=bkT(g.home),Bt=bkT(g.away);
  if(/apost|segur|fija|garant/.test(Q))return"Son probabilidades, no certezas: un "+bkPct(p.tv.p)+" también falla. xGol+ no es para apostar dinero.";
+ {const r=bkParte(g,q,Q,n,who);if(r)return r}
  if(n!=null&&n>=150||/punto|total|over|under/.test(Q)&&!/handicap|ventaja|diferencia|por cuant/.test(Q)){const x=n!=null&&n>=150?n:Math.round(p.total)+.5,po=1-bkPhi((x-p.total)/p.sdT);return"Esperamos <b>"+bkF(p.total)+"</b> puntos entre los dos ("+Math.round(p.lh)+"-"+Math.round(p.la)+"). Más de "+bkF(x)+": <b>"+Math.round(po*100)+" %</b>. Menos de "+bkF(x)+": <b>"+Math.round((1-po)*100)+" %</b>."}
  if(/handicap|ventaja|diferencia|por cuant|por mas de|\+|-\s*\d/.test(Q)||(n!=null&&n<40&&who)){const t=who||(p.H>=.5?"H":"A"),tn=t==="H"?g.home:g.away,m=t==="H"?p.margin:-p.margin;
   if(n==null)return tn+": diferencia esperada <b>"+(m>=0?"+":"")+bkF(m)+"</b> puntos. Probabilidad de ganar: <b>"+bkPct(t==="H"?p.H:p.A)+"</b>.";
@@ -3896,7 +3911,7 @@ function bkAns(g,q){const p=g.pred,Q=bkNorm(q);if(!p)return"Todavía no hay pron
  if(/ataque|defensa|anota|recibe|ofens/.test(Q))return[[g.home,A],[g.away,Bt]].map(([t,x])=>x?"<b>"+esc(t)+"</b>: anota "+bkF(x.ppg)+" y recibe "+bkF(x.opp)+" por partido (ataque "+bkOrd(x.rkO)+", defensa "+bkOrd(x.rkD)+" de 30)":"").join("<br>");
  if(/mayor|recomend|mejor opcion|que me|cual/.test(Q))return"La de mayor probabilidad: <b>"+esc(p.tv.l)+"</b> ("+bkPct(p.tv.p)+"). Son probabilidades, no certezas.";
  if(/gana|ganador|quien|favorit|resultado|probab/.test(Q))return g.home+" <b>"+bkPct(p.H)+"</b> · "+g.away+" <b>"+bkPct(p.A)+"</b>. En el básquet no hay empate (si terminan iguales, hay prórroga). "+esc(bkRead(g));
- return esc(bkRead(g))+"<br>Podés preguntar: quién gana, más de 220 puntos, hándicap +5, cómo llega cada uno, descanso o cara a cara."}
+ return esc(bkRead(g))+"<br>Podés preguntar: quién gana, más de 220 puntos, más de 110 en la 1.ª mitad, quién gana el 1.º cuarto, hándicap +5, cómo llega cada uno, descanso o cara a cara."}
 function bkChat(g){if(!g.pred||g.status==="final")return"";const k=String(g.id);
  if(plNivel()!=="pro")return'<div class="chlk"><span class="chlkt">Preguntale a este partido</span><span class="chlkd">Quién gana, puntos, hándicap, cómo llega cada equipo. Respuestas al instante.</span><button type="button" data-plans>Solo Pro</button></div>';
  const sug=["¿Quién gana?","¿Más de "+(Math.round(g.pred.total)+.5).toString().replace(".",",")+" puntos?","¿"+bkShort(g.pred.H>=.5?g.away:g.home)+" +5,5?","¿Cómo llega cada uno?","¿Alguno jugó ayer?"];

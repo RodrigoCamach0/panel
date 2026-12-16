@@ -15,13 +15,13 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - 1350: <script>
 - 1350: </script>
 - 1457: <script>
-- 4234: </script>
-- 4236: <script>
-- 4239: </script>
-- 4240: <script>
-- 4240: </script>
-- 4242: <script>
-- 4242: </script>
+- 4249: </script>
+- 4251: <script>
+- 4254: </script>
+- 4255: <script>
+- 4255: </script>
+- 4257: <script>
+- 4257: </script>
 
 ### Funciones (línea: nombres)
 
@@ -389,62 +389,64 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - 3866: bkStats
 - 3877: bkRead
 - 3884: bkWho
-- 3885: bkAns
-- 3900: bkChat
-- 3904: bkAsk
-- 3905: bkRow
-- 3914: bkDraw
-- 3927: bkLoad
-- 3953: sbSave
-- 3954: sbUser
-- 3955: sbFromHash
-- 3961: sbFresh
-- 3962: sbPack
-- 3963: sbHash
-- 3964: sbApply
-- 3965: sbMergeFavs
-- 3966: sbReload
-- 3967: sbPush
-- 3968: sbSync
-- 3975: sbLogin
-- 3976: sbLogout
-- 3977: sbAgo
-- 3978: sbUI
-- 3988: ctD
-- 3992: ctUI
-- 4003: ctSend
-- 4012: ctOpen
-- 4043: chSug
-- 4045: chExtra
-- 4063: altModel
-- 4074: dcProbs
-- 4076: shadowEval
-- 4080: altitudeEval
-- 4082: lsShort
-- 4084: lessonsUI
-- 4088: lessonsFilter
-- 4091: eqTeams
-- 4092: eqNext
-- 4093: eqVar
-- 4094: eqRec
-- 4095: eqTeamCard
-- 4099: eqRender
-- 4109: dayAnswer
-- 4123: b2Init
-- 4132: shadowRender
-- 4138: tvPhiCalc
-- 4144: altExtra
-- 4156: detFull
-- 4157: plProBox
-- 4158: detFullC
-- 4160: render
-- 4170: tick
-- 4172: setSince
-- 4174: markSeen
-- 4177: toast
-- 4180: load
-- 4237: off
-- 4240: go
+- 3886: bkPeriodo
+- 3890: bkParte
+- 3899: bkAns
+- 3915: bkChat
+- 3919: bkAsk
+- 3920: bkRow
+- 3929: bkDraw
+- 3942: bkLoad
+- 3968: sbSave
+- 3969: sbUser
+- 3970: sbFromHash
+- 3976: sbFresh
+- 3977: sbPack
+- 3978: sbHash
+- 3979: sbApply
+- 3980: sbMergeFavs
+- 3981: sbReload
+- 3982: sbPush
+- 3983: sbSync
+- 3990: sbLogin
+- 3991: sbLogout
+- 3992: sbAgo
+- 3993: sbUI
+- 4003: ctD
+- 4007: ctUI
+- 4018: ctSend
+- 4027: ctOpen
+- 4058: chSug
+- 4060: chExtra
+- 4078: altModel
+- 4089: dcProbs
+- 4091: shadowEval
+- 4095: altitudeEval
+- 4097: lsShort
+- 4099: lessonsUI
+- 4103: lessonsFilter
+- 4106: eqTeams
+- 4107: eqNext
+- 4108: eqVar
+- 4109: eqRec
+- 4110: eqTeamCard
+- 4114: eqRender
+- 4124: dayAnswer
+- 4138: b2Init
+- 4147: shadowRender
+- 4153: tvPhiCalc
+- 4159: altExtra
+- 4171: detFull
+- 4172: plProBox
+- 4173: detFullC
+- 4175: render
+- 4185: tick
+- 4187: setSince
+- 4189: markSeen
+- 4192: toast
+- 4195: load
+- 4252: off
+- 4255: go
 
 ## data.json (no leerlo entero: usar node o jq)
 
@@ -452,7 +454,7 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - `note`: string
 - `changes`: lista · campos: time, text
 - `news`: lista · campos: time, kind, comp, team, title, body, src, url, auto
-- `matches`: lista · campos: date, time, comp, home, away, status, info, url, espnId, referee, weather, pred, lineups, score, stats, round
+- `matches`: lista · campos: date, time, comp, home, away, status, info, url, espnId, referee, weather, pred, lineups, score, stats, scoreNote, round
 - `leagueResults`: lista · campos: comp, round, date, home, away, score
 - `results`: lista · campos: date, comp, home, away, score
 - `teamStats`: objeto (ej.: src, srcUrl, updated, Premier League, LaLiga)
