@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
   issues: write
   pages: write
   id-token: write
@@ -154,6 +155,12 @@ jobs:
         if: steps.destino.outputs.github_pages == 'true'
         with:
           path: ${{ (env.CF_TOKEN != '' && env.SITE_URL != '') && 'redir' || 'web' }}
+
+      - name: Relanzar el vigilante de la previa (por si GitHub se saltea sus horarios)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run previa.yml -R "$GITHUB_REPOSITORY" || true
 
   publicar:
     needs: actualizar

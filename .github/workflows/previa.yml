@@ -1,7 +1,7 @@
 name: Previa (congelar a 20 min)
 
-# GitHub no respeta el «cada 10 minutos» (a veces pasan 80 minutos entre corridas), así que cada corrida se queda
-# vigilando hasta 105 minutos: para cada horario de inicio con partidos sin congelar, espera hasta 21 minutos antes
+# GitHub no respeta el «cada 10 minutos» (el 21/12 pasaron 7 horas entre corridas), así que cada corrida se queda
+# vigilando hasta 5 horas y 20 minutos, y actualizar.yml la vuelve a lanzar cada vez que termina: para cada horario de inicio con partidos sin congelar, espera hasta 21 minutos antes
 # y recién ahí dispara la corrida rápida del robot, que congela el análisis (snapshot.js, FZMIN=22) y publica la página.
 # Si llega una corrida nueva, reemplaza a la anterior (lee los datos más frescos). Repo público: los minutos no se cobran.
 on:
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   vigilar:
     runs-on: ubuntu-latest
-    timeout-minutes: 112
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,9 +32,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ks=$(node -e 'const d=require("./data.json"),now=Date.now();const k=m=>new Date(`${m.date}T${m.time||"00:00"}:00-04:00`).getTime();const s=new Set();let b={games:[]};try{b=require("./basket.json")}catch(e){}for(const g of b.games||[]){const t=g.t-now;if(g.status==="programado"&&t>10*60e3&&t<=126*60e3&&(!g.pred||g.pred.early))s.add(Math.round(g.t/1000))}for(const m of d.matches||[]){const t=k(m)-now;if(m.status!=="final"&&m.status!=="en juego"&&t>10*60e3&&t<=126*60e3&&(!m.pred||m.pred.early))s.add(Math.round(k(m)/1000))}console.log([...s].sort((a,b)=>a-b).join(" "))')
+          ks=$(node -e 'const d=require("./data.json"),now=Date.now();const k=m=>new Date(`${m.date}T${m.time||"00:00"}:00-04:00`).getTime();const s=new Set();let b={games:[]};try{b=require("./basket.json")}catch(e){}for(const g of b.games||[]){const t=g.t-now;if(g.status==="programado"&&t>10*60e3&&t<=341*60e3&&(!g.pred||g.pred.early))s.add(Math.round(g.t/1000))}for(const m of d.matches||[]){const t=k(m)-now;if(m.status!=="final"&&m.status!=="en juego"&&t>10*60e3&&t<=341*60e3&&(!m.pred||m.pred.early))s.add(Math.round(k(m)/1000))}console.log([...s].sort((a,b)=>a-b).join(" "))')
           echo "Horarios por congelar: ${ks:-ninguno}"
-          fin=$(( $(date +%s) + 105*60 ))
+          fin=$(( $(date +%s) + 320*60 ))
           for k in $ks; do
             obj=$(( k - 21*60 )); now=$(date +%s)
             [ $obj -gt $fin ] && break
