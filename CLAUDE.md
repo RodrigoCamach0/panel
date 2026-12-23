@@ -19,6 +19,10 @@ Panel de proyecciones de fútbol. Una sola página (`index.html`), datos en `dat
 - Marca: colores y logo en `ops/brand.js`. Debe verse bien en teléfono. Textos en español con voseo, como el resto.
 - Nunca presentarlo como servicio de apuestas ni prometer aciertos. Cifras de efectividad solo desde `node ops/efectividad.js`.
 
+## Alta de una liga
+
+Va en: `ops/standings.js` (número y nombre de FotMob), `ops/refresh.js` (SL y LEAGUE), `ops/fotmobmap.js`, `ops/teamstats.js`, `ops/weather.js` y en `index.html` ESPN_SLUG, LGPAIS, LGFM, LGRATE (nivel, Premier = 1), COMPMAP y chCompOf. Si es segunda división, sumarla a `isSeg` para que no pese como primera en las copas. Historial: `ops/historial.js` (300 completos, hasta 1500 resumidos).
+
 ## Para la venta (pendiente, decide Rodrigo)
 
 - Fuentes: FotMob y ESPN se leen de páginas públicas, sin licencia comercial → pasar a una API con licencia (API-Football, Sportmonks…). No sumar más scraping.

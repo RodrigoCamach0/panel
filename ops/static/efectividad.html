@@ -143,7 +143,7 @@ function tvl(lh,la,H,A){var f=[1],i,j;for(i=1;i<15;i++)f[i]=f[i-1]*i;function pk
 function grade(m){
  var p=m.pred,g=/(\d+)\D+(\d+)/.exec(m.score||"");if(!p||!g)return null;
  var hg=+g[1],ag=+g[2],ko=Date.parse(m.date+"T"+(m.time||"00:00")+":00-04:00"),at=Date.parse(p.at||"");
- var valid=!p.late&&!p.rebuilt&&isFinite(at)&&isFinite(ko)&&at<ko;
+ var sinDato=false,valid=!p.late&&!p.rebuilt&&isFinite(at)&&isFinite(ko)&&at<ko;
  var res=[["1",+p.H],["X",+p.D],["2",+p.A]].sort(function(a,b){return b[1]-a[1]})[0],act=hg>ag?"1":hg<ag?"2":"X";
  var o=+p.O,ov=o>=.5,tot=hg+ag,b=+p.B,bs=b>=.5,both=hg>0&&ag>0;
  var R={k:"res",lab:res[0]==="1"?"Gana "+m.home:res[0]==="2"?"Gana "+m.away:"Empate",p:res[1],hit:res[0]===act};
@@ -151,10 +151,12 @@ function grade(m){
  var B={k:"amb",lab:bs?"Sí":"No",p:bs?b:1-b,hit:bs?both:!both};
  var top=[R,G,B].sort(function(a,b){return b.p-a.p})[0];
  if(m.grd&&m.grd.l)top={k:"top",lab:m.grd.l,p:+m.grd.p,hit:!!m.grd.hit};
+ // la jugada que se mostró pero no se pudo calificar no cuenta: nunca se cambia por otra
+ else if(p.tv&&p.tv.l){top={k:"top",lab:p.tv.l,p:+p.tv.p,hit:false};valid=false;sinDato=true}
  else if(p.lh!=null&&p.la!=null&&isFinite(+p.lh)&&isFinite(+p.la)){var T=tvl(+p.lh,+p.la,m.home,m.away);top={k:"top",lab:T.l,p:T.p,hit:T.ok(hg,ag)}}
  var sc=p.score&&p.score.length===2?p.score:null,scHit=sc&&sc[0]===hg&&sc[1]===ag;
  var oh=act==="1"?1:0,od=act==="X"?1:0,oa=act==="2"?1:0,brier=Math.pow(p.H-oh,2)+Math.pow(p.D-od,2)+Math.pow(p.A-oa,2);
- return{m:m,valid:valid,why:p.rebuilt?"reconstruido":p.late?"congelado tarde":!(at<ko)?"congelado después del inicio":"",onGH:isFinite(at)&&at>=GH_START,R:R,G:G,B:B,top:top,sc:sc,scHit:scHit,brier:brier,ko:ko,at:at};
+ return{m:m,valid:valid,why:sinDato?"sin datos para calificarla":p.rebuilt?"reconstruido":p.late?"congelado tarde":!(at<ko)?"congelado después del inicio":"",onGH:isFinite(at)&&at>=GH_START,R:R,G:G,B:B,top:top,sc:sc,scHit:scHit,brier:brier,ko:ko,at:at};
 }
 function pick(x){var r=x.top===x.B?{hit:x.B.hit,p:x.B.p,lab:"Ambos marcan: "+x.B.lab}:x.top;return '<span class="pk '+(r.hit?"si":"no")+'"><span class="ic">'+(r.hit?"✓":"✗")+"</span>"+esc(r.lab)+" <small>"+pc(r.p)+"</small></span>"}
 function cell(r){return '<span class="'+(r.hit?"ok":"bad")+'">'+(r.hit?"✓":"✗")+"</span> "+esc(r.lab)+' <span class="muted">'+pc(r.p)+"</span>"}
