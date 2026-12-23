@@ -4,7 +4,7 @@
 // desde la página de equipo de FotMob. Guarda data.teamForm[<nombre del equipo en matches>] = {id, updated, games:[...]}
 // Uso: node teamform.js   (partidos de las próximas 48 h; cada equipo se refresca como mucho cada 12 h)
 const fs=require('fs'),path=require('path');
-const DATA=path.join(__dirname,'data.json');
+const NB=require('./nombres.js'),DATA=path.join(__dirname,'data.json');
 const kick=m=>new Date(`${m.date}T${m.time||'00:00'}:00-04:00`).getTime();
 const now=Date.now(),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00',bo=u=>new Date(new Date(u).getTime()-4*3600e3).toISOString().slice(0,10);
 const isFm=u=>/fotmob\.com\/([a-z]{2}\/)?matches\//.test(u||''),fmUrl=u=>'https://www.fotmob.com/es/matches/'+new URL(u).pathname.split('/matches/')[1];
@@ -12,12 +12,14 @@ const nd=s=>{const m=String(s).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)
 const get=async u=>(await fetch(u,{headers:{'User-Agent':'Mozilla/5.0'}})).text();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const data=JSON.parse(fs.readFileSync(DATA,'utf8'));data.teamForm=data.teamForm||{};let fetched=0,changed=0;
+// si dos equipos quedaron cruzados (PSG y Paris FC), se descartan y se vuelven a leer
+for(const n of NB.cruzados(data.teamForm)){console.log('forma cruzada, se descarta:',n);delete data.teamForm[n];changed++}
+
 const fresh=n=>{const e=data.teamForm[n];return e&&e.updated&&now-new Date(e.updated).getTime()<12*3600e3};
 for(const m of data.matches||[]){const t=kick(m);if(m.status==='final'||!isFm(m.url)||t-now>48*3600e3||now-t>3*3600e3)continue;
  if(fresh(m.home)&&fresh(m.away))continue;
  try{const P=nd(await get(fmUrl(m.url)));fetched++;const teams=P&&P.header&&P.header.teams;if(!teams||teams.length!==2)continue;
-  const first=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(fc|cf|club|sc|ac)\b/g,'').trim().split(/\s+/)[0];
-  const swap=first(teams[0].name)!==first(m.home)&&first(teams[0].name)===first(m.away);const ids=swap?[teams[1],teams[0]]:[teams[0],teams[1]];
+  const swap=NB.alReves(teams[0].name,teams[1].name,m.home,m.away);const ids=swap?[teams[1],teams[0]]:[teams[0],teams[1]];
   for(const [name,tm] of [[m.home,ids[0]],[m.away,ids[1]]]){if(fresh(name)||!tm||!tm.id)continue;await sleep(400);
    const Q=nd(await get(`https://www.fotmob.com/es/teams/${tm.id}/fixtures/x`));fetched++;const fb=Q&&Q.fallback&&Q.fallback['team-'+tm.id];
    const F=fb&&fb.fixtures&&fb.fixtures.allFixtures&&fb.fixtures.allFixtures.fixtures||[];

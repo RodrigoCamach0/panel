@@ -20,4 +20,11 @@ function arreglar(D){let n=0;for(const[c,N]of Object.entries(D.nombres||{})){con
  for(const L of[D.matches,D.leagueResults,D.results,D.history])for(const m of L||[]){if(m.comp!==c)continue;for(const k of['home','away']){const v=a(m[k]);if(v!==m[k]){if(D.escudos&&D.escudos[m[k]]&&!D.escudos[v])D.escudos[v]=D.escudos[m[k]];for(const o of['absences'])if(m[o]&&m[o][m[k]]){m[o][v]=m[o][m[k]];delete m[o][m[k]]}m[k]=v;n++}}}
  const vis=[];D.leagueResults=(D.leagueResults||[]).filter(r=>{if(r.comp!==c)return true;if(vis.some(x=>x.home===r.home&&x.away===r.away&&Math.abs(Date.parse(x.date)-Date.parse(r.date))<=2*864e5))return false;vis.push(r);return true})}
  return n}
-module.exports={fijo,emparejar,arreglar,fuera,tabla,nrm};
+// parecido entre dos nombres del mismo club: 3 = igual, 2.5 = son sus iniciales (PSG), menos = palabras en común
+const palabras=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|cf|club|sc|ac)\b/g,' ').split(/[^a-z0-9]+/).filter(Boolean);
+function parecido(a,b){const A=palabras(a),B=palabras(b);if(!A.length||!B.length)return 0;if(A.join(' ')===B.join(' '))return 3;const ini=(x,y)=>x.length===1&&y.length>2&&x[0]===y.map(w=>w[0]).join('');if(ini(A,B)||ini(B,A))return 2.5;return A.filter(w=>B.includes(w)).length/Math.max(A.length,B.length)}
+// ¿FotMob trae los equipos al revés que nosotros?
+const alReves=(t0,t1,local,visita)=>parecido(t1,local)+parecido(t0,visita)>parecido(t0,local)+parecido(t1,visita);
+// equipos que tienen guardada la forma de otro club nuestro
+const cruzados=F=>Object.keys(F).filter(n=>parecido(F[n].fotmobName,n)<1&&Object.keys(F).some(o=>o!==n&&(F[o].id==null||F[o].id!==F[n].id)&&parecido(F[n].fotmobName,o)>=2.5));
+module.exports={parecido,alReves,cruzados,fijo,emparejar,arreglar,fuera,tabla,nrm};
