@@ -164,7 +164,7 @@ const R={mu:112,hca:2,off:{X:3,Y:0},def:{X:1,Y:0},sdM:14,sdT:19},p0=BM.predict(R
  t("básquet: 105.5 solo se toma como 1.ª mitad",/Lo tomo como/.test(A("105.5")||""));
  t("básquet: más de 210.5 sigue siendo del partido",A("mas de 210.5")===null)}
 {const H=require("fs").readFileSync(require("path").join(__dirname,"..","index.html"),"utf8");
- t("aviso de no apostar visible antes de los partidos",/class="noap"[^\n]*No uses xGol\+ para apostar dinero[^\n]*\r?\n<div id="fx"/.test(H));
+ t("aviso de no apostar visible antes de los partidos",/class="noap"[^\n]*No uses xGol\+ para apostar dinero[^\n]*\r?\n<div class="main"/.test(H)&&H.indexOf('class="noap"')<H.indexOf('<div id="fx"'));
  t("bienvenida con botón de prueba gratis para quien no tiene cuenta",/id="herotry" data-plnew hidden/.test(H)&&/v=plCuentas\(\)&&!plSes\(\)/.test(H))}
 {const V=require("./vigilante.js"),M=60e3,N=Date.parse("2026-12-23T06:00:00Z"),run=(min,modo,bien=true)=>({fin:min==null?null:N-min*M,modo,bien});
  const ks=V.horarios({matches:[{date:"2026-12-23",time:"02:20",status:"programado",pred:{early:true}},{date:"2026-12-23",time:"02:20",status:"programado",pred:{}},{date:"2026-12-23",time:"09:00",status:"final"}]},{games:[{t:N+300*M,status:"programado",pred:{early:true}}]},N);
