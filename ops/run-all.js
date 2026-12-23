@@ -4,6 +4,7 @@
 //      node ops/run-all.js --rapida   (cada hora: ESPN, congelado, aprendizaje por partido, alineaciones y en vivo)
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const root=path.join(__dirname,'..'),rapida=process.argv.includes('--rapida');
+if(/"pro":\{"v":1,/.test(fs.readFileSync(path.join(root,'data.json'),'utf8'))){console.log('Los datos están cifrados: primero hay que abrirlos (ops/cifrado.js). No se tocó nada.');process.exit(1)}
 const work=fs.mkdtempSync(path.join(os.tmpdir(),'panel-'));
 for(const f of fs.readdirSync(__dirname))if(f.endsWith('.js'))fs.copyFileSync(path.join(__dirname,f),path.join(work,f));
 fs.copyFileSync(path.join(root,'data.json'),path.join(work,'data.json'));fs.copyFileSync(path.join(root,'index.html'),path.join(work,'index.html'));

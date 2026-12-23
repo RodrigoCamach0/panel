@@ -19,6 +19,10 @@ Panel de proyecciones de fútbol. Una sola página (`index.html`), datos en `dat
 - Marca: colores y logo en `ops/brand.js`. Debe verse bien en teléfono. Textos en español con voseo, como el resto.
 - Nunca presentarlo como servicio de apuestas ni prometer aciertos. Cifras de efectividad solo desde `node ops/efectividad.js`.
 
+## Datos cifrados
+
+Con el secreto `DATOS_KEY` puesto, `data.json` guarda en `pro` (cifrado, `ops/cifrado.js`) el análisis de los partidos sin terminar, `teamStats` y `teamRecent`. Para verlo en la compu: `node ops/cifrado.js ver <archivo fuera del repo>`. Nunca subir una copia abierta ni leer `clave-datos.txt` (está fuera del repo). Si se borra o cambia el secreto, el robot se frena a propósito.
+
 ## Alta de una liga
 
 Va en: `ops/standings.js` (número y nombre de FotMob), `ops/refresh.js` (SL y LEAGUE), `ops/fotmobmap.js`, `ops/teamstats.js`, `ops/weather.js` y en `index.html` ESPN_SLUG, LGPAIS, LGFM, LGRATE (nivel, Premier = 1), COMPMAP y chCompOf. Si es segunda división, sumarla a `isSeg` para que no pese como primera en las copas. Historial: `ops/historial.js` (300 completos, hasta 1500 resumidos).

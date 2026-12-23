@@ -47,6 +47,12 @@ jobs:
         with:
           node-version: 22
 
+      # El análisis Pro está cifrado en data.json (ops/cifrado.js, secreto DATOS_KEY). Si no se puede abrir, la corrida para acá: la página queda como estaba y nada congelado se recalcula.
+      - name: Abrir el análisis cifrado
+        env:
+          DATOS_KEY: ${{ secrets.DATOS_KEY }}
+        run: node ops/cifrado.js abrir
+
       - name: Actualizar datos
         id: datos
         run: |
@@ -91,12 +97,18 @@ jobs:
         run: node ops/test.js
 
       - name: Guardar los datos en el repositorio
+        env:
+          DATOS_KEY: ${{ secrets.DATOS_KEY }}
         run: |
+          # al repo público va cifrado; los pasos que siguen usan la copia abierta
+          cp data.json "$RUNNER_TEMP/abierto.json"
+          node ops/cifrado.js cerrar
           git config user.name "panel-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json ops/robot.json basket.json
           git commit -m "Datos actualizados $(date -u +'%Y-%m-%d %H:%M') UTC" || echo "Sin cambios en los datos"
           git push || (git pull --rebase -X theirs && git push)
+          cp "$RUNNER_TEMP/abierto.json" data.json
 
       # Plan Plus: el análisis completo va a Supabase (tabla analisis) con la clave secreta guardada como secreto del repo.
       - name: Subir el análisis Plus a Supabase

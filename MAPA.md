@@ -492,6 +492,7 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - `basket.js`: Baloncesto (NBA): baja los partidos de balldontlie.io, calcula el pronóstico de cada partido que empieza dentro de 36 horas,
 - `brand.js`: Marca xGol+: logo en letras dibujado con trazos geométricos (no depende de ninguna tipografía).
 - `build-web.js`: Arma la versión web del panel en la carpeta web/: archivos separados (página, estilos, código y datos), instalable en el teléfono (PWA) y con caché para conexio
+- `cifrado.js`: Cifra dentro de data.json el análisis Pro (pronóstico completo de los partidos sin terminar y promedios del modelo): el repo es público y así no se lee gratis.
 - `correcciones-tv.js`: Variables de mayor probabilidad que la página mostró antes del partido y el robot no llegó a congelar (falla del 2/12 al 9/12/2026).
 - `dolar.js`: Cotización del dólar paralelo en Bolivia (Bs por 1 USD) para mostrar el precio de Plus en bolivianos: mediana del precio de venta de USDT/BOB en los mercados P2
 - `efectividad.js`: Resume la efectividad de los pronósticos congelados (data.json → history): ganador 1X2, ambos marcan y más de 2,5 goles, por liga.
