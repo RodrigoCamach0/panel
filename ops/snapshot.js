@@ -58,7 +58,8 @@ data.history=data.history||[];const hk=h=>`${h.date}|${h.home}|${h.away}`,have=n
 // correcciones: lo que la página mostró antes del partido cuando el robot no lo congeló (registro del navegador)
 {let CO={};try{CO=require('./correcciones-tv.js')}catch(e){}const apl=x=>{const c=CO[`${x.date}|${x.home}|${x.away}`];if(c&&x.pred&&(!x.pred.tv||x.pred.tv.re)&&(!x.pred.tv||x.pred.tv.l!==c.l||x.pred.tv.re!=='navegador')){x.pred.tv={k:c.k,l:c.l,p:c.p,re:'navegador'};upd++}};(data.matches||[]).forEach(apl);(data.history||[]).forEach(apl)}
 data.history.forEach(h=>{if(h.pred&&!h.pred.tv&&!h.pred.late&&h.pred.lh!=null&&now-kick(h)<=10*864e5){const mm=(data.matches||[]).find(x=>hk(x)===hk(h));if(mm&&mm.pred&&mm.pred.tv){h.pred.tv=mm.pred.tv;upd++;return}let R=null;try{R=rating(h)}catch(e){}const tv=tvOf(h,h.pred.lh,h.pred.la,R);if(tv){h.pred.tv=Object.assign(tv,{re:true});upd++}}});
-data.history.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));data.history=data.history.slice(0,300);
+try{const ha=new Set(data.history.map(hk));if(ha.size>=250)require('./historial-recuperado.js').forEach(h=>{if(!ha.has(hk(h))){data.history.push(h);upd++}})}catch(e){}
+data.history.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));data.history=require('./historial.js').recortar(data.history);
 if(frozen||late||arch||upd){fs.writeFileSync(DATA,JSON.stringify(data,null,1))}
 // alarma: un pronóstico sin la variable de mayor probabilidad no se puede calificar igual que lo que se mostró
 {const sin=(data.matches||[]).filter(m=>m.pred&&!m.pred.late&&!m.pred.tv&&m.pred.lh!=null);if(TVERR||sin.length){console.log(`AVISO snapshot: ${sin.length} pronósticos sin variable de mayor probabilidad${TVERR?` (falla: ${TVERR})`:''}`)}}
