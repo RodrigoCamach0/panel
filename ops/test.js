@@ -163,4 +163,7 @@ const R={mu:112,hca:2,off:{X:3,Y:0},def:{X:1,Y:0},sdM:14,sdT:19},p0=BM.predict(R
  t("básquet: quién gana el primer cuarto",/1\.º cuarto/.test(A("quien gana el primer cuarto")||""));
  t("básquet: 105.5 solo se toma como 1.ª mitad",/Lo tomo como/.test(A("105.5")||""));
  t("básquet: más de 210.5 sigue siendo del partido",A("mas de 210.5")===null)}
+{const H=require("fs").readFileSync(require("path").join(__dirname,"..","index.html"),"utf8");
+ t("aviso de no apostar visible antes de los partidos",/class="noap"[^\n]*No uses xGol\+ para apostar dinero[^\n]*\r?\n<div id="fx"/.test(H));
+ t("bienvenida con botón de prueba gratis para quien no tiene cuenta",/id="herotry" data-plnew hidden/.test(H)&&/v=plCuentas\(\)&&!plSes\(\)/.test(H))}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);

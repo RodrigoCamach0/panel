@@ -695,7 +695,8 @@ body{padding-bottom:64px}
 .hero .hzsub{color:#e6defb;font-size:16px;line-height:1.5;margin:0 0 16px;max-width:58ch}
 .hero .hzcta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hero .hzb1{background:var(--lima);color:#1F0D52;border:0;border-radius:999px;padding:13px 22px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
-.hero .hzb1:hover{filter:brightness(1.06)}
+.hero .hzb1:hover{filter:brightness(1.06)}.hero #herotry:not([hidden])~#herogo{background:transparent;color:#F4F8F5;box-shadow:inset 0 0 0 2px rgba(244,248,245,.55)}.hero .hzb1[hidden]{display:none}
+.noap{display:flex;gap:9px;align-items:flex-start;margin:0 0 12px;padding:10px 13px;border:1px solid var(--line);border-left:4px solid var(--lima);border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px;line-height:1.4}.noap b{font-weight:800}
 .hero .hzb2{color:#fff;border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:11px 18px;font-weight:600;font-size:15px;text-decoration:none}
 .hero .hzb2:hover{border-color:#fff}
 .hero .hzst{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px;color:#ddd3f7;font-size:14px}
@@ -1334,10 +1335,10 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 <section class="hero" id="hero" aria-label="Bienvenida">
 <button type="button" class="hzx" id="herox" aria-label="Cerrar la bienvenida">×</button>
 <div class="hzc">
-<span class="hzeb">Proyecciones de fútbol con datos</span>
+<span class="hzeb">Proyecciones de fútbol y básquet con datos</span>
 <h2>Lo más probable de cada partido, <em>antes de que empiece</em>.</h2>
 <p class="hzsub">Probabilidades, marcadores probables y estadísticas esperadas de las principales ligas de América y Europa, con un historial público que muestra cuántas veces se cumplió. Creá tu cuenta gratis y probá Pro 7 días sin pagar.</p>
-<div class="hzcta"><button type="button" class="hzb1" id="herogo">Ver los partidos de hoy</button><a class="hzb2" href="https://xgolplus.pages.dev/presentacion.html" target="_blank" rel="noopener">Cómo funciona</a><a class="hzb2" href="https://xgolplus.pages.dev/efectividad.html" target="_blank" rel="noopener">Ver la efectividad</a><button type="button" class="hzinst" data-inst hidden>Instalar la app</button></div>
+<div class="hzcta"><button type="button" class="hzb1" id="herotry" data-plnew hidden>Probar Pro 7 días gratis</button><button type="button" class="hzb1" id="herogo">Ver los partidos de hoy</button><a class="hzb2" href="https://xgolplus.pages.dev/presentacion.html" target="_blank" rel="noopener">Cómo funciona</a><a class="hzb2" href="https://xgolplus.pages.dev/efectividad.html" target="_blank" rel="noopener">Ver la efectividad</a><button type="button" class="hzinst" data-inst hidden>Instalar la app</button></div>
 <div class="hzst"><span><b id="hsn">–</b>partidos hoy</span><span><b id="hsl">–</b>en juego ahora</span><span><b id="hsc">–</b>ligas y copas</span></div><p class="hzwk"></p><div class="hzrc"></div>
 </div>
 <div class="hzs"><button type="button" class="hzpk" id="heropk" hidden><span class="pl" id="hpl0">El más claro de hoy</span><span class="pm" id="hpm"></span><span class="pt" id="hpt"></span><span class="pv"><b id="hpp"></b><span id="hpl"></span></span><span class="pg">Tocá para ver el análisis completo. Son probabilidades, sin garantía de resultados.</span></button></div>
@@ -1376,6 +1377,7 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 <p class="src">Crea la clave gratis en dashboard.api-football.com (registro con correo) y pégala aquí. football-data.org no sirve para esto: su servidor solo acepta consultas desde páginas locales y el navegador la bloquea en el panel publicado.</p>
 <div class="altf"><label for="altkey">Clave de API-Football</label><input id="altkey" class="altsec" type="text" name="xg-apikey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Pega tu clave"><button type="button" id="altsave">Guardar y probar</button><button type="button" id="altdel" hidden>Quitar clave</button></div>
 <p id="altst" class="altst" role="status">Sin clave configurada: solo se usa ESPN.</p></details>
+<p class="noap" role="note"><span><b>Son probabilidades, no certezas.</b> Hasta un 70 % falla 3 de cada 10 veces. No uses xGol+ para apostar dinero.</span></p>
 <div id="fx"><div class="skl" aria-label="Cargando partidos"><i></i><i></i><i></i></div></div>
 <div class="fxmore" id="fxmore" hidden><button type="button" class="fxall" id="fxall"><span id="fxallt">Ver más partidos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 <p class="fxgo">O seguí con: <a href="#basquet">Baloncesto</a><a href="#tablas">Tablas</a><a href="#historial">Historial</a><a href="#resultados">Resultados</a><a href="#capturas">Analizar captura</a></p></div>
@@ -2530,7 +2532,7 @@ window.plReapply=D=>{if(!D||!D.premium)return;if(D.gratis&&D.gratis.tv){const g=
 const plGot=m=>!!PL.cache[mk(m)];
 // la mayor probabilidad de los partidos por jugarse o en juego es solo para Plus (los terminados se ven, para mostrar los aciertos)
 const plMpxLocked=(m,done)=>plOn()&&!done&&m.status!=="final"&&!(PL.plan&&PL.plan.plus);
-function plMpxBox(m){const P=PL.precio,p=PL.plan,s=plSes(),lim=(p&&p.limite)||P.gratis_dia,us=(p&&p.usados)||0;let fr="";try{if(m&&plCuentas()&&!s)fr=`<button type="button" class="mpxs" data-plnew>o creá tu cuenta y probá Pro ${P.prueba_dias} días gratis</button>`}catch(e){}return `<span class="mpx mpxl"><span class="mpxi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mpxm"><small class="mpxk">La jugada más probable de este partido</small><span class="mpxf" aria-hidden="true">XX% ••••••••••</span><span class="mpxd">Es la variable con más chances según el modelo: puede ser goles, córners, tarjetas o el resultado.</span></span><span class="mpxa"><button type="button" class="mpxc" data-plans>Desbloquear desde ${plUsd(P.mes_usd)} USD/mes</button>${p&&p.prueba_disponible?`<button type="button" class="mpxs" data-pltry>o probá Pro ${P.prueba_dias} días gratis</button>`:(fr?"":`<small class="mpxs">Básico, Pro o Pro anual</small>`)}${fr}</span></span>`}
+function plMpxBox(m){const P=PL.precio,p=PL.plan,s=plSes(),lim=(p&&p.limite)||P.gratis_dia,us=(p&&p.usados)||0;let fr="";try{if(m&&plCuentas()&&!s)fr="1"}catch(e){}return `<span class="mpx mpxl"><span class="mpxi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="mpxm"><small class="mpxk">La jugada más probable de este partido</small><span class="mpxf" aria-hidden="true">XX% ••••••••••</span><span class="mpxd">Es la variable con más chances según el modelo: puede ser goles, córners, tarjetas o el resultado.</span></span><span class="mpxa">${fr?`<button type="button" class="mpxc" data-plnew>Probar Pro ${P.prueba_dias} días gratis</button><button type="button" class="mpxs" data-plans>o ver planes desde ${plUsd(P.mes_usd)} USD/mes</button>`:`<button type="button" class="mpxc" data-plans>Desbloquear desde ${plUsd(P.mes_usd)} USD/mes</button>`}${p&&p.prueba_disponible?`<button type="button" class="mpxs" data-pltry>o probá Pro ${P.prueba_dias} días gratis</button>`:(fr?"":`<small class="mpxs">Básico, Pro o Pro anual</small>`)}</span></span>`}
 // candado en la tarjeta del partido
 function plLock(m,html){if(!plOn()||plGot(m)||m.status==="final")return html;
  const k=mk(m),s=plSes(),p=PL.plan,lim=(p&&p.limite)||PL.precio.gratis_dia,us=(p&&p.usados)||0;let t,b;
@@ -2573,7 +2575,7 @@ document.addEventListener("visibilitychange",()=>{const p=PL.plan;if(!document.h
 window.addEventListener("hashchange",()=>{if(/^#bienvenida-/.test(location.hash))try{plWelCheck()}catch(e){}});
 async function plAjustes(){try{const r=await fetch(SB.url+"/rest/v1/ajustes?select=k,v",{headers:{apikey:SB.key}});if(!r.ok)return;for(const x of await r.json()){if(x.k==="precio")PL.precio={...PL.precio,...x.v};if(x.k==="tasa"&&x.v&&+x.v.bs)PL.tasaAdm={bs:+x.v.bs,fecha:x.v.fecha}}plPaint()}catch(e){}}
 // todo lo que cambia con la sesión: encabezado, tarjeta de planes y aviso
-function plPaint(){document.documentElement.classList.toggle("dueno",plRolDe()==="dueno");plHead();plSide();plBar();try{destDraw();heroUp()}catch(e){}}
+function plPaint(){try{heroTry()}catch(e){}document.documentElement.classList.toggle("dueno",plRolDe()==="dueno");plHead();plSide();plBar();try{destDraw();heroUp()}catch(e){}}
 function plHead(){const hd=document.querySelector(".hd");if(!hd)return;let el=$("placc");
  if(!el){el=document.createElement("div");el.id="placc";el.className="placc";const br=hd.querySelector(".hsoc")||hd.querySelector(".brand");if(br)br.after(el);else hd.prepend(el)}
  if(!plCuentas()){el.innerHTML=`<button type="button" class="sec" data-plans>Planes</button>`;return}
@@ -3617,9 +3619,12 @@ setTimeout(()=>{try{pushSync()}catch(e){}},6000);
 async function ntToggle(){if(!ntCan())return;if(NTS.on){NTS.on=false;store.set(NTK,NTS);pushSync();return}const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();if(p==="granted"){NTS.on=true;store.set(NTK,NTS);pushSync();ntShow("Avisos activados",favs.size?"Te avisamos 1 hora antes de cada partido de tus equipos, aunque tengas la página cerrada, y de alineaciones, goles y finales mientras la tenés abierta.":"Agregá tus equipos en «Mis equipos» y te avisamos 1 hora antes de cada partido, aunque tengas la página cerrada.","avisos-on")}}
 {const R0=render;render=function(){const r=R0.apply(this,arguments);try{ntCheck()}catch(e){}return r}}
 /* bienvenida */
-function heroUp(){const s=$("hero");if(!s)return;if(store.get("panel-hero",null)==="off"){s.hidden=true;return}if(!data)return;
+// partidos de la NBA de hoy y en vivo, para el contador de la bienvenida
+function heroBk(hoy){try{const g=(window.BKD&&window.BKD.games)||[];return{n:g.filter(x=>x.date===hoy).length,v:g.filter(x=>x.status==="en juego").length}}catch(e){return{n:0,v:0}}}
+function heroTry(){const b=$("herotry");if(!b)return;let v=false;try{v=plCuentas()&&!plSes();b.textContent=`Probar Pro ${PL.precio.prueba_dias} días gratis`}catch(e){}b.hidden=!v}
+function heroUp(){const s=$("hero");if(!s)return;heroTry();if(store.get("panel-hero",null)==="off"){s.hidden=true;return}if(!data)return;
  const hoy=new Date(Date.now()).toLocaleDateString("en-CA",{timeZone:"America/La_Paz"}),M=data.matches||[];
- $("hsn").textContent=M.filter(m=>m.date===hoy).length;$("hsl").textContent=M.filter(m=>m.status==="en juego").length;$("hsc").textContent=new Set(M.map(m=>m.comp)).size;
+ const G=heroBk(hoy);$("hsn").textContent=M.filter(m=>m.date===hoy).length+G.n;$("hsl").textContent=M.filter(m=>m.status==="en juego").length+G.v;$("hsc").textContent=new Set(M.map(m=>m.comp)).size;
  const c=document.querySelector(".dcard"),pk=$("heropk");if(!pk)return;pk.dataset.gk="";
  // sin cuenta (o sin destacados): la jugada gratis del día que elige el robot (data.gratis, ver ops/premium.js)
  if(!c||c.classList.contains("dlk")){const G=data.gratis,m=G&&G.tv&&(data.matches||[]).find(x=>mk(x)===G.k&&x.status!=="final"&&x.status!=="en juego");if(!m){pk.hidden=true;return}
@@ -3629,7 +3634,7 @@ function heroUp(){const s=$("hero");if(!s)return;if(store.get("panel-hero",null)
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("#herox,#herogo,#heropk");if(!t)return;
  if(t.id==="herox"){store.set("panel-hero","off");$("hero").hidden=true;try{anEv("bienvenida: cerrada")}catch(x){}return}
  try{anEv("bienvenida: "+(t.id==="herogo"?"ver partidos":"partido destacado"))}catch(x){}
- if(t.id==="herogo"){const f=$("fx");if(f)(f.closest("section")||f).scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(t.id==="herogo"){const hy=new Date(Date.now()).toLocaleDateString("en-CA",{timeZone:"America/La_Paz"}),f=!(data.matches||[]).some(m=>m.date===hy)&&heroBk(hy).n&&$("bkh")||$("fx");if(f)(f.closest("section")||f).scrollIntoView({behavior:"smooth",block:"start"});return}
  if(t.dataset.gk){location.hash="p="+encodeURIComponent(t.dataset.gk);return}
  const c=[...document.querySelectorAll(".dcard")].find(x=>x.dataset.goto===t.dataset.go);if(c)c.click()});
 {const R1=render;render=function(){const r=R1.apply(this,arguments);try{heroUp()}catch(e){}return r}}
@@ -3958,7 +3963,7 @@ function bkDraw(B){const el=$("bk");if(!el||!B)return;BK=B;BKPL=bkKey();const no
  el.querySelectorAll("[data-bkq]").forEach(b=>b.addEventListener("click",()=>bkAsk(b.getAttribute("data-bkk"),b.getAttribute("data-bkq"))));
  el.querySelectorAll("form[data-bkchat]").forEach(f=>f.addEventListener("submit",e=>{e.preventDefault();const i=f.querySelector("input");bkAsk(f.getAttribute("data-bkchat"),i.value)}));
  const lg=el.querySelectorAll(".chlog");lg.forEach(x=>{x.scrollTop=x.scrollHeight})}
-function bkLoad(){if(!$("bk")||/claude\.ai|claudeusercontent/.test(location.hostname))return;fetch("basket.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(B=>{if(B){const a=document.activeElement;if(a&&a.closest&&a.closest("#bk form"))return;bkDraw(B)}else $("bk").innerHTML='<p class="src">Todavía no hay datos de baloncesto.</p>'}).catch(()=>{const e=$("bk");if(e&&/Cargando/.test(e.textContent))e.innerHTML='<p class="src">No se pudieron cargar los partidos de la NBA. Se reintenta en unos minutos.</p>'})}
+function bkLoad(){if(!$("bk")||/claude\.ai|claudeusercontent/.test(location.hostname))return;fetch("basket.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(B=>{if(B){window.BKD=B;setTimeout(()=>{try{heroUp()}catch(e){}},0);const a=document.activeElement;if(a&&a.closest&&a.closest("#bk form"))return;bkDraw(B)}else $("bk").innerHTML='<p class="src">Todavía no hay datos de baloncesto.</p>'}).catch(()=>{const e=$("bk");if(e&&/Cargando/.test(e.textContent))e.innerHTML='<p class="src">No se pudieron cargar los partidos de la NBA. Se reintenta en unos minutos.</p>'})}
 bkLoad();setInterval(bkLoad,3*60e3);
 // si cambia el plan (inicia sesión o pasa a Pro), se vuelve a dibujar para mostrar u ocultar el chat
 setInterval(()=>{if(BK&&bkKey()!==BKPL)bkDraw(BK)},1500)}
