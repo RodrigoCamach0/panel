@@ -175,4 +175,8 @@ const R={mu:112,hca:2,off:{X:3,Y:0},def:{X:1,Y:0},sdM:14,sdT:19},p0=BM.predict(R
  t("vigilante: 70 minutos sin correr, lanza la rápida",V.decidir(N,[],[run(70,"rapida"),run(100,"completa")]).lanzar==="rapida");
  t("vigilante: con una corrida en marcha o hace poco, espera",!V.decidir(N,[],[run(null,"rapida"),run(90,"completa")]).lanzar&&!V.decidir(N,[],[run(30,"rapida")]).lanzar);
  t("vigilante: si no puede consultar GitHub, no lanza a ciegas",!V.decidir(N,[],null).lanzar)}
+{const fs=require("fs"),p=require("path"),H=fs.readFileSync(p.join(__dirname,"..","index.html"),"utf8"),R=fs.readFileSync(p.join(__dirname,"refresh.js"),"utf8");
+ const f=H.match(/function lgExtra\(cs\)\{.*\}/)[0],x=new Function("data",f+";return lgExtra")({standings:{LaLiga:[],"Liga MX":[],src:"x",srcUrl:"x",srcUrls:{}},history:[{comp:"EFL Cup"}]})(["Todas","LaLiga"]);
+ t("ligas sin partidos: aparecen aparte, no desaparecen",x.join()==="EFL Cup,Liga MX");
+ t("el robot suma partidos hasta 6 días antes",/lim=NOW\+6\.2\*864e5/.test(R)&&/--rapida.\)\?2:7\)\*864e5/.test(R))}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);

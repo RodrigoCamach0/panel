@@ -695,7 +695,7 @@ body{padding-bottom:64px}
 .hero .hzsub{color:#e6defb;font-size:16px;line-height:1.5;margin:0 0 16px;max-width:58ch}
 .hero .hzcta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hero .hzb1{background:var(--lima);color:#1F0D52;border:0;border-radius:999px;padding:13px 22px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
-.hero .hzb1:hover{filter:brightness(1.06)}.hero #herotry:not([hidden])~#herogo{background:transparent;color:#F4F8F5;box-shadow:inset 0 0 0 2px rgba(244,248,245,.55)}.hero .hzb1[hidden]{display:none}
+.hero .hzb1:hover{filter:brightness(1.06)}.hero #herotry:not([hidden])~#herogo{background:transparent;color:#F4F8F5;box-shadow:inset 0 0 0 2px rgba(244,248,245,.55)}.hero .hzb1[hidden]{display:none}.chip.lgoff{opacity:.72;border-style:dashed}
 .noap{display:flex;gap:9px;align-items:flex-start;margin:0 0 12px;padding:10px 13px;border:1px solid var(--line);border-left:4px solid var(--lima);border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px;line-height:1.4}.noap b{font-weight:800}
 .hero .hzb2{color:#fff;border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:11px 18px;font-weight:600;font-size:15px;text-decoration:none}
 .hero .hzb2:hover{border-color:#fff}
@@ -1513,8 +1513,8 @@ function filters(){
 const ms=upcoming();
 const days=["Todos",...new Set(ms.map(m=>m.date))];if(!days.includes(ui.day))ui.day="Todos";
 $("days").innerHTML=days.map(d=>`<button class="chip" type="button" data-day="${esc(d)}" aria-pressed="${d===ui.day}">${esc(d==="Todos"?"Todos los días":dayShort(d))} <span class="dcn">${d==="Todos"?ms.length:ms.filter(m=>m.date===d).length}</span></button>`).join("");
-const comps=lgOrder([...new Set([...(data.matches||[]),...(data.results||[]),...(data.news||[])].map(x=>x.comp).filter(Boolean))]);if(!comps.includes(ui.comp))ui.comp="Todas";
-$("comps").innerHTML=comps.map(c=>`<button class="chip" type="button" data-comp="${esc(c)}" aria-pressed="${c===ui.comp}">${esc(c==="Todas"?"Todas las ligas":c==="__mis"?"★ Mis ligas":c)}</button>`).join("");
+const comps=lgOrder([...new Set([...(data.matches||[]),...(data.results||[]),...(data.news||[])].map(x=>x.comp).filter(Boolean))]),lgx=lgExtra(comps);if(!comps.includes(ui.comp)&&!lgx.includes(ui.comp))ui.comp="Todas";if(lgx.includes(ui.comp))LGMAS=true;
+$("comps").innerHTML=comps.map(c=>`<button class="chip" type="button" data-comp="${esc(c)}" aria-pressed="${c===ui.comp}">${esc(c==="Todas"?"Todas las ligas":c==="__mis"?"★ Mis ligas":c)}</button>`).join("")+(lgx.length?(LGMAS?lgx.map(c=>`<button class="chip lgoff" type="button" data-comp="${esc(c)}" aria-pressed="${c===ui.comp}">${esc(c)}</button>`).join(""):"")+`<button class="chip lgoff" type="button" data-lgmas aria-expanded="${LGMAS}">${LGMAS?"Ver menos":`+ ${lgx.length} ligas sin partidos estos días`}</button>`:"");
 $("favf").setAttribute("aria-pressed",ui.fav);$("favf").textContent=`Mis equipos${favs.size?" ("+favs.size+")":""}`;
 const ng=ms.filter(m=>gapInfo(m)).length;$("gapf").setAttribute("aria-pressed",ui.gap);$("gapf").textContent=`Con desnivel${ng?" ("+ng+")":""}`;
 }
@@ -1525,7 +1525,7 @@ const next=upcoming().filter(m=>!isLive(m)&&kick(m)>Date.now());
 let h=`<h2>${live.length?"En juego ahora":"Próximo partido"}</h2>`;
 if(live.length){h+=live.slice(0,4).map(m=>{const u=safeUrl(m.url)||LIVE[m.comp]||"https://www.sofascore.com/";return `<div class="lv"><span class="h">${esc(m.home)}</span><a class="sc" href="${esc(u)}" style="text-decoration:none">${esc(m.score||"vs")}</a><span>${esc(m.away)}</span><span class="c">${esc(m.comp)} · empezó ${esc(hT(m))}${m.score?"":" · marcador en el enlace"}</span></div>`}).join("");if(next[0])h+=`<p class="nx" style="font-size:15px;margin-top:8px"><span>Después:</span> ${esc(next[0].home)} vs ${esc(next[0].away)} <span>a las ${esc(next[0].time)}</span></p>`}
 else if(next[0]){const m=next[0];const same=next.filter(x=>x.time===m.time&&x.date===m.date);h+=`<p class="cd">${esc(until(kick(m)))}</p><p class="nx">${same.map(x=>`${esc(x.home)} vs ${esc(x.away)}`).join(" · ")} <span>· ${esc(dayLabel(m.date).toLowerCase())} a las ${esc(hT(m))} · ${esc(m.comp)}</span></p>`}
-else h+=`<p class="nx">No hay partidos próximos en la lista.</p>`;
+else h+=`<p class="nx">${esc(sinFut()||"No hay partidos próximos en la lista.")}</p>`;
 $("now").innerHTML=h;
 }
 
@@ -1578,7 +1578,7 @@ const tabs=`<div class="fxt" role="tablist" aria-label="Estado de los partidos">
 const by={};next.forEach(m=>(by[m.date]=by[m.date]||[]).push(m));
 const sec=(id,t,n,body)=>`<section class="fxs fxs-${id}"><h3 class="fxh">${t} <span>${n}</span></h3>${body}</section>`;
 const empty=t=>`<div class="empty emx"><p>${ui.fav&&!favs.size?"Todavía no marcaste equipos. Tocá el nombre de un equipo para agregarlo.":ui.gap?"Ningún partido de estos filtros tiene un desnivel marcado.":t}</p>${ui.day!=="Todos"||ui.comp!=="Todas"||ui.q||ui.fav||ui.gap?`<button type="button" class="more" data-clrf>Quitar los filtros y ver todo</button>`:""}</div>`;
-const nextB=next.length?`<p class="src fxn">Ordenados por hora de inicio (hora de ${esc(tzName(TZ))}).</p>`+Object.keys(by).map(d=>`<div class="day"><h4 class="fxd">${esc(dayLabel(d))}</h4>${by[d].map(lzRow(dirRow)).join("")}</div>`).join(""):empty("No quedan partidos por empezar con estos filtros.");
+const nextB=next.length?`<p class="src fxn">Ordenados por hora de inicio (hora de ${esc(tzName(TZ))}).</p>`+Object.keys(by).map(d=>`<div class="day"><h4 class="fxd">${esc(dayLabel(d))}</h4>${by[d].map(lzRow(dirRow)).join("")}</div>`).join(""):empty((ui.day==="Todos"&&!ui.q&&!ui.fav&&!ui.gap&&sinFut(ui.comp))||"No quedan partidos por empezar con estos filtros.");
 const liveB=live.length?`<p class="src fxn"><button type="button" class="more bigb" data-big>Pantalla grande</button> Tocá un partido para ver sus estadísticas y el análisis. ${live.every(m=>m.espn)?"Marcadores directo de ESPN; se renuevan solos cada 20 segundos con la página abierta.":live.some(m=>m.espn)?"Los que dicen «ESPN en vivo» se renuevan cada 20 segundos; los demás muestran el marcador de la última versión publicada.":"Marcador de la última versión publicada (sin conexión con ESPN)."}</p><div class="mcl">${live.map(lzRow(rowC,1)).join("")}</div>`:empty("No hay partidos en juego con estos filtros.");
 const doneB=done.length?`<div class="mcl">${done.map(lzRow(rowC,1)).join("")}</div>`:empty("Todavía no hay partidos finalizados con estos filtros.");
 const body=ui.tab==="next"?nextB:ui.tab==="live"?liveB:ui.tab==="done"?doneB:
@@ -2787,6 +2787,11 @@ function scCompat(alt,main,tv,fijo){const ok=x=>{try{return !tv||!tv.ok||tv.ok(x
  let m1=main;if(!fijo&&!ok({s:main})){const c=(alt||[]).find(ok);if(c)m1=c.s}
  const c=(alt||[]).filter(x=>x.s.join("-")!==m1.join("-"));return [m1,c.find(ok)||null]}
 function qOk(s){return qN(s).includes(qN(ui.q))}
+// ligas que seguimos y que ahora no tienen partidos: se muestran aparte para que no parezca que desaparecieron
+let LGMAS=false;function lgExtra(cs){const s=new Set([...Object.keys(data.standings||{}).filter(k=>!/^src|^updated/.test(k)),...(data.history||[]).map(h=>h.comp)]);return[...s].filter(c=>c&&!cs.includes(c)).sort((a,b)=>a.localeCompare(b,"es"))}
+// cuándo vuelve el fútbol (de los partidos cargados) y si hoy hay NBA
+function sinFut(comp){const nx=(data.matches||[]).filter(m=>m.status!=="final"&&m.status!=="en juego"&&kick(m)>Date.now()&&(!comp||comp==="Todas"||comp==="__mis"||m.comp===comp)).sort((a,b)=>kick(a)-kick(b))[0],hy=new Date(Date.now()).toLocaleDateString("en-CA",{timeZone:"America/La_Paz"}),n=((window.BKD&&window.BKD.games)||[]).filter(g=>g.date===hy&&g.status!=="final").length;
+ return(nx?"":(comp&&comp!=="Todas"&&comp!=="__mis"?comp+" no tiene partidos en los próximos días.":"No hay fútbol en los próximos días en las ligas que seguimos."))+(n&&!nx?` Hoy hay ${n} ${n===1?"partido":"partidos"} de la NBA, más abajo.`:"")}
 function lgOrder(cs){const n={};(data&&data.matches||[]).forEach(m=>{n[m.comp]=(n[m.comp]||0)+1});const by=(a,b)=>(n[b]||0)-(n[a]||0);return["Todas",...(myL.size?["__mis"]:[]),...cs.filter(c=>myL.has(c)).sort(by),...cs.filter(c=>!myL.has(c)).sort(by)]}
 /* paquete 5: racha de los últimos 5 */
 function frmRow(m){try{const one=t=>{const l=last3(m,t);if(!l.length)return"";const ps=(((data.standings||{})[m.comp]||{})[t]||{}).pos;return '<span class="frt"><span class="frn">'+esc(shortN(t))+(ps?' <small class="frp" title="Puesto en la tabla">'+ps+'.º</small>':'')+'</span>'+l.map(g=>{const r=g.gf>g.ga?"G":g.gf<g.ga?"P":"E";return '<i class="fr'+r+'" title="'+esc((r==="G"?"Ganó ":r==="P"?"Perdió ":"Empató ")+g.gf+"-"+g.ga+(g.opp?" contra "+g.opp:"")+(g.date?" ("+g.date+")":""))+'">'+r+'</i>'}).join("")+'</span>'};
@@ -4246,6 +4251,7 @@ const t=e.target.closest("button");if(!t)return;
 if(t.dataset.tab){ui.tab=t.dataset.tab;store.set("panel-ui",ui);const tt=t.getBoundingClientRect().top;fixtures();// la barra de pestañas queda donde la tocaste
  const n=document.querySelector("#fx button[data-tab=\""+CSS.escape(ui.tab)+"\"]");if(n){const d=n.getBoundingClientRect().top-tt;if(Math.abs(d)>1)window.scrollBy({top:d,behavior:"instant"})}return}
 if(t.dataset.day){ui.day=t.dataset.day}
+else if("lgmas"in t.dataset){LGMAS=!LGMAS}
 else if(t.dataset.comp){ui.comp=t.dataset.comp}
 else if(t.id==="favf"){ui.fav=!ui.fav}
 else if(t.id==="gapf"){ui.gap=!ui.gap}
