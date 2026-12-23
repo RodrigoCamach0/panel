@@ -1,7 +1,7 @@
 // Baloncesto (NBA): baja los partidos de balldontlie.io, calcula el pronóstico de cada partido que empieza dentro de 36 horas,
 // lo congela unos 20 minutos antes (FZMIN) y lo califica al terminar. Todo queda en basket.json (no toca data.json).
 // Uso: BALLDONTLIE_KEY=... node ops/basket.js   (sin clave no hace nada y no falla)
-const fs=require('fs'),path=require('path'),M=require('./basket-model.js');
+const fs=require('fs'),path=require('path'),M=require('./basket-model.js'),L=require('./basket-aprende.js');
 const root=path.join(__dirname,'..'),F=path.join(root,'basket.json'),K=(process.env.BALLDONTLIE_KEY||"").trim(),FZMIN=+(process.env.FZMIN||22),SEASON=+(process.env.NBA_SEASON||2026);
 if(!K){console.log('basket: sin BALLDONTLIE_KEY, no se hace nada');process.exit(0)}
 const sl=ms=>new Promise(r=>setTimeout(r,ms)),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00',bo=t=>new Date(t-4*3600e3).toISOString();
@@ -21,12 +21,16 @@ async function games(q){let cur=null,out=[];do{const j=await get('games?'+q+'&pe
  // días seguidos: el equipo jugó el día anterior (fecha de Bolivia; los partidos de la NBA son de noche en EE. UU.)
  const played=new Set(B.games.filter(g=>g.status!=="postergado").flatMap(g=>[g.home+"|"+g.date,g.away+"|"+g.date])),prev=d=>new Date(new Date(d+"T12:00:00Z").getTime()-864e5).toISOString().slice(0,10);
  const CAL=M.calib(B.games.filter(g=>g.res!=null&&g.pred&&g.pred.tv));
+ const AP=L.aprende(B.games);if(AP.on)CAL.k=1; // si lo aprendido por situación ya mejora, reemplaza al ajuste general
  let fz=0,pv=0,gr=0;
  for(const g of B.games){const left=g.t-now;
-  if(g.status==='programado'&&left>0&&left<=36*3600e3&&(!g.pred||g.pred.early)){const p=M.predict(R,g.home,g.away,{bh:played.has(g.home+"|"+prev(g.date)),ba:played.has(g.away+"|"+prev(g.date)),k:CAL.k});if(p){g.pred=Object.assign(p,{at:iso(now)},left<=FZMIN*60e3?{}:{early:true});left<=FZMIN*60e3?fz++:pv++}}
+  if(g.status==='programado'&&left>0&&left<=36*3600e3&&(!g.pred||g.pred.early)){const p=M.predict(R,g.home,g.away,{bh:played.has(g.home+"|"+prev(g.date)),ba:played.has(g.away+"|"+prev(g.date)),k:CAL.k,adj:AP.adj});if(p){g.pred=Object.assign(p,{at:iso(now)},left<=FZMIN*60e3?{}:{early:true});left<=FZMIN*60e3?fz++:pv++}}
   // empezó sin congelar: vale el último provisorio (también es de antes del partido)
   if(g.status!=='programado'&&g.pred&&g.pred.early){delete g.pred.early;g.pred.ult=true}
-  if(g.status==='final'&&g.pred&&g.res==null){g.res=M.grade(g.pred.tv,g.home,g.hs,g.as);gr++}}
+  if(g.status==='final'&&g.pred&&g.res==null){g.res=M.grade(g.pred.tv,g.home,g.hs,g.as);gr++}
+  if(g.res!=null&&(!g.les||g.les.v!==L.VER)){const l=L.leccion(g);if(l)g.les=l}}
+ if(gr)Object.assign(AP,L.cuenta(B.games.filter(g=>g.res!=null&&g.pred&&g.pred.tv)),{n:B.games.filter(g=>g.res!=null).length});
+ B.learn={on:AP.on,n:AP.n,ctl:AP.ctl,k:CAL.k,sit:AP.sit,teams:AP.teams};
  B.games.sort((a,b)=>a.t-b.t);
  // estadísticas de cada equipo con los partidos terminados: récord, local/visita, puntos, últimos 5, racha y rankings de ataque y defensa del modelo
  const T={},FN=B.games.filter(g=>g.status==="final"&&g.hs!=null);for(const g of FN)for(const [t,ab,s,o,ha] of [[g.home,g.ha,g.hs,g.as,"L"],[g.away,g.aa,g.as,g.hs,"V"]]){const x=T[t]=T[t]||{ab,w:0,l:0,hw:0,hl:0,aw:0,al:0,pf:0,pa:0,n:0,g:[]};const w=s>o;x.n++;x.pf+=s;x.pa+=o;w?x.w++:x.l++;if(ha==="L")w?x.hw++:x.hl++;else w?x.aw++:x.al++;x.g.push({d:g.date,o:ha==="L"?g.away:g.home,ha,s,a:o})}
@@ -39,5 +43,5 @@ async function games(q){let cur=null,out=[];do{const j=await get('games?'+q+'&pe
  const done=B.games.filter(g=>g.res!=null);B.stats={n:done.length,ok:done.filter(g=>g.res).length,win:{n:done.filter(g=>g.pred.tv.k==='win').length,ok:done.filter(g=>g.pred.tv.k==='win'&&g.res).length}};
  B.model=R?{mu:+R.mu.toFixed(1),hca:+R.hca.toFixed(1),n:R.n,cal:CAL}:null;B.updated=iso(now);B.season=SEASON;
  const txt=JSON.stringify(B);JSON.parse(txt);fs.writeFileSync(F,txt);
- console.log(`basket: ${raw.length} partidos leídos (${calls} pedidos), ${pv} provisorios, ${fz} congelados, ${gr} calificados; efectividad ${B.stats.ok}/${B.stats.n}`)
+ console.log(`basket: ${raw.length} partidos leídos (${calls} pedidos), ${pv} provisorios, ${fz} congelados, ${gr} calificados; efectividad ${B.stats.ok}/${B.stats.n}; aprendizajes ${B.learn.n} guardados, control ${B.learn.ctl.antes} → ${B.learn.ctl.con} (${B.learn.on?'activos':'solo guardados'})`)
 })().catch(e=>{console.log('basket: FALLÓ '+e.message+' (basket.json sin cambios)');process.exitCode=0});
