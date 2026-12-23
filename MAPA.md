@@ -508,4 +508,5 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - `teamform.js`: Panel de fútbol: últimos partidos oficiales de cada equipo en TODAS las competiciones (liga, copas, torneos internacionales)
 - `teamstats.js`: Promedios por partido de cada equipo (tiros, al arco, córners, faltas, tarjetas, posesión) desde la API pública de ESPN, para todas las ligas con ESPN.
 - `test.js`: Pruebas automáticas de los cálculos del panel. Uso: node ops/test.js (desde la carpeta del panel)
+- `vigilante.js`: Queda despierto en GitHub y lanza al robot: 21 minutos antes de cada horario con partidos sin congelar, y cada vez que pasa más de 1 hora sin corridas (GitHub s
 - `weather.js`: Clima en el estadio para los partidos de las próximas 48 h: ciudad desde ESPN y pronóstico horario de Open-Meteo (gratis, sin clave).

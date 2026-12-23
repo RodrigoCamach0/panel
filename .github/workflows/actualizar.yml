@@ -1,4 +1,6 @@
 name: Actualizar panel
+# el vigilante lee acá si la corrida fue completa o rápida
+run-name: Actualizar panel (${{ (github.event.inputs.modo == 'rapida' || github.event.schedule == '30 * * * *') && 'rapida' || 'completa' }})
 
 # Horarios en UTC (Bolivia = UTC-4).
 # Completa: cada 3 horas (tablas, resultados, partidos nuevos, árbitros, alineaciones, forma, clima y estadísticas).

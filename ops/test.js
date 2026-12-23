@@ -166,4 +166,13 @@ const R={mu:112,hca:2,off:{X:3,Y:0},def:{X:1,Y:0},sdM:14,sdT:19},p0=BM.predict(R
 {const H=require("fs").readFileSync(require("path").join(__dirname,"..","index.html"),"utf8");
  t("aviso de no apostar visible antes de los partidos",/class="noap"[^\n]*No uses xGol\+ para apostar dinero[^\n]*\r?\n<div id="fx"/.test(H));
  t("bienvenida con botón de prueba gratis para quien no tiene cuenta",/id="herotry" data-plnew hidden/.test(H)&&/v=plCuentas\(\)&&!plSes\(\)/.test(H))}
+{const V=require("./vigilante.js"),M=60e3,N=Date.parse("2026-12-23T06:00:00Z"),run=(min,modo,bien=true)=>({fin:min==null?null:N-min*M,modo,bien});
+ const ks=V.horarios({matches:[{date:"2026-12-23",time:"02:20",status:"programado",pred:{early:true}},{date:"2026-12-23",time:"02:20",status:"programado",pred:{}},{date:"2026-12-23",time:"09:00",status:"final"}]},{games:[{t:N+300*M,status:"programado",pred:{early:true}}]},N);
+ t("vigilante: junta fútbol y NBA sin congelar",ks.length===2&&ks[0]===N+20*M&&ks[1]===N+300*M);
+ t("vigilante: a 20 minutos congela aunque el robot haya corrido recién",V.decidir(N,ks,[run(1,"rapida")]).lanzar==="rapida");
+ t("vigilante: no repite un horario ya lanzado",!V.decidir(N,ks,[run(1,"rapida")],new Set([ks[0]])).lanzar);
+ t("vigilante: sin partidos y 3 horas sin correr, lanza la completa",V.decidir(N,[],[run(185,"completa")]).lanzar==="completa");
+ t("vigilante: 70 minutos sin correr, lanza la rápida",V.decidir(N,[],[run(70,"rapida"),run(100,"completa")]).lanzar==="rapida");
+ t("vigilante: con una corrida en marcha o hace poco, espera",!V.decidir(N,[],[run(null,"rapida"),run(90,"completa")]).lanzar&&!V.decidir(N,[],[run(30,"rapida")]).lanzar);
+ t("vigilante: si no puede consultar GitHub, no lanza a ciegas",!V.decidir(N,[],null).lanzar)}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
