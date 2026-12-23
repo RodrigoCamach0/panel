@@ -17,4 +17,6 @@ function armar(pp,nombre,antes,soloDe){antes=antes||{};const ids={},de={};
 // ¿a la mayoría le faltan partidos? (torneo recién empezado: hay que mirar la temporada anterior)
 function faltan(T){const n=Object.keys(T.ids);if(!n.length)return false;const c={};for(const x of T.m){c[x[1]]=(c[x[1]]||0)+1;c[x[2]]=(c[x[2]]||0)+1}return n.filter(k=>(c[k]||0)<5).length>n.length/3}
 const enTabla=(pp,nombre)=>new Set(filas(pp).map(r=>nombre(r.name,r.id)));
-module.exports={armar,faltan,enTabla};
+// días con partidos (de 21 días atrás a 10 adelante), para que el robot le pregunte a ESPN solo por esos
+function dias(pp){const h=Date.now(),s=new Set();for(const m of((pp.fixtures||{}).allMatches)||[]){const t=Date.parse((m.status||{}).utcTime);if(t>h-21*864e5&&t<h+10*864e5)for(const z of[0,5])s.add(new Date(t-z*3600e3).toISOString().slice(0,10).replace(/-/g,''))}return[...s].sort()}
+module.exports={armar,faltan,enTabla,dias};
