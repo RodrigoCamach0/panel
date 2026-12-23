@@ -2,7 +2,7 @@
 // para los equipos que juegan en las próximas 48 h. Guarda data.teamRecent[<equipo>] = {updated, n, corners, cornersAg, shots, onTarget, fouls, cards, games:[...]}.
 // Uso: node recientes.js   (en la carpeta de trabajo, junto a data.json; cada equipo se refresca como mucho cada 12 h)
 const fs=require('fs'),path=require('path');const P=path.join(__dirname,'data.json');
-const SL={"Serie A":"ita.1","Premier League":"eng.1","LaLiga":"esp.1","Liga MX":"mex.1","Bundesliga":"ger.1","Brasileirão":"bra.1","MLS":"usa.1","Ligue 1":"fra.1","Liga Portugal":"por.1","Champions League":"uefa.champions","Copa Libertadores":"conmebol.libertadores"};
+const SL={"Serie A":"ita.1","Premier League":"eng.1","LaLiga":"esp.1","Liga MX":"mex.1","Bundesliga":"ger.1","Brasileirão":"bra.1","MLS":"usa.1","Ligue 1":"fra.1","Liga Portugal":"por.1","Champions League":"uefa.champions","Europa League":"uefa.europa","Conference League":"uefa.europa.conf","Copa Libertadores":"conmebol.libertadores"};
 const API='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const J=async u=>{for(let i=0;i<2;i++){try{const r=await fetch(u);if(r.ok)return r.json()}catch(e){}await new Promise(r=>setTimeout(r,600))}return null};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

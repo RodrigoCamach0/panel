@@ -12,7 +12,7 @@ function chrome(){const c=[process.env.CHROME_PATH,'/usr/bin/google-chrome','/us
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const fecha=d=>{const t=new Date(d+'T12:00:00Z');return `${DIAS[t.getUTCDay()]} ${t.getUTCDate()} de ${MESES[t.getUTCMonth()]}`};
 const pc=x=>Math.round(x*100);
-function html(m,esc1,esc2){const P=m.pred,crest=id=>id?`<img src="https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png">`:'<div class="sin"></div>';
+function html(m,esc1,esc2){const P=m.pred,crest=id=>id?`<img src="${String(id).startsWith('fm')?'https://images.fotmob.com/image_resources/logo/teamlogo/'+String(id).slice(2):'https://a.espncdn.com/i/teamlogos/soccer/500/'+id}.png">`:'<div class="sin"></div>';
  const fin=m.status==='final'&&m.score;
  return `<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700;800&display=block" rel="stylesheet"><style>
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:${B.C.violeta};color:${B.C.tiza};font-family:'Barlow','Segoe UI','DejaVu Sans',Arial,sans-serif;overflow:hidden;position:relative}
@@ -35,7 +35,7 @@ ${P&&P.H!=null?`<div class="p3"><div><b>${pc(P.H)} %</b>gana ${esc(m.home)}</div
 </body></html>`}
 module.exports=function(out,site){const bin=chrome(),dir=path.join(out,'og');let hechas=0,bajadas=0,fallas=0;
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'xg-og-'));fs.mkdirSync(dir,{recursive:true});
- const f=function(m,escudos){const P=m.pred||{},e1=(escudos||{})[m.home],e2=(escudos||{})[m.away];
+ const f=function(m,escudos,tabla){const fm=n=>{const i=(((tabla||{})[m.comp]||{}).ids||{})[n];return i?'fm'+i:undefined},P=m.pred||{},e1=(escudos||{})[m.home]||fm(m.home),e2=(escudos||{})[m.away]||fm(m.away);
   const firma=crypto.createHash('sha1').update(JSON.stringify([m.home,m.away,m.comp,m.date,m.time,P.H,P.D,P.A,m.status==='final'?m.score:'',e1,e2,5])).digest('hex').slice(0,8);
   const name=`${m.date}-${slug(m.home)}-vs-${slug(m.away)}-${firma}.png`,file=path.join(dir,name);
   if(fs.existsSync(file))return 'og/'+name;

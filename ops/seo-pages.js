@@ -29,7 +29,7 @@ ${done&&m.score?`<p><b>Resultado final:</b> ${esc(m.home)} ${esc(m.score)} ${esc
 ${m.weather&&m.weather.text?`<p class="muted">Clima: ${esc(String(m.weather.text).replace(/\s*\(Open-Meteo\)\s*$/,''))} (Open-Meteo).</p>`:''}
 <p><a href="../liga/${slug(m.comp)}.html">Más partidos de ${esc(m.comp)}</a></p>`;
   const ld={"@context":"https://schema.org","@type":"SportsEvent","name":`${m.home} vs ${m.away}`,"sport":"Fútbol","startDate":`${m.date}T${(m.time&&/^\d{1,2}:\d{2}$/.test(m.time)?m.time.padStart(5,'0'):'00:00')}:00-04:00`,"homeTeam":{"@type":"SportsTeam","name":m.home},"awayTeam":{"@type":"SportsTeam","name":m.away},"superEvent":{"@type":"SportsEvent","name":m.comp},...(v?{"location":{"@type":"Place","name":v}}:{}),"eventStatus":"https://schema.org/EventScheduled"};
-  const f=mslug(m)+'.html';fs.writeFileSync(path.join(out,'partido',f),page(title,desc,SITE+'partido/'+f,{head:`<h1>${esc(m.home)} vs ${esc(m.away)}</h1><p>${esc(m.comp)} · ${esc(fecha(m.date))} · ${esc(m.time||'--:--')} (hora de Bolivia)</p>`,main},ld,(Date.parse(m.date)>Date.now()-3*864e5)?OG(m,D.escudos):null));urls.push('partido/'+f)}
+  const f=mslug(m)+'.html';fs.writeFileSync(path.join(out,'partido',f),page(title,desc,SITE+'partido/'+f,{head:`<h1>${esc(m.home)} vs ${esc(m.away)}</h1><p>${esc(m.comp)} · ${esc(fecha(m.date))} · ${esc(m.time||'--:--')} (hora de Bolivia)</p>`,main},ld,(Date.parse(m.date)>Date.now()-3*864e5)?OG(m,D.escudos,D.tabla):null));urls.push('partido/'+f)}
  // páginas por liga
  const comps=[...new Set(M.map(m=>m.comp))];
  for(const c of comps){const L=M.filter(m=>m.comp===c).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),up=L.filter(m=>m.status!=='final'),dn=L.filter(m=>m.status==='final').reverse();
