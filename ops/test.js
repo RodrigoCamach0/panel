@@ -213,4 +213,7 @@ const R={mu:112,hca:2,off:{X:3,Y:0},def:{X:1,Y:0},sdM:14,sdT:19},p0=BM.predict(R
  const falla=f=>{try{f();return false}catch(e){return true}};t("cifrado: con otra clave o sin clave no abre",falla(()=>X.abrir(JSON.parse(txt),cr.randomBytes(32)))&&falla(()=>X.abrir(JSON.parse(txt),null)));
  t("cifrado: sin clave no cambia nada",ord(X.cerrar(mk(),null))===ord(mk()));
  const w=fs.readFileSync(path.join(__dirname,"..",".github","workflows","actualizar.yml"),"utf8"),i=q=>w.indexOf(q);t("cifrado: el robot abre antes de actualizar y cierra antes de guardar",i("cifrado.js abrir")>0&&i("cifrado.js abrir")<i("ops/run-all.js")&&i("cifrado.js cerrar")<i("git add data.json")&&i("git add data.json")<i('abierto.json" data.json'))}
+// al entrar, la página no baja sola: arriba de todo o con la tarjeta fuera de pantalla no hay ancla
+{const f=(html.match(/function anVis\(L,top\)\{.*?return x&&.*?\}/)||[])[0],go=(y,b,tp)=>new Function("scrollY","innerHeight",f+";return anVis([{getBoundingClientRect:()=>({top:"+tp+",bottom:"+b+"})}],60)")(y,800);
+ t("entrada: arriba de todo no se ancla nada",!!f&&go(0,900,700)===null);t("entrada: una tarjeta más abajo de la pantalla no ancla",!!f&&go(500,4000,3600)===null);t("entrada: la tarjeta a la vista sí ancla",!!f&&!!go(500,400,100))}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
