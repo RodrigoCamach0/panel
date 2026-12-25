@@ -164,7 +164,10 @@ const R={mu:112,hca:2,off:{X:3,Y:0},def:{X:1,Y:0},sdM:14,sdT:19},p0=BM.predict(R
  const r1=A("101.5 primera mitad");t("básquet: más de 101,5 en la 1.ª mitad tiene respuesta",/1\.ª mitad/.test(r1||"")&&/Más de 101,5/.test(r1));
  t("básquet: quién gana el primer cuarto",/1\.º cuarto/.test(A("quien gana el primer cuarto")||""));
  t("básquet: 105.5 solo se toma como 1.ª mitad",/Lo tomo como/.test(A("105.5")||""));
- t("básquet: más de 210.5 sigue siendo del partido",A("mas de 210.5")===null)}
+ t("básquet: más de 210.5 sigue siendo del partido",A("mas de 210.5")===null);
+ const sB=fs.readFileSync(require("path").join(__dirname,"..","index.html"),"utf8"),hm=new Function(sB.match(/const bkHM=t=>[\s\S]*?bkYa=\(g,n\)=>[^,]+,/)[0].slice(0,-1)+";return{bkHM,bkYa}")();
+ t("básquet: la hora va en 24 h, sin «p. m.»",/^\d\d:\d\d$/.test(hm.bkHM(Date.UTC(2026,11,25,17)))&&/^\d\d:\d\d$/.test(hm.bkHM(Date.UTC(2026,11,25,4))));
+ t("básquet: a la hora de inicio deja de decir «Por empezar»",hm.bkYa({status:"programado",t:10},11)&&!hm.bkYa({status:"programado",t:10},9)&&hm.bkYa({status:"en juego",t:10},9)&&!hm.bkYa({status:"postergado",t:10},11))}
 {const H=require("fs").readFileSync(require("path").join(__dirname,"..","index.html"),"utf8");
  t("aviso de no apostar visible antes de los partidos",/class="noap"[^\n]*No uses xGol\+ para apostar dinero[^\n]*\r?\n<div class="main"/.test(H)&&H.indexOf('class="noap"')<H.indexOf('<div id="fx"'));
  t("bienvenida con botón de prueba gratis para quien no tiene cuenta",/id="herotry" data-plnew hidden/.test(H)&&/v=plCuentas\(\)&&!plSes\(\)/.test(H))}
