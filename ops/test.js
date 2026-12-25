@@ -216,4 +216,7 @@ const R={mu:112,hca:2,off:{X:3,Y:0},def:{X:1,Y:0},sdM:14,sdT:19},p0=BM.predict(R
 // al entrar, la página no baja sola: arriba de todo o con la tarjeta fuera de pantalla no hay ancla
 {const f=(html.match(/function anVis\(L,top\)\{.*?return x&&.*?\}/)||[])[0],go=(y,b,tp)=>new Function("scrollY","innerHeight",f+";return anVis([{getBoundingClientRect:()=>({top:"+tp+",bottom:"+b+"})}],60)")(y,800);
  t("entrada: arriba de todo no se ancla nada",!!f&&go(0,900,700)===null);t("entrada: una tarjeta más abajo de la pantalla no ancla",!!f&&go(500,4000,3600)===null);t("entrada: la tarjeta a la vista sí ancla",!!f&&!!go(500,400,100))}
+// NBA sin cuenta: una jugada gratis por día, el resto tapado; terminados y con cuenta, todo a la vista
+{const c=(html.match(/function bkGratis[\s\S]*?\n(?=const bkLk)/)||[""])[0],T=new Function(c+";return bkTapa")(),p=x=>({H:.6,A:.4,tv:{l:"x",p:x}}),G=[{id:1,date:"a",pred:p(.6)},{id:2,date:"a",pred:p(.7)},{id:3,date:"b",pred:p(.65)},{id:4,date:"a",status:"final",pred:p(.5)},{id:5,date:"b"}],R=T(G,true);
+ t("NBA sin cuenta: una gratis por día y el resto tapado",!R[0].pred&&R[0].lk.H===.6&&!!R[1].gra&&!!R[2].gra&&!!R[3].pred&&!R[4].lk);t("NBA con cuenta: no se tapa nada",T(G,false)===G);t("NBA: tapar no cambia los datos originales",!!G[0].pred)}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
