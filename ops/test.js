@@ -167,6 +167,9 @@ const R={mu:112,hca:2,off:{X:3,Y:0},def:{X:1,Y:0},sdM:14,sdT:19},p0=BM.predict(R
  t("básquet: más de 210.5 sigue siendo del partido",A("mas de 210.5")===null);
  const sB=fs.readFileSync(require("path").join(__dirname,"..","index.html"),"utf8"),hm=new Function(sB.match(/const bkSt=[\s\S]*?bkYa=\(g,n\)=>[^,]+,/)[0].slice(0,-1)+";return{bkSt,bkHM,bkYa}")();
  t("básquet: sin confirmación no dice que ya empezó",/^Por arrancar · hora oficial \d\d:\d\d$/.test(hm.bkSt({t:0},5*6e4))&&hm.bkSt({t:0},30*6e4)==="Esperando el marcador");
+ t("filtros: no quedan guardados de una visita a otra",/let ui=\{day:"Todos",comp:"Todas",fav:false,gap:false,q:"",tab:"next"\};/.test(sB));
+ const lP=new Function(sB.match(/const locPred=[^\n]+/)[0]+"return locPred")();
+ t("congelado: el navegador no pisa lo del robot y congela a los 20 min",!lP({pred:{early:true}})&&!lP({pred:{}})&&lP({})&&lP({pred:{local:true}})&&/t-now<=20\*60e3&&\(!L/.test(sB)&&!/125\*60e3&&\(!L/.test(sB));
  t("básquet: la hora va en 24 h, sin «p. m.»",/^\d\d:\d\d$/.test(hm.bkHM(Date.UTC(2026,11,25,17)))&&/^\d\d:\d\d$/.test(hm.bkHM(Date.UTC(2026,11,25,4))));
  t("básquet: a la hora de inicio deja de decir «Por empezar»",hm.bkYa({status:"programado",t:10},11)&&!hm.bkYa({status:"programado",t:10},9)&&hm.bkYa({status:"en juego",t:10},9)&&!hm.bkYa({status:"postergado",t:10},11))}
 {const H=require("fs").readFileSync(require("path").join(__dirname,"..","index.html"),"utf8");

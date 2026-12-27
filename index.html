@@ -1516,7 +1516,8 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
 
 let data=null,prev=null,newsLimit=8,fresh=new Set();
 const openPj=new Set();
-let ui=Object.assign({day:"Todos",comp:"Todas",fav:false,gap:false,q:""},store.get("panel-ui",{}),{tab:"next"});
+// los filtros no se guardan de una visita a otra: uno olvidado escondía casi todos los partidos
+let ui={day:"Todos",comp:"Todas",fav:false,gap:false,q:"",tab:"next"};
 let favs=new Set(store.get("panel-favs",[]));
 let seen=store.get("panel-seen",null);
 
@@ -1631,7 +1632,9 @@ const liveB=live.length?`<p class="src fxn"><button type="button" class="more bi
 const doneB=done.length?`<div class="mcl">${done.map(lzRow(rowC,1)).join("")}</div>`:empty("Todavía no hay partidos finalizados con estos filtros.");
 const body=ui.tab==="next"?nextB:ui.tab==="live"?liveB:ui.tab==="done"?doneB:
  (live.length?sec("live",'<i class="ldot"></i>En vivo',live.length,liveB):"")+sec("next","Por empezar",next.length,nextB)+(done.length?sec("done","Finalizados",done.length,doneB):"");
-fxSet(tabs+featStrip()+`<div class="vwt" role="group" aria-label="Vista"><button type="button" data-modo="directo" aria-pressed="${isDir()}">Directo</button><button type="button" data-modo="analista" aria-pressed="${!isDir()}">Analista</button></div>`+body);
+const FA=[ui.gap&&"con desnivel",ui.fav&&"favoritos",ui.day!=="Todos"&&dayLabel(ui.day),ui.comp!=="Todas"&&ui.comp,ui.q&&"«"+ui.q+"»"].filter(Boolean),hid=(data.matches||[]).filter(m=>!matchOk(m)).length;
+const filt=FA.length&&hid?`<div class="empty emx fxact" style="margin:10px 0"><p>Filtro activo: ${esc(FA.join(" · "))}. Hay ${hid} partido${hid>1?"s":""} sin mostrar.</p><button type="button" class="more" data-clrf>Ver todos</button></div>`:"";
+fxSet(tabs+filt+featStrip()+`<div class="vwt" role="group" aria-label="Vista"><button type="button" data-modo="directo" aria-pressed="${isDir()}">Directo</button><button type="button" data-modo="analista" aria-pressed="${!isDir()}">Analista</button></div>`+body);
 }
 function rowC(m){
 const k=mk(m),t=kick(m),done=m.status==="final",conf=m.status==="en juego",live=!done,u=safeUrl(m.url)||LIVE[m.comp]||"https://www.sofascore.com/";
@@ -3061,6 +3064,8 @@ function autoPred(m){let R=null;try{R=rating(m)}catch(e){}if(!R)return null;let 
 const W=m.weather;if(W&&pjNum(W.effect)){const f=1+Math.max(-.15,Math.min(.1,+W.effect));lh*=f;la*=f}lh=Math.max(.15,lh);la=Math.max(.15,la);const q=poisson(lh,la),r3=x=>Math.round(x*1000)/1000;
 const cm=cardsCal(m,lh,la,R);
 return{H:r3(q.H),D:r3(q.D),A:r3(q.A),B:r3(q.B),O:r3(q.O),O4:r3(q.O4),sh:r3(q.sh),sa:r3(q.sa),score:q.score,lh:r3(lh),la:r3(la),cm,alt:(()=>{try{const a=altModel(m,lh,la);return{lh:r3(a.lh),la:r3(a.la)}}catch(e){return undefined}})(),tv:(()=>{try{const T=topVarM(m,lh,la,R).top;return{k:T.k,l:T.l,p:r3(T.p)}}catch(e){return undefined}})(),lx:((R.lx&&R.lx.notes)||[]).filter(n=>n[2]!==0).map(n=>n[0]),local:true}}
+// el navegador congela solo lo que el robot no tiene: lo del robot, provisorio o congelado, manda siempre
+const locPred=m=>!m.pred||!!m.pred.local;
 function autoReview(m){const g=grade(m);if(!g)return null;const T=g.ps[0],pc=x=>Math.round(x*100),P=m.pred,tot=g.x+g.y;
 const fav=P.H>=P.D&&P.H>=P.A?"gana "+m.home:P.A>=P.D?"gana "+m.away:"empate";
 const why=T.mk!=="Mayor probabilidad"?"":/primer tiempo/.test(T.label)?(()=>{const S=gradeStats(m);return S&&S.ht&&S.ht.score?"al descanso iba "+S.ht.score[0]+"-"+S.ht.score[1]:"sin el dato del primer tiempo"})():/tiros al arco de /.test(T.label)?(()=>{const S=gradeStats(m),sd=T.label.endsWith(m.home)?"home":"away",v=S&&S[sd]?S[sd].onTarget:null;return v==null?"sin el dato final de estadísticas":"hizo "+v+" tiros al arco"})():/córners|tarjetas|tiros/.test(T.label)?(()=>{const lb=/córners/.test(T.label)?["corners","córners"]:/tarjetas/.test(T.label)?["cards","tarjetas"]:/al arco/.test(T.label)?["onTarget","tiros al arco"]:["shots","tiros"],v=statSum(gradeStats(m),lb[0]);return v==null?"sin el dato final de estadísticas":`hubo ${v} ${lb[1]}`})():/ marca/.test(T.label)&&!/marcan/.test(T.label)?`terminó ${g.x}-${g.y}`:/goles/.test(T.label)?`hubo ${tot} gol${tot===1?"":"es"} en total`:/marcan/.test(T.label)?(g.x>0&&g.y>0?"marcaron los dos":"no marcaron los dos"):/Empate/.test(T.label)?(g.x===g.y?"terminó empatado":"no terminó empatado"):(g.x>g.y?"ganó "+m.home:g.y>g.x?"ganó "+m.away:"terminó empatado");
@@ -3073,10 +3078,10 @@ function autoStep(){if(!data)return;const now=Date.now();let ch=false;
 (data.matches||[]).forEach(m=>{const k=mk(m),t=kick(m);
  if(m.espn&&m.espn.state==="post"&&m.score&&!AUTO.fin[k]){AUTO.fin[k]={score:m.score,note:m.scoreNote||"",src:m.espn.src||"ESPN",id:m.espn.src?null:m.espn.id,at:now};ch=true}
  const F=AUTO.fin[k];if(F&&m.status!=="final"&&!m.espn){m.status="final";m.score=F.score;if(F.note)m.scoreNote=F.note}if(F)m.autoFin=F;
- if(m.status!=="final"&&t>now&&(!m.pred||m.pred.early||m.pred.local)){const L=AUTO.frozen[k];
-  if(t-now<=125*60e3&&(!L||L.early)){const q=autoPred(m);if(q){AUTO.frozen[k]=Object.assign(q,{at:autoISO(now)});ch=true}}
+ if(m.status!=="final"&&t>now&&locPred(m)){const L=AUTO.frozen[k];
+  if(t-now<=20*60e3&&(!L||L.early)){const q=autoPred(m);if(q){AUTO.frozen[k]=Object.assign(q,{at:autoISO(now)});ch=true}}
   else if(t-now<=24*3600e3&&!L){const q=autoPred(m);if(q){AUTO.frozen[k]=Object.assign(q,{at:autoISO(now),early:true});ch=true}}}
- if(AUTO.frozen[k]&&(!m.pred||m.pred.early||m.pred.local))m.pred=AUTO.frozen[k];
+ if(AUTO.frozen[k]&&locPred(m))m.pred=AUTO.frozen[k];
  if(m.pred&&m.pred.lh!=null&&!m.pred.late){if(t>now&&m.status!=="final"){try{
  // si el robot ya guardó la variable (provisoria o congelada), vale esa: la página no la recalcula, así todos ven lo mismo y es lo que se califica
  const own=!!(m.pred.tv&&m.pred.tv.l&&!m.pred.local&&m.pred!==AUTO.frozen[k]);let tv;if(own)tv={k:m.pred.tv.k,l:m.pred.tv.l,p:m.pred.tv.p};else{const T=topVarM(m,+m.pred.lh,+m.pred.la).top;tv={k:T.k,l:T.l,p:Math.round(T.p*1000)/1000}}tv.own=own;if(own&&AUTO.tv[k]&&AUTO.tv[k].own&&AUTO.tv[k].k!==tv.k)AUTO.tvc[k]={from:AUTO.tv[k].l,to:tv.l,lu:!!(m.lineups&&m.lineups.xi),at:Date.now()};if(!AUTO.tv[k]||AUTO.tv[k].k!==tv.k||AUTO.tv[k].p!==tv.p||AUTO.tv[k].own!==tv.own){AUTO.tv[k]=tv;ch=true}try{const al=altModel(m,+m.pred.lh,+m.pred.la);AUTO.alt[k]={lh:Math.round(al.lh*1000)/1000,la:Math.round(al.la*1000)/1000}}catch(e){}if(!own)m.pred.tv=tv}catch(e){}}else if(!m.pred.tv&&AUTO.tv[k])m.pred.tv=AUTO.tv[k]}
