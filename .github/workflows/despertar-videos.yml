@@ -18,4 +18,4 @@ jobs:
           [ -n "$GH_TOKEN" ] || { echo "falta VIDEOS_TOKEN"; exit 1; }
           hace=$(gh run list -R RodrigoCamach0/xgol-videos -w videos.yml -L1 --json createdAt -q '(now - (.[0].createdAt | fromdateiso8601)) / 60 | floor')
           echo "última corrida hace $hace min"
-          if [ "$SIEMPRE" = true ] || [ "$hace" -ge 100 ]; then gh workflow run videos.yml -R RodrigoCamach0/xgol-videos --ref main -f modo=normal; echo "videos despertados"; fi
+          if [ "$SIEMPRE" = true ] || [ "$hace" -ge 50 ]; then gh workflow run videos.yml -R RodrigoCamach0/xgol-videos --ref main -f modo=normal; echo "videos despertados"; fi
