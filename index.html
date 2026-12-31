@@ -983,12 +983,14 @@ html.tverde .hero{border-color:rgba(198,255,61,.35)}
  details.chat[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
  details.chat[open]>summary .sl{display:none}
  details.chat[open]>summary::after{content:"✕";border:0;width:36px;height:36px;right:12px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--ink);font-size:16px;font-weight:700;transform:translateY(-50%)}
- details.chat[open] .chlog{min-height:calc(100vh - 360px);min-height:calc(100dvh - 360px)}
+ details.chat[open] .chlog{min-height:calc(100vh - 270px);min-height:calc(100dvh - 270px)}
  details.chat[open] .chvs{margin-top:12px;position:sticky;top:var(--chst,60px);z-index:2;padding:10px 8px;background:radial-gradient(120% 140% at 50% 0%,var(--accbg),transparent 70%),linear-gradient(var(--soft),var(--soft));box-shadow:0 -12px 0 0 var(--card),0 8px 16px -8px rgba(0,0,0,.5)}
  details.chat[open] .chvt .tb{width:40px;height:40px;font-size:15px}
  details.chat[open] .chvt{gap:4px}
  details.chat[open] .chvm i{font-size:24px}
  details.chat[open] .chlog{max-height:none;overflow:visible}
+ .chat .chf button{flex:none;width:46px;padding:0;font-size:0;border-radius:50%!important}
+ .chf button::before{content:"";width:20px;height:20px;display:block;margin:auto;background:currentColor;-webkit-mask:var(--ich) center/contain no-repeat;mask:var(--ich) center/contain no-repeat;--ich:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V4M5 11l7-7 7 7'/%3E%3C/svg%3E")}
  details.chat[open] .chbot{position:sticky;bottom:0;z-index:2;background:var(--card);padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
  details.chat[open] .chbot .chq{margin-bottom:8px}
  html:has(details.chat[open]){overflow:hidden}
@@ -2363,7 +2365,7 @@ const I18W=[
 ["Mi nota","My note","Minha nota"],["Marcar:","Mark:","Marcar:"],["Pendiente","Pending","Pendente"],["Acertada","Correct","Acertou"],["Fallada","Missed","Errou"],
 ["PENDIENTE","PENDING","PENDENTE"],["ACERTADA","CORRECT","ACERTOU"],["FALLADA","MISSED","ERROU"],["Automático (pendiente)","Automatic (pending)","Automático (pendente)"],
 ["Compartir:","Share:","Compartilhar:"],["Imagen","Image","Imagem"],["Enlace","Link","Link"],
-["Preguntale a este partido","Ask about this match","Pergunte sobre esta partida"],["respuestas al instante","instant answers","respostas na hora"],["Preguntar","Ask","Perguntar"],
+["Preguntale a este partido","Ask about this match","Pergunte sobre esta partida"],["respuestas al instante","instant answers","respostas na hora"],["Preguntar","Ask","Perguntar"],["Preguntame lo que quieras de este partido. Tocá una de las de abajo o escribí la tuya.","Ask me anything about this match. Tap one below or write your own.","Pergunte o que quiser sobre esta partida. Toque em uma abaixo ou escreva a sua."],
 ["¿Cuál es la mayor probabilidad?","What is the most likely outcome?","Qual é a maior probabilidade?"],["¿Quién llega mejor?","Who is in better form?","Quem chega melhor?"],["¿Ambos marcan?","Will both teams score?","Ambos marcam?"],
 ["¿Cuántos córners habrá?","How many corners?","Quantos escanteios?"],["¿Qué tan estricto es el árbitro?","How strict is the referee?","Quão rigoroso é o árbitro?"],["¿Qué aprendizajes se aplican?","Which lessons apply?","Quais aprendizados se aplicam?"],
 ["Ver detalle del partido","See match details","Ver detalhes da partida"],["Ver estadísticas y análisis","See stats and forecast","Ver estatísticas e previsão"],
@@ -3975,6 +3977,7 @@ function bkParte(g,q,Q,n,who){const p=g.pred;let P=bkPeriodo(Q),sup=false;
 function bkAns(g,q){const p=g.pred,Q=bkNorm(q);if(!p)return"Todavía no hay pronóstico para este partido: sale cuando falten 36 horas.";
  const nm=Q.match(/(\d+(?:[.,]\d+)?)/),n=nm?parseFloat(nm[1].replace(",",".")):null,who=bkWho(g,q),A=bkT(g.home),Bt=bkT(g.away);
  if(/apost|segur|fija|garant/.test(Q))return"Son probabilidades, no certezas: un "+bkPct(p.tv.p)+" también falla. xGol+ no es para apostar dinero.";
+ if(/lesion|lesao|lesoes|injur|lastim|\bbajas?\b|quien(es)? faltan?\b|ausen|desfal|alineac|titular|quinteto|jugador|\bfiguras?\b/.test(Q))return"No tengo datos de lesionados ni de jugadores de la NBA, y el cálculo <b>no los tiene en cuenta</b>: sale de los resultados de cada equipo. Si falta una figura, estos números pueden quedar desactualizados. Conviene mirar el informe oficial de lesiones de la NBA antes del partido.";
  {const r=bkParte(g,q,Q,n,who);if(r)return r}
  if(n!=null&&n>=150||/punto|total|over|under/.test(Q)&&!/handicap|ventaja|diferencia|por cuant/.test(Q)){const x=n!=null&&n>=150?n:Math.round(p.total)+.5,po=1-bkPhi((x-p.total)/p.sdT);return"Esperamos <b>"+bkF(p.total)+"</b> puntos entre los dos ("+Math.round(p.lh)+"-"+Math.round(p.la)+"). Más de "+bkF(x)+": <b>"+Math.round(po*100)+" %</b>. Menos de "+bkF(x)+": <b>"+Math.round((1-po)*100)+" %</b>."}
  if(/handicap|ventaja|diferencia|por cuant|por mas de|\+|-\s*\d/.test(Q)||(n!=null&&n<40&&who)){const t=who||(p.H>=.5?"H":"A"),tn=t==="H"?g.home:g.away,m=t==="H"?p.margin:-p.margin;
@@ -3987,12 +3990,12 @@ function bkAns(g,q){const p=g.pred,Q=bkNorm(q);if(!p)return"Todavía no hay pron
  if(/ataque|defensa|anota|recibe|ofens/.test(Q))return[[g.home,A],[g.away,Bt]].map(([t,x])=>x?"<b>"+esc(t)+"</b>: anota "+bkF(x.ppg)+" y recibe "+bkF(x.opp)+" por partido (ataque "+bkOrd(x.rkO)+", defensa "+bkOrd(x.rkD)+" de 30)":"").join("<br>");
  if(/mayor|recomend|mejor opcion|que me|cual/.test(Q))return"La de mayor probabilidad: <b>"+esc(p.tv.l)+"</b> ("+bkPct(p.tv.p)+"). Son probabilidades, no certezas.";
  if(/gana|ganador|quien|favorit|resultado|probab/.test(Q))return g.home+" <b>"+bkPct(p.H)+"</b> · "+g.away+" <b>"+bkPct(p.A)+"</b>. En el básquet no hay empate (si terminan iguales, hay prórroga). "+esc(bkRead(g));
- return esc(bkRead(g))+"<br>Podés preguntar: quién gana, más de 220 puntos, más de 110 en la 1.ª mitad, quién gana el 1.º cuarto, hándicap +5, cómo llega cada uno, descanso o cara a cara."}
+ return"Para eso no tengo una respuesta.<br>Podés preguntar: quién gana, más de 220 puntos, más de 110 en la 1.ª mitad, quién gana el 1.º cuarto, hándicap +5, cómo llega cada uno, descanso o cara a cara."}
 function bkChat(g){if(!g.pred||g.status==="final")return"";const k=String(g.id);
  if(plNivel()!=="pro")return'<div class="chlk"><span class="chlkt">Preguntale a este partido</span><span class="chlkd">Quién gana, puntos, hándicap, cómo llega cada equipo. Respuestas al instante.</span><button type="button" data-plans>Solo Pro</button></div>';
  const sug=["¿Quién gana?","¿Más de "+(Math.round(g.pred.total)+.5).toString().replace(".",",")+" puntos?","¿"+bkShort(g.pred.H>=.5?g.away:g.home)+" +5,5?","¿Cómo llega cada uno?","¿Alguno jugó ayer?"];
- return'<details class="chat"'+(BKOPEN.has("c"+k)?" open":"")+' data-bko="c'+k+'"><summary>Preguntale a este partido <span class="sl">respuestas al instante</span></summary><div class="chlog">'+(BKCHAT[k]||[]).map(x=>'<div class="chm '+x.r+'">'+x.t+"</div>").join("")+'</div><div class="chbot"><div class="chq">'+sug.map(t=>'<button type="button" data-bkq="'+esc(t)+'" data-bkk="'+k+'">'+esc(t)+"</button>").join("")+'</div><form class="chf" data-bkchat="'+k+'"><input maxlength="200" autocomplete="off" placeholder="Ej.: ¿'+esc(bkShort(g.home))+' gana por más de 5?" aria-label="Pregunta sobre '+esc(g.home)+" vs "+esc(g.away)+'"><button type="submit">Preguntar</button></form></div></details>'}
-function bkAsk(k,t){t=String(t||"").trim().slice(0,200);const g=BK&&BK.games.find(x=>String(x.id)===k);if(!t||!g)return;let a;try{a=bkAns(g,t)}catch(e){a="No pude calcular esa respuesta con los datos de este partido."}(BKCHAT[k]=BKCHAT[k]||[]).push({r:"u",t:esc(t)},{r:"a",t:a});BKOPEN.add("c"+k);bkDraw(BK)}
+ return'<details class="chat"'+(BKOPEN.has("c"+k)?" open":"")+' data-bko="c'+k+'"><summary>Preguntale a este partido <span class="sl">respuestas al instante</span></summary><div class="chvs"><div class="chvt">'+bkBadge(g.home,g.ha)+"<b>"+esc(g.home)+'</b></div><div class="chvm"><i>VS</i><small>'+esc(bkHM(g.t))+' · NBA</small></div><div class="chvt">'+bkBadge(g.away,g.aa)+"<b>"+esc(g.away)+'</b></div></div><div class="chlog">'+((BKCHAT[k]||[]).map(x=>'<div class="chm '+x.r+'">'+x.t+"</div>").join("")||'<div class="chm a">Preguntame lo que quieras de este partido. Tocá una de las de abajo o escribí la tuya.</div>')+'</div><div class="chbot"><div class="chq">'+sug.map(t=>'<button type="button" data-bkq="'+esc(t)+'" data-bkk="'+k+'">'+esc(t)+"</button>").join("")+'</div><form class="chf" data-bkchat="'+k+'"><input maxlength="200" autocomplete="off" placeholder="Ej.: ¿'+esc(bkShort(g.home))+' gana por más de 5?" aria-label="Pregunta sobre '+esc(g.home)+" vs "+esc(g.away)+'"><button type="submit">Preguntar</button></form></div></details>'}
+function bkAsk(k,t){t=String(t||"").trim().slice(0,200);const g=BK&&BK.games.find(x=>String(x.id)===k);if(!t||!g)return;let a;try{a=bkAns(g,t)}catch(e){a="No pude calcular esa respuesta con los datos de este partido."}(BKCHAT[k]=BKCHAT[k]||[]).push({r:"u",t:esc(t)},{r:"a",t:typeof chBar==="function"?chBar(a):a});BKOPEN.add("c"+k);bkDraw(BK)}
 /* tarjetas del básquet: mismas piezas y clases que las del fútbol (Directo: «La jugada más probable»; al abrirla o en Analista: el análisis completo) */
 const BKX=new Set();let BKTODO=false,BKTAB="next";
 const bkDir=()=>typeof isDir==="function"?isDir():true,bkSin=()=>{try{return !plSes()&&plNivel()===""}catch(e){return false}},bkKey=()=>{let n="";try{n=plNivel()}catch(e){}return n+"|"+bkDir()+"|"+bkSin()};
