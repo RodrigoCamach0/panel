@@ -226,4 +226,11 @@ const R={mu:112,hca:2,off:{X:3,Y:0},def:{X:1,Y:0},sdM:14,sdT:19},p0=BM.predict(R
 // NBA sin cuenta: una jugada gratis por día, el resto tapado; terminados y con cuenta, todo a la vista
 {const c=(html.match(/function bkGratis[\s\S]*?\n(?=const bkLk)/)||[""])[0],T=new Function(c+";return bkTapa")(),p=x=>({H:.6,A:.4,tv:{l:"x",p:x}}),G=[{id:1,date:"a",pred:p(.6)},{id:2,date:"a",pred:p(.7)},{id:3,date:"b",pred:p(.65)},{id:4,date:"a",status:"final",pred:p(.5)},{id:5,date:"b"}],R=T(G,true);
  t("NBA sin cuenta: una gratis por día y el resto tapado",!R[0].pred&&R[0].lk.H===.6&&!!R[1].gra&&!!R[2].gra&&!!R[3].pred&&!R[4].lk);t("NBA con cuenta: no se tapa nada",T(G,false)===G);t("NBA: tapar no cambia los datos originales",!!G[0].pred)}
+// pago con tarjeta: apagado no lo ve nadie, en prueba solo el dueño; el precio lo pone el servidor y sin firma no se activa nada
+{const c=(html.match(/const plTarj=.*?;return .*?\};/)||[""])[0],v=(tarjeta,admin)=>new Function("PL",c+"return plTarj()")({tarjeta,plan:{admin}}),fs2=require("fs"),rd=f=>fs2.readFileSync(require("path").join(__dirname,"..",f),"utf8"),pa=rd("supabase/functions/pagar/index.ts"),av=rd("supabase/functions/polar-aviso/index.ts"),sq=rd("ops/supabase-19.sql");
+ t("tarjeta apagada: no la ve ni el dueño",!v(null,true)&&!v({on:false,prueba:false},true));t("tarjeta en prueba: solo el dueño",v({prueba:true},true)&&!v({prueba:true},false));t("tarjeta prendida: todos",v({on:true},false));
+ t("tarjeta: nace apagada",sq.includes(`'{"on": false, "prueba": false}') on conflict`));t("tarjeta: el precio sale de la base",/price_amount: c\.centavos/.test(pa)&&!/b\.(centavos|precio|monto)/.test(pa));t("aviso de pago: primero la firma",av.indexOf("if (!await firmaOk")>0&&av.indexOf("if (!await firmaOk")<av.indexOf("JSON.parse(cuerpo)"));
+ t("activar un pago: solo el servidor",/revoke all on function public\.polar_pagado[^;]*from public, anon, authenticated;/.test(sq));
+ // los ajustes públicos (precio, dólar, tarjeta) se piden desde donde existe la dirección de Supabase
+ const pl=html.slice(html.indexOf("const PL={"),html.indexOf("/* paquete 3: zona horaria"));t("planes: los ajustes se pueden leer",!/\bSB\./.test(pl)&&pl.includes("window.__sbaj()")&&html.includes("window.__sbaj=()=>fetch(SB.url"))}
 console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);

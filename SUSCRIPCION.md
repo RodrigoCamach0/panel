@@ -29,7 +29,7 @@ Precios en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P).
   - **Comisión guardada** (`ops/supabase-16.sql`): al confirmar un pago se guarda el afiliado y su % de ese momento. Si después le cambiás el % en *Equipo*, cuenta solo para los pagos nuevos; lo que ya ganó no cambia.
 - **Vencimiento:** el panel avisa 3 días antes. Al vencer vuelve solo al plan Gratis.
 - **Seguridad:** la tabla `suscripciones` solo la escriben funciones del servidor que revisan quién llama. Nadie puede darse Plus desde el navegador; está probado con 43 casos.
-- **Polar, más adelante:** su webhook (una Edge Function con `service_role`) va a escribir en la misma tabla, con `proveedor = 'polar'` y `cliente_id`.
+- **Tarjeta con Polar (`ops/supabase-19.sql`), apagada hasta que aprueben la cuenta:** la función `pagar` abre el cobro con el precio que calcula la base y `polar-aviso` activa el plan cuando Polar confirma, con firma. Un pago = un plazo, sin renovación automática. Ver «Tarjeta con Polar».
 
 ## A mano (Rodrigo), en este orden
 
@@ -44,3 +44,21 @@ Precios en Bs al dólar paralelo (automático cada hora, CriptoYa USDT/BOB P2P).
 7. **Encender Plus:** en GitHub, *Variables*, creá `PREMIUM` = `1`. Desde la próxima corrida la web pública queda en la versión gratis.
    - Si algún día falla la subida a Supabase, el robot publica la versión completa para que el panel no quede vacío.
 8. **Repo privado** (ver `SEGURIDAD.md`): mientras sea público, `data.json` del repo tiene todo.
+
+## Tarjeta con Polar, en este orden
+
+Primero todo en el entorno de prueba (sandbox.polar.sh, sin plata real); después se repite en polar.sh. Las claves van solo en Supabase, nunca en el chat ni en el repo.
+
+1. **Cuenta real:** en polar.sh creá la organización xGol+ y pedí la revisión con tus datos y tu banco. Describilo tal cual es: «suscripción a una web de estadísticas y probabilidades de fútbol y básquet; no se reciben apuestas ni se prometen resultados».
+2. **Cuenta de prueba:** en sandbox.polar.sh creá otra organización y tres productos de **pago único** (no suscripción) en USD: Básico 30 días (4,99), Pro 30 días (9,99) y Pro 365 días (39,99).
+3. **Token:** *Settings → Access Tokens*, solo con el permiso `checkouts:write`.
+4. **Supabase → SQL Editor:** corré `ops/supabase-19.sql`.
+5. **Supabase → Edge Functions:** creá `pagar` y `polar-aviso` pegando `supabase/functions/<nombre>/index.ts`, las dos con «Verify JWT» apagado.
+6. **Webhook en Polar:** *Settings → Webhooks*, formato Raw, dirección `https://lcvqqmtdeygatosmscxp.supabase.co/functions/v1/polar-aviso`, eventos `order.paid` y `order.refunded`. Copiá el secreto.
+7. **Supabase → Edge Functions → Secrets:** `POLAR_TOKEN`, `POLAR_AVISO` (secreto del webhook), `POLAR_BASICO`, `POLAR_PRO`, `POLAR_ANUAL` (id de cada producto) y `POLAR_PRUEBA` = `1`.
+8. **Probar, lo ve solo el dueño:** `update public.ajustes set v = '{"on": false, "prueba": true}' where k = 'tarjeta';` y pagá con la tarjeta de prueba 4242 4242 4242 4242.
+9. **Abrir a todos,** con la cuenta real aprobada: repetí productos, token y webhook en polar.sh, cambiá los secretos, borrá `POLAR_PRUEBA` y corré `update public.ajustes set v = '{"on": true, "prueba": false}' where k = 'tarjeta';`
+
+- **Apagar:** la misma línea con `"on": false`. Yape sigue igual.
+- **Devolver un pago:** desde Polar, completo; el plan se ajusta solo.
+- Un pago con monto raro queda «pendiente» en el panel de pagos para que lo mires.
