@@ -15,13 +15,13 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - 1392: <script>
 - 1392: </script>
 - 1499: <script>
-- 4370: </script>
-- 4372: <script>
-- 4375: </script>
-- 4376: <script>
-- 4376: </script>
-- 4378: <script>
-- 4378: </script>
+- 4383: </script>
+- 4385: <script>
+- 4388: </script>
+- 4389: <script>
+- 4389: </script>
+- 4391: <script>
+- 4391: </script>
 
 ### Funciones (línea: nombres)
 
@@ -459,13 +459,16 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - 4292: plProBox
 - 4293: detFullC
 - 4295: render
-- 4305: tick
-- 4307: setSince
-- 4309: markSeen
-- 4312: toast
-- 4315: load
-- 4373: off
-- 4376: go
+- 4305: anDoc
+- 4306: anFijo
+- 4307: anMide
+- 4318: tick
+- 4320: setSince
+- 4322: markSeen
+- 4325: toast
+- 4328: load
+- 4386: off
+- 4389: go
 
 ## data.json (no leerlo entero: usar node o jq)
 
