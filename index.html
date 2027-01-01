@@ -2336,7 +2336,7 @@ function tmIni(n){const st=/^(fc|cf|cd|sc|ac|ca|sd|ud|afc|club|de|del|la|el|los|
 function tmHue(n){let x=0;for(const c of String(n||""))x=(x*31+c.charCodeAt(0))>>>0;return x%360}
 // escudo de ESPN (número de equipo que guarda el robot en data.escudos); si no hay o no carga, quedan las iniciales
 // si dos ligas tienen un equipo con el mismo nombre (Santos, Racing, Nacional…) manda el de su liga (data.tabla)
-function tmLogos(n,c){const D=typeof data!=="undefined"&&data||{},T=D.tabla||{},id=D.escudos&&D.escudos[n],en=Object.keys(T).filter(k=>!/^(Champions|Europa|Conference) League$/.test(k)&&T[k]&&T[k].ids&&T[k].ids[n]),ci=c&&T[c]&&T[c].ids&&T[c].ids[n],dif=en.some(k=>T[k].ids[n]!==T[en[0]].ids[n]),fi=ci||(en.length&&!dif?T[en[0]].ids[n]:0);
+function tmLogos(n,c){const D=typeof data!=="undefined"&&data||{},T=D.tabla||{},id=D.escudos&&D.escudos[n],en=Object.keys(T).filter(k=>!/^(Champions|Europa|Conference) League$/.test(k)&&T[k]&&T[k].ids&&T[k].ids[n]),ci=c&&T[c]&&T[c].ids&&T[c].ids[n],dif=en.some(k=>T[k].ids[n]!==T[en[0]].ids[n]),fi=ci||(en.length&&!dif?T[en[0]].ids[n]:0)||(en.length?0:(D.escudosFm||{})[n]);
  const e=id&&/^\d+$/.test(id)?"https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/"+id+".png&h=64&w=64":"",f=fi&&/^\d+$/.test(fi)?"https://images.fotmob.com/image_resources/logo/teamlogo/"+fi+".png":"";return(dif&&ci?[f]:[e,f]).filter(Boolean)}
 function tmLogo(n,c){return tmLogos(n,c)[0]||""}
 function tmBadge(n,c){const us=tmLogos(n,c),u=us[0]||"";return '<i class="tb'+(u?" tbl":"")+'" aria-hidden="true" style="--th:'+tmHue(n)+'">'+esc(tmIni(n))+(u?'<img class="tbi" src="'+esc(u)+'"'+(us[1]?' data-alt="'+esc(us[1])+'"':"")+' alt="" loading="lazy" decoding="async" width="24" height="24" referrerpolicy="no-referrer">':"")+'</i>'}

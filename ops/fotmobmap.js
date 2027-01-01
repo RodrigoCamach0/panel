@@ -8,6 +8,8 @@ const kick=m=>new Date(`${m.date}T${m.time||'00:00'}:00-04:00`).getTime(),now=Da
 (async()=>{let linked=0;const mism=[],rep=[];for(const[c,[id,slug]]of Object.entries(L)){const ms=d.matches.filter(m=>m.comp===c);if(!ms.length)continue;try{const h=await (await fetch(`https://www.fotmob.com/es/leagues/${id}/table/${slug}`,{headers:{'User-Agent':'Mozilla/5.0'}})).text();const mm=h.match(/__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);if(!mm)throw new Error('sin datos');
  const all=((JSON.parse(mm[1]).props.pageProps.fixtures||{}).allMatches)||[];let n=0;
  for(const m of ms){let best=null,bs=0;all.forEach(x=>{const t=new Date(x.status.utcTime).getTime();if(Math.abs(t-kick(m))>30*3600e3)return;const s=(Math.max(sim(m.home,x.home.name),sim(m.home,x.home.shortName||''))+Math.max(sim(m.away,x.away.name),sim(m.away,x.away.shortName||'')))/2;if(s>bs){bs=s;best=x}});if(!best||bs<0.6)continue;
+  // escudo de respaldo: equipos chicos de copa que ESPN no tiene dibujados
+  for(const[t,x]of[[m.home,best.home],[m.away,best.away]])if(x&&/^\d+$/.test(String(x.id))&&Math.max(sim(t,x.name),sim(t,x.shortName||''))>=.5)(d.escudosFm=d.escudosFm||{})[t]=String(x.id);
   if(!m.round&&best.round)m.round=String(best.round);if(!/fotmob\.com/.test(m.url||'')){m.url='https://www.fotmob.com/es'+best.pageUrl;n++;linked++}
   const fs2=best.status&&best.status.scoreStr;if(m.status==='final'&&fs2&&best.status.finished){const a=fs2.replace(/\s/g,'');if(a&&m.score&&a!==m.score)mism.push(`${m.home} ${m.score} ${m.away} (FotMob: ${a})`)}}
  rep.push(`${c}: ${n} enlazados`)}catch(e){rep.push(`${c}: no se pudo (${e.message})`)}}
