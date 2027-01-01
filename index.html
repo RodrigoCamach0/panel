@@ -204,7 +204,7 @@ h2.sec{font-size:clamp(26px,3vw,34px);margin:0 0 12px}
 .an li{margin:3px 0}
 .an p{margin:6px 0 0;font-size:13px}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,auto) minmax(0,1fr);gap:2px 10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
-.pr.hd{border-top:0;padding-top:0;font-size:12px;font-weight:700;color:var(--mute)}
+.pr.hd{display:grid!important;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr)!important;gap:2px 10px!important;margin:0 0 6px!important;border-top:0;padding-top:0;font-size:12px;font-weight:700;color:var(--mute)}
 .pr.hd span:last-child{text-align:right}
 .pv{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .pv.a{text-align:right}
@@ -1912,6 +1912,10 @@ const LVM=[["xg","Goles esperados (xG)"],["possession","Posesión (%)"],["shots"
 function lvRows(h,a){const keys=LVM.filter(([k])=>pjNum(h[k])&&pjNum(a[k])&&varOk(k)&&!(k==="cards"&&pjNum(h.yellows)));return keys.map(([k,t])=>pjRow(t,h[k],a[k],k)).join("")}
 function preStat(m,k){const P=m.projection||{},TS=((data.teamStats||{})[m.comp])||{},th=TS[m.home],ta=TS[m.away];
 if(P.home&&P.away&&pjNum(P.home[k])&&pjNum(P.away[k]))return[+P.home[k],+P.away[k]];if(th&&ta&&pjNum(th[k])&&pjNum(ta[k]))return k==="fouls"||k==="cards"?[+th[k],+ta[k]]:[th[k]*1.05,ta[k]*.95];return null}
+/* si el robot todavía no guardó el primer tiempo, la página congela en el descanso lo que ya ve en vivo; cuando llega el del robot, manda ese */
+function htPropio(m,now){const S=m.stats;if(!S||m.status==="final"||S.ht&&S.ht.home&&S.ht.away)return;const k=mk(m),G=store.get("panel-ht",{})||{},t=(now||Date.now())-kick(m),h=S.home,a=S.away;
+if(S.paused&&t>40*60e3&&t<85*60e3&&h&&a&&(pjNum(h.xg)||pjNum(h.onTarget))){const n={home:h,away:a,score:pjScore(m),t:kick(m)};if(JSON.stringify(G[k])!==JSON.stringify(n)){for(const x in G)if(!(G[x].t>(now||Date.now())-6*3600e3))delete G[x];G[k]=JSON.parse(JSON.stringify(n));store.set("panel-ht",G)}}
+const g=G[k];if(g)S.ht={home:g.home,away:g.away,score:g.score}}
 function htForecast(m){const S=m.stats||{},HT=S.ht;if(!HT||!HT.home||!HT.away||m.status==="final")return"";
 let L=null;if(m.pred&&pjNum(m.pred.lh))L=[+m.pred.lh,+m.pred.la];else{const R=rating(m);if(R)L=[R.h,R.a]}if(!L)return"";
 const hs=HT.score||pjScore(m)||[0,0],d=hs[0]-hs[1],h=HT.home,a=HT.away,cl=(x,lo,hi)=>Math.min(hi,Math.max(lo,x)),f1=x=>(Math.round(x*10)/10).toString().replace(".",","),pc=x=>Math.round(x*100);
@@ -1935,6 +1939,7 @@ const rows=[[`Al menos un gol en el 2T`,pc(g1)+" %"],[`2 o más goles en el 2T`,
 return `<div class="h2f"><h5>Análisis del 2.º tiempo <span class="st prob">hecho con el 1T</span></h5><p class="h2t">${esc(txt.join(" "))}</p><table class="h2g"><tbody>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table><p class="src">Combina lo que se esperaba antes del partido con el ritmo real del 1T (xG, tiros al arco, córners, faltas y tarjetas) y el marcador: el que va perdiendo suele atacar más y patear más córners; el que gana, defender y contragolpear. Proyección estadística del partido, basada en sus números.</p></div>`}
 function liveBox(m,done,live){
 if(!live&&!done)return"";
+if(live)try{htPropio(m)}catch(e){}
 const S=m.stats||{},sh=S.home||{},sa=S.away||{},sc=pjScore(m);
 if(!sc&&!Object.keys(sh).length)return"";
 const mn=Math.round(pjMinute(m,m.stats)),HT=S.ht,inSecond=!!HT&&!S.paused&&!done;
@@ -3315,7 +3320,7 @@ await Promise.all(L.map(async m=>{try{const res=await fetch(`https://site.api.es
 tm.forEach((t,i)=>{const side=t.homeAway||(espnSim(m.home,(t.team||{}).displayName)>=espnSim(m.away,(t.team||{}).displayName)?"home":"away");(t.statistics||[]).forEach(x=>{const k=BOXK[x.name];if(k){const v=parseFloat(x.displayValue);if(!isNaN(v))out[side][k]=v}})});
 let ht=null;try{const C=((j.header||{}).competitions||[])[0].competitors||[],hc=C.find(x=>x.homeAway==="home"),ac=C.find(x=>x.homeAway==="away");if(hc&&ac&&hc.linescores&&ac.linescores&&hc.linescores[0]&&ac.linescores[0]){const a=+hc.linescores[0].displayValue,b=+ac.linescores[0].displayValue;if(!isNaN(a)&&!isNaN(b))ht=[a,b]}}catch(x){}if(Object.keys(out.home).length){AUTO.stats[mk(m)]={home:out.home,away:out.away,at:Date.now(),fin:isPost(m),ht};ch=true}}catch(e){}}));
 if(ch){store.set("panel-auto",AUTO);render()}}
-function applyStats(m){const S=AUTO.stats[mk(m)];if(!S)return;const st=m.stats=m.stats||{};st.home=Object.assign({},st.home||{},S.home);st.away=Object.assign({},st.away||{},S.away);st.src="ESPN";if(S.ht&&!(st.ht&&st.ht.score))st.ht=Object.assign({},st.ht||{},{score:S.ht});if(!st.updated||new Date(st.updated)<S.at)st.updated=new Date(S.at).toISOString()}
+function applyStats(m){const S=AUTO.stats[mk(m)];if(!S)return;const st=m.stats=m.stats||{};st.home=Object.assign({},st.home||{},S.home);st.away=Object.assign({},st.away||{},S.away);st.src="ESPN";if(S.ht&&(m.status==="final"||st.paused||+st.minute>45)&&!(st.ht&&st.ht.score))st.ht=Object.assign({},st.ht||{},{score:S.ht});if(!st.updated||new Date(st.updated)<S.at)st.updated=new Date(S.at).toISOString()}
 function discUI(){const el=$("discst");if(!el)return;const na=Object.keys(AUTO.added).length;el.textContent=DISC.busy?"Agenda: buscando partidos nuevos en ESPN…":DISC.at?`Agenda revisada a las ${hmsT(DISC.at)}: ${DISC.n} partido${DISC.n===1?"":"s"} nuevo${DISC.n===1?"":"s"} en esta revisión, ${na} agregado${na===1?"":"s"} automáticamente en total${DISC.err?" · "+DISC.err:""}.`:"Agenda: todavía sin revisar en esta visita.";
 const s=$("autoint");if(s&&document.activeElement!==s)s.value=String(store.get("panel-int",1))}
 async function autoCycle(force){LASTAUTO=Date.now();await espnFetch();await Promise.all([espnStats(),espnDiscover(!!force),force?altFetch(true):Promise.resolve()])}
