@@ -531,7 +531,7 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - `tabla`: objeto (ej.: LaLiga, Premier League, Serie A, Bundesliga, Liga MX)
 - `tsAt`: objeto (ej.: Serie A, Premier League, LaLiga, Liga MX, Bundesliga)
 - `escudosFm`: objeto (ej.: Rayo Vallecano, Atlético de Madrid, Levante, Valencia, Real Sociedad)
-- `aprs`: objeto: g, k, c, s, t
+- `aprs`: objeto: g, k, c, s, t, b
 - `pro`: objeto: v, p, m
 
 ## ops/
