@@ -6,6 +6,6 @@ function mediana(xs){const s=[...xs].sort((a,b)=>a-b),n=s.length;return n?(n%2?s
 function cotizar(j){const xs=Object.values(j||{}).map(x=>x&&+x.ask).filter(v=>v>3&&v<100);const m=mediana(xs);if(!m)return null;const ok=xs.filter(v=>Math.abs(v-m)/m<=.15);return ok.length>=2?Math.round(mediana(ok)*100)/100:null}
 module.exports={cotizar,mediana};
 if(require.main===module)(async()=>{const d=JSON.parse(fs.readFileSync(P,'utf8'));let j=null;
- for(let i=0;i<3&&!j;i++){try{const r=await fetch('https://criptoya.com/api/usdt/bob/1',{headers:{'User-Agent':'xgol-panel'}});if(r.ok)j=await r.json()}catch(e){}if(!j)await new Promise(r=>setTimeout(r,800))}
+ for(let i=0;i<3&&!j;i++){try{const r=await fetch('https://criptoya.com/api/usdt/bob/1',{headers:{'User-Agent':'Mozilla/5.0'}});if(r.ok)j=await r.json()}catch(e){}if(!j)await new Promise(r=>setTimeout(r,800))}
  const bs=cotizar(j);if(!bs){console.log('dólar paralelo: sin datos nuevos'+(d.dolar?' (queda '+d.dolar.bs+' Bs)':''));return}
  d.dolar={bs,fuente:'CriptoYa · USDT/BOB P2P',fecha:new Date().toISOString()};fs.writeFileSync(P,JSON.stringify(d));console.log('dólar paralelo: 1 USD = '+bs+' Bs')})();

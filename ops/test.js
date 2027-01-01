@@ -21,6 +21,15 @@ t('sin estadísticas no se califica (null)',L.tvTest('k_o_9')(1,0,null)===null);
 t("hándicap: -1.5 pide ganar por 2; +1.5 se cumple perdiendo por 1",L.tvTest("hm15")(2,0)===true&&L.tvTest("hm15")(2,1)===false&&L.tvTest("ap15")(2,1)===true&&L.tvTest("ap15")(3,1)===false&&L.tvTest("hp15")(0,1)===true&&L.tvTest("am15")(0,2)===true);{const T=L.topVar(2.6,0.5,null,"Local","Visita");const v=T.all.find(x=>x.k==="hm15"),w=T.all.find(x=>x.k==="ap15");t("hándicap: las dos caras suman 100 % y el +1.5 obvio no se elige",v&&w&&Math.abs(v.p+w.p-1)<1e-9&&!(T.top.k==="ap15"&&T.top.p>L.TVCAP))}
 // 4) Distribución de conteos: más línea, menos probabilidad
 t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.4,10,1.5));
+// buscador por estadística
+{const P=require('./premium.js'),now=Date.now(),z=x=>new Date(now-4*3600e3+x*3600e3).toISOString(),mk=(h,x,c)=>({date:z(x).slice(0,10),time:z(x).slice(11,16),home:h,away:'B',status:'',pred:{H:.5,D:.3,A:.2,lh:1,bus:{c:[4,c]}}}),D={matches:[mk('Uno',3,.5),mk('Dos',3,.7),mk('Ya',-3,.9)]},S=P.strip(JSON.parse(JSON.stringify(D)));
+ t('buscador: gratis sale solo el primero, sin los que ya empezaron',S.gratisBus.c.k.includes('|Dos|')&&S.gratisBus.c.n===2&&!S.gratisBus.k);
+ t('buscador: la web pública no lleva los datos de los demás partidos',!/"bus"/.test(JSON.stringify(S))&&!JSON.stringify(S).includes('[4,0.5]'));
+ const i=html.indexOf('function stQ('),stQ=new Function('qN',grab('stQ')+';return stQ')(new Function(grab('qN')+';return qN')());
+ t('buscador: entiende estadística, sin tildes y con liga',stQ('Córners').s==='k'&&stQ('tarjetas laliga').s==='c'&&stQ('tarjetas laliga').resto==='laliga'&&stQ('partidos con mas tiros al arco').s==='t'&&stQ('partidos con mas tiros al arco').resto===''&&stQ('ambos marcan').s==='b');
+ t('buscador: un equipo o una liga se buscan como siempre',stQ('Real Madrid').s===''&&stQ('Real Madrid').resto==='real madrid'&&stQ('Golden').s===''&&stQ('la liga').resto==='la liga');
+ const busDe=new Function('cntOver','TVS',grab('busLin')+grab('busDe')+';return busDe')((m,k)=>m>k?.6:.4,{c:[0,0,1],k:[0,0,1],s:[0,0,1],t:[0,0,1]}),T={all:[{k:'o25',p:.55},{k:'bs',p:.5}]};
+ t('buscador: sin promedios propios de los dos equipos no inventa tarjetas ni córners',!!busDe(T,{cm:4},['comp+rec','dom']).c&&!busDe(T,{cm:4},['comp','gen']).c&&busDe(T,{cm:4},['comp','gen']).g[1]===.55)}
 // 5) Plan Plus: la web pública no lleva el análisis completo y el paquete de Supabase lo trae entero
 {const P=require('./premium.js');const D={teamStats:{Liga:{'Atlético':{corners:5},'Otro':{corners:3}}},teamForm:{'Atletico':{games:[1]}},matches:[{date:'2026-12-03',comp:'Liga',home:'Atlético',away:'Otro',pred:{H:.5,D:.3,A:.2,lh:1.4,score:[1,0]},script:{preview:'x'},lineups:{xi:1},h2h:[{score:'1-0'}]}]};
  const b=P.bundle(D.matches[0],D),S=P.strip(JSON.parse(JSON.stringify(D)));

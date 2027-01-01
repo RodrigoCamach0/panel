@@ -20,6 +20,9 @@ function gratis(D,now){now=now||Date.now();const dia=t=>new Date(t-4*3600e3).toI
  const kick=m=>Date.parse(m.date+'T'+(/^\d{1,2}:\d{2}$/.test(m.time||'')?m.time.padStart(5,'0'):'23:59')+':00-04:00');
  const ok=(D.matches||[]).filter(m=>m.status!=='final'&&m.status!=='en juego'&&m.pred&&m.pred.tv&&m.pred.tv.p&&m.pred.tv.l&&kick(m)>now);
  for(const d of [hoy,man]){const c=ok.filter(m=>m.date===d).sort((a,b)=>b.pred.tv.p-a.pred.tv.p)[0];if(c)return{k:key(c),tv:{k:c.pred.tv.k,l:c.pred.tv.l,p:c.pred.tv.p}}}return null}
-function strip(D){D.gratis=gratis(D);for(const m of D.matches||[]){if(m.pred&&m.status!=="final"){const p=m.pred;m.pred={H:p.H,D:p.D,A:p.A}}delete m.script}
+// buscador por estadística: gratis solo el primer partido de cada una (y cuántos hay en total)
+function gratisBus(D,now){now=now||Date.now();const o={},ok=(D.matches||[]).filter(m=>m.status!=='final'&&m.status!=='en juego'&&m.pred&&m.pred.bus&&Date.parse(m.date+'T'+(/^\d{1,2}:\d{2}$/.test(m.time||'')?m.time.padStart(5,'0'):'23:59')+':00-04:00')>now);
+ for(const s of ['c','k','s','t','g','b']){const L=ok.filter(m=>m.pred.bus[s]).sort((a,b)=>b.pred.bus[s][1]-a.pred.bus[s][1]);if(L.length)o[s]={k:key(L[0]),v:L[0].pred.bus[s],n:L.length}}return o}
+function strip(D){D.gratis=gratis(D);D.gratisBus=gratisBus(D);for(const m of D.matches||[]){if(m.pred&&m.status!=="final"){const p=m.pred;m.pred={H:p.H,D:p.D,A:p.A}}delete m.script}
  delete D.teamStats;delete D.teamRecent;D.premium=true;return D}
-module.exports={bundle,strip,key,gratis};
+module.exports={bundle,strip,key,gratis,gratisBus};

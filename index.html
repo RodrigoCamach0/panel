@@ -1309,6 +1309,15 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 .pld .plsig button:hover,.pld .plpg button:hover{filter:brightness(1.06)}.pld button:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
 .pld .plres .tot{--mute:#CFC4EE;border-color:var(--lima);background:linear-gradient(120deg,var(--pv),var(--pv2));color:#fff}.pld .plres .tot b{color:var(--lima)}
 @media(max-width:640px){.pld .plhd{padding:14px 20px 10px;margin-bottom:10px}.pld .plhd .plh{font-size:22px}.pld .plpasos{margin:4px 0 8px}.pld .plsig{padding:8px 20px 10px}.pld .plsig .plst{gap:6px 16px}.pld .plsig .am{margin-top:4px}}
+.dlkb.dlkb{color:light-dark(#fff,#1F0D52)}
+.stf{display:flex;flex-wrap:wrap;align-items:center;gap:6px}body.buson #uibar{display:none}.stfl{font-size:13px;opacity:.8;flex:0 0 auto}
+.sth{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}.sth h3{margin:0;font-size:20px}
+.str{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 8px;cursor:pointer}
+.str:hover{border-color:var(--acc)}.stn{font-weight:800;font-size:18px;opacity:.55;text-align:center}.str:first-of-type .stn{opacity:1}
+.stm{display:grid;gap:3px;min-width:0}.stm b{display:flex;align-items:center;gap:6px;min-width:0}.stm small,.stv small{opacity:.72;font-size:12.5px;font-weight:400}
+.stv{text-align:right;display:grid}.stv b{font-size:24px;line-height:1.1}.stb{grid-column:2/4;height:6px;border-radius:9px;background:rgba(127,127,127,.22);overflow:hidden}.stb i{display:block;height:100%;background:var(--acc);border-radius:9px}.stp{grid-column:2/4;font-size:13.5px}
+.stk{border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center}.stk p{margin:6px 0 12px}.stk button{background:#C6FF3D;color:#1F0D52;border:0;border-radius:99px;font-weight:800;font-size:15px;min-height:44px;padding:0 22px;cursor:pointer}
+@media(max-width:640px){.stf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.stf::-webkit-scrollbar{display:none}.stf .chip{flex:0 0 auto}}
 .plcmpd{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:0 12px}.plcmpd summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;font-size:14px;list-style:none}.plcmpd summary::-webkit-details-marker{display:none}.plcmpd summary::after{content:"+";font-size:20px;color:var(--mute)}.plcmpd[open] summary::after{content:"–"}
 .plsig{position:sticky;bottom:-18px;z-index:3;margin:12px -20px 10px;padding:12px 20px 14px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(20,8,60,.10)}
 .plsig .plst{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}.plsig .plsp{flex:1 1 130px;line-height:1.2}.plsig .plsp span{display:block;font-size:13px;color:var(--mute)}.plsig .plsp b{font:800 26px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}.plsig .plsp small{font-size:13px;color:var(--mute);margin-left:6px}
@@ -1445,7 +1454,8 @@ h2.sec{font-size:clamp(26px,2.6vw,32px);letter-spacing:0}
 <span class="sep"></span>
 <div class="filters frow"><button class="chip" id="favf" type="button" aria-pressed="false" title="Tocá la ★ junto a un equipo para marcarlo como tuyo">Mis equipos</button>
 <button class="chip" id="gapf" type="button" aria-pressed="false" title="Partidos con una diferencia de nivel marcada entre los equipos">Con desnivel</button>
-<input class="search" id="q" type="search" name="xg-buscar" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Buscar equipo o liga" aria-label="Buscar equipo o liga"></div>
+<input class="search" id="q" type="search" name="xg-buscar" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Equipo, liga o «tarjetas»" aria-label="Buscar equipo, liga o estadística"></div>
+<div class="stf" id="stf" role="group" aria-label="Partidos con más…"><span class="stfl">Partidos con más</span><button class="chip" type="button" data-st="c" aria-pressed="false">🟨 Tarjetas</button><button class="chip" type="button" data-st="k" aria-pressed="false">🚩 Córners</button><button class="chip" type="button" data-st="g" aria-pressed="false">⚽ Goles</button><button class="chip" type="button" data-st="s" aria-pressed="false">🎯 Tiros</button><button class="chip" type="button" data-st="t" aria-pressed="false">🥅 Al arco</button><button class="chip" type="button" data-st="b" aria-pressed="false">🤝 Ambos marcan</button></div>
 </div>
 <div id="fx"><div class="skl" aria-label="Cargando partidos"><i></i><i></i><i></i></div></div>
 <div class="fxmore" id="fxmore" hidden><button type="button" class="fxall" id="fxall"><span id="fxallt">Ver más partidos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -1661,6 +1671,8 @@ const body=ui.tab==="next"?nextB:ui.tab==="live"?liveB:ui.tab==="done"?doneB:
  (live.length?sec("live",'<i class="ldot"></i>En vivo',live.length,liveB):"")+sec("next","Por empezar",next.length,nextB)+(done.length?sec("done","Finalizados",done.length,doneB):"");
 const FA=[ui.gap&&"con desnivel",ui.fav&&"favoritos",ui.day!=="Todos"&&dayLabel(ui.day),ui.comp!=="Todas"&&ui.comp,ui.q&&"«"+ui.q+"»"].filter(Boolean),hid=(data.matches||[]).filter(m=>!matchOk(m)).length;
 const filt=FA.length&&hid?`<div class="empty emx fxact" style="margin:10px 0"><p>Filtro activo: ${esc(FA.join(" · "))}. Hay ${hid} partido${hid>1?"s":""} sin mostrar.</p><button type="button" class="more" data-clrf>Ver todos</button></div>`:"";
+const ST=stAct();document.querySelectorAll("#stf [data-st]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.st===ST));
+document.body.classList.toggle("buson",!!ST);if(ST){fxSet(stHtml(ST,next));return}
 fxSet(tabs+filt+featStrip()+`<div class="vwt" role="group" aria-label="Vista"><button type="button" data-modo="directo" aria-pressed="${isDir()}">Directo</button><button type="button" data-modo="analista" aria-pressed="${!isDir()}">Analista</button></div>`+body);
 }
 function rowC(m){
@@ -1905,6 +1917,11 @@ function tvFam(k){k=String(k||"");return/^(1|X|2|1X|X2|12|hm15|ap15|am15|hp15)$/
 // la mejor línea de cada otro mercado (entre 55 % y 85 %), en orden: córners, tarjetas, tiros, goles, resultado
 function tvOtros(T,n){const top=T&&T.top;if(!top)return[];const ft=tvFam(top.k),B={};for(const v of (T.all||T.list||[])){if(!(v.p>=0.55&&v.p<=TVCAP))continue;const f=tvFam(v.k);if(f===ft)continue;if(!B[f]||v.p>B[f].p)B[f]=v}
  return["Córners","Tarjetas","Tiros","Goles","Resultado"].filter(f=>B[f]).map(f=>({f,v:B[f]})).slice(0,n||4)}
+// buscador por estadística: [lo esperado, probabilidad de pasar la línea]. La línea es la misma para todos los partidos, así se pueden ordenar entre sí
+function busLin(s){return{c:3,k:9,s:24,t:8}[s]}
+function busDe(T,X,src){const o={},de=k=>((T&&T.all||[]).find(v=>v.k===k)||{}).p,r=x=>Math.round(x*1000)/1000;if(de("o25")!=null)o.g=[null,r(de("o25"))];if(de("bs")!=null)o.b=[null,r(de("bs"))];
+ // sin promedios propios de los dos equipos no hay tarjetas, córners ni tiros: sería el promedio general disfrazado
+ if(X&&Array.isArray(src)&&src.length===2&&src.every(x=>/^(comp|dom)/.test(x||"")))[["c",X.cm],["k",X.co],["s",X.sh],["t",X.ot]].forEach(([s,mu])=>{if(mu>0)o[s]=[r(+mu),r(cntOver(+mu,busLin(s),(typeof TVPHI!=="undefined"&&TVPHI[s]&&TVPHI[s].phi)||TVS[s][2]))]});return o}
 // variable anterior (para calificar los análisis congelados antes de este cambio, sin rehacerlos)
 function topVarL(lh,la,cm,H,A){const f=[1];for(let i=1;i<15;i++)f[i]=f[i-1]*i;const pk=(l,k)=>Math.exp(-l)*Math.pow(l,k)/f[k],le=(l,n)=>{let s=0;for(let k=0;k<=n;k++)s+=pk(l,k);return s};
 let h=0,d=0,a=0,b=0;for(let i=0;i<12;i++)for(let j=0;j<12;j++){const v=pk(lh,i)*pk(la,j);if(i>j)h+=v;else if(i===j)d+=v;else a+=v;if(i&&j)b+=v}const t=h+d+a,L=lh+la;
@@ -2878,7 +2895,23 @@ function qN(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0
 function scCompat(alt,main,tv,fijo){const ok=x=>{try{return !tv||!tv.ok||tv.ok(x.s[0],x.s[1],null)!==false}catch(e){return true}};
  let m1=main;if(!fijo&&!ok({s:main})){const c=(alt||[]).find(ok);if(c)m1=c.s}
  const c=(alt||[]).filter(x=>x.s.join("-")!==m1.join("-"));return [m1,c.find(ok)||null]}
-function qOk(s){return qN(s).includes(qN(ui.q))}
+function qOk(s){return qN(s).includes(stQ(ui.q).resto)}
+// buscador por estadística: «tarjetas», «corners laliga»… separa la estadística del equipo o la liga
+let STB="";
+const STN={c:["Tarjetas","tarjetas","Más de 3.5 tarjetas"],k:["Córners","córners","Más de 9.5 córners"],s:["Tiros","tiros","Más de 24.5 tiros"],t:["Tiros al arco","tiros al arco","Más de 8.5 tiros al arco"],g:["Goles","goles","Más de 2.5 goles"],b:["Ambos marcan","","Marcan los dos equipos"]};
+function stQ(q){let r=qN(q).trim(),s="";for(const [k,x] of [["t",/\b(tiros?|remates?|disparos?) (al|a) (arco|puerta|porteria)\b/],["k",/\b(corners?|tiros? de esquina|saques? de esquina)\b/],["c",/\b(tarjetas?|amarillas?)\b/],["s",/\b(tiros?|remates?|disparos?)\b/],["b",/\b(ambos marcan|ambos equipos marcan|marcan los dos)\b/],["g",/\bgol(es)?\b/]])if(x.test(r)){s=k;r=r.replace(x," ").replace(/\b(partidos?|con|mas|de|en|la)\b/g," ").replace(/\s+/g," ").trim();break}return{s,resto:r}}
+const stAct=()=>stQ(ui.q).s||STB;
+// filas que esta persona puede ver, de mayor a menor, y cuántas quedan con candado
+function stFilas(s,ms){const G=(data.gratisBus||{})[s],v=m=>(m.pred&&m.pred.bus&&m.pred.bus[s])||(G&&G.k===mk(m)?G.v:null),L=ms.map(m=>({m,v:v(m)})).filter(x=>x.v).sort((a,b)=>b.v[1]-a.v[1]||(b.v[0]||0)-(a.v[0]||0)),pl=plOn()&&!(PL.plan&&PL.plan.plus);return{L,mas:pl?Math.max(0,((G&&G.n)||0)-L.length):0}}
+function stHtml(s,ms){const pc=x=>Math.round(x*100),N=STN[s],{L,mas}=stFilas(s,ms),filtro=!!stQ(ui.q).resto||ui.comp!=="Todas"||ui.day!=="Todos"||ui.fav||ui.gap;
+ const fila=(x,i)=>{const m=x.m,p=pc(x.v[1]);return `<button type="button" class="str" data-mego="${esc(mk(m))}"><span class="stn">${i+1}</span><span class="stm"><b>${tmBadge(m.home,m.comp)}${esc(m.home)}</b><b>${tmBadge(m.away,m.comp)}${esc(m.away)}</b><small>${esc(m.comp)} · ${esc(dayLabel(m.date))} ${hT(m)}</small></span><span class="stv">${x.v[0]!=null?`<b>${x.v[0].toFixed(1).replace(".",",")}</b><small>${N[1]} esperad${s==="c"?"a":"o"}s</small>`:`<b>${p}%</b><small>probabilidad</small>`}</span><span class="stb"><i style="width:${p}%"></i></span><span class="stp">${N[2]}: <b>${p}%</b></span></button>`};
+ const lock=mas?`<div class="stk"><b>🔒 ${filtro?"Hay más partidos":mas===1?"Hay 1 partido más":"Hay "+mas+" partidos más"} en esta lista</b><p>Con Básico o Pro ves la lista completa, ordenada de mayor a menor, en todas las estadísticas.</p><button type="button" data-plans>Ver planes</button></div>`:"";
+ return `<section class="stx" aria-label="${N[0]}"><div class="sth"><h3>${s==="b"?"Partidos donde es más probable que marquen los dos":"Partidos con más "+N[1]}</h3><button type="button" class="more" data-stx>Ver todos los partidos</button></div><p class="src">Partidos de las próximas 24 horas, de mayor a menor probabilidad. Tocá uno para ver su análisis. Son probabilidades, no certezas.</p>${L.length?L.map(fila).join(""):mas?"":`<div class="empty emx"><p>${filtro?"Ningún partido de estos filtros tiene este dato todavía.":"Todavía no hay partidos con este dato. Aparecen unas 24 horas antes de jugarse."}</p></div>`}${lock}</section>`}
+function stSale(){STB="";if(stQ(ui.q).s){ui.q=stQ(ui.q).resto;const q=$("q");if(q)q.value=ui.q;store.set("panel-ui",ui)}}
+document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-st],[data-stx],[data-mego],[data-clrf]");if(!t)return;
+ if(t.hasAttribute("data-st")){const s=t.dataset.st,era=stAct();stSale();STB=era===s?"":s;fixtures();try{if(STB)anEv("buscador: "+STN[STB][0])}catch(x){}}
+ else if(t.hasAttribute("data-stx")){stSale();fixtures()}
+ else{STB="";const q=$("q");if(q)q.value=""}},true);
 // ligas que seguimos y que ahora no tienen partidos: se muestran aparte para que no parezca que desaparecieron
 let LGMAS=false;function lgExtra(cs){const s=new Set([...Object.keys(data.standings||{}).filter(k=>!/^src|^updated/.test(k)),...(data.history||[]).map(h=>h.comp)]);return[...s].filter(c=>c&&!cs.includes(c)).sort((a,b)=>a.localeCompare(b,"es"))}
 // cuándo vuelve el fútbol (de los partidos cargados) y si hoy hay NBA
@@ -4095,7 +4128,7 @@ setInterval(()=>{if(BK&&bkKey()!==BKPL)bkDraw(BK)},1500)}
 /* paquete 2: barra fija al bajar (logo, búsqueda y hoy) */
 {const top=document.querySelector("header.top"),lg=document.querySelector("header .brand svg");if(top&&"IntersectionObserver" in window){
  const b=document.createElement("div");b.id="sbar";b.setAttribute("aria-label","Barra rápida");
- b.innerHTML='<button type="button" class="sbl" title="Volver arriba" aria-label="Volver arriba">'+(lg?lg.outerHTML:"xGol+")+'</button><input type="search" name="xg-buscar2" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Buscar equipo o liga" aria-label="Buscar equipo o liga"><button type="button" class="sbb sbt">Partidos</button><button type="button" class="sbb sbu">Arriba</button>';
+ b.innerHTML='<button type="button" class="sbl" title="Volver arriba" aria-label="Volver arriba">'+(lg?lg.outerHTML:"xGol+")+'</button><input type="search" name="xg-buscar2" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Equipo, liga o «tarjetas»" aria-label="Buscar equipo o liga"><button type="button" class="sbb sbt">Partidos</button><button type="button" class="sbb sbu">Arriba</button>';
  document.body.appendChild(b);const inp=b.querySelector("input"),q=$("q");
  inp.addEventListener("input",()=>{if(!q)return;q.value=inp.value;q.dispatchEvent(new Event("input",{bubbles:true}));const f=$("fx");if(f){const y=(f.closest("section")||f).getBoundingClientRect().top+scrollY-60;if(scrollY<y)scrollTo({top:y,behavior:"smooth"})}});
  if(q)q.addEventListener("input",()=>{if(document.activeElement!==inp)inp.value=q.value});
