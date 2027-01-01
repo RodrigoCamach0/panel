@@ -32,6 +32,9 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('buscador: sin promedios propios de los dos equipos no inventa tarjetas ni córners',!!busDe(T,{cm:4},['comp+rec','dom']).c&&!busDe(T,{cm:4},['comp','gen']).c&&busDe(T,{cm:4},['comp','gen']).g[1]===.55)}
 {const f=grab('stSolo'),g=new Function('esc','STN','row',f+';return stSolo')(x=>x,{c:['Tarjetas']},m=>'<article>'+m.home+'</article>');
  t('buscador: al tocar un partido se dibuja solo ese, con la vuelta a su lista',(g({home:'Uno'},'c').match(/<article/g)||[]).length===1&&g({home:'Uno'},'c').includes('Uno')&&/Volver a la lista de tarjetas/.test(g({home:'Uno'},'c'))&&/Ver todos/.test(g({home:'Uno'},'')))}
+{const F=new Function(grab('bkFilas')+';return bkFilas')(),g=(id,H,tot,mar)=>({id,home:'H'+id,away:'A'+id,pred:{H,A:1-H,total:tot,margin:mar,opts:[{k:'over',l:'Más de 200.5 puntos',p:.6},{k:'over',l:'x',p:.5},{k:'hcp',l:'h',p:.5+id/100}]}}),G=[g(1,.55,220,1),g(2,.8,230,9),{id:3,home:'H3',away:'A3',pred:null,lk:{}}],T=n=>({H1:{streak:4,w:9,l:3},A3:{streak:-5},H3:{streak:2,w:5,l:5}})[n],ids=s=>F(s,G,T).map(x=>x.g.id).join();
+ t('NBA: cada lista ordena bien y no muestra pronósticos con candado',ids('mas')==='2,1'&&ids('men')==='1,2'&&ids('fav')==='2,1'&&ids('par')==='1,2'&&ids('hcp')==='2,1'&&F('mas',G,T)[0].t==='Más de 200.5 puntos: 60%');
+ t('NBA: en racha salen solo los que vienen ganando',F('rac',G,T).map(x=>x.n).join()==='4,2')}
 // 5) Plan Plus: la web pública no lleva el análisis completo y el paquete de Supabase lo trae entero
 {const P=require('./premium.js');const D={teamStats:{Liga:{'Atlético':{corners:5},'Otro':{corners:3}}},teamForm:{'Atletico':{games:[1]}},matches:[{date:'2026-12-03',comp:'Liga',home:'Atlético',away:'Otro',pred:{H:.5,D:.3,A:.2,lh:1.4,score:[1,0]},script:{preview:'x'},lineups:{xi:1},h2h:[{score:'1-0'}]}]};
  const b=P.bundle(D.matches[0],D),S=P.strip(JSON.parse(JSON.stringify(D)));
