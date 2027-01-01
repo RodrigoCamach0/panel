@@ -27,8 +27,11 @@ jobs:
             data.json
             basket.json
             ops/vigilante.js
+            ops/vivo-nba.js
           sparse-checkout-cone-mode: false
       - name: Vigilar los partidos y que el robot no se duerma
         env:
           GH_TOKEN: ${{ github.token }}
+          BALLDONTLIE_KEY: ${{ secrets.BALLDONTLIE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node ops/vigilante.js

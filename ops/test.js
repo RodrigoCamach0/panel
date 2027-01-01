@@ -237,4 +237,12 @@ t("ancla: sin correcciones con demora que tiren para atrás al deslizar",!/\[40,
  t("activar un pago: solo el servidor",/revoke all on function public\.polar_pagado[^;]*from public, anon, authenticated;/.test(sq));
  // los ajustes públicos (precio, dólar, tarjeta) se piden desde donde existe la dirección de Supabase
  const pl=html.slice(html.indexOf("const PL={"),html.indexOf("/* paquete 3: zona horaria"));t("planes: los ajustes se pueden leer",!/\bSB\./.test(pl)&&pl.includes("window.__sbaj()")&&html.includes("window.__sbaj=()=>fetch(SB.url"))}
-console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);
+// marcador de la NBA al momento
+{const V=require("./vivo-nba.js"),N=1e12,M=6e4,g=(id,min,status,x)=>({id,t:N+min*M,date:"2026-12-31",status,...x});
+ t("vivo NBA: sigue solo los que se juegan",V.sigue([g(1,-60,"en juego"),g(2,60,"programado"),g(3,1,"programado"),g(4,-90,"final"),g(5,-400,"en juego")],N).map(x=>x.id).join()==="1,3");
+ const c=(html.match(/function bkVivo\(.*/)||[])[0],F=new Function(c+";return bkVivo")(),G=[g(1,-60,"en juego",{hs:61,as:83,period:3}),g(2,-5,"programado",{hs:null,as:null,period:0}),g(4,-200,"final",{hs:100,as:90,period:4})];
+ t("vivo NBA: la página pone el marcador nuevo",F(G,{g:{1:["en juego",80,95,4,"Q4 2:00"],2:["en juego",5,2,1,"Q1 9:00"]}})&&G[0].as===95&&G[1].status==="en juego"&&G[1].hs===5);
+ t("vivo NBA: nunca vuelve atrás ni reabre un final",!F(G,{g:{1:["en juego",61,83,3,"x"],4:["en juego",90,88,4,"x"]}})&&G[0].hs===80&&G[2].status==="final");
+ const P=[],red=async(u,o)=>{P.push([u,o]);return/balldontlie/.test(u)?{ok:true,json:async()=>({data:[{id:1,status_state:"final",home_team_score:99,visitor_team_score:101,period:4,time:"Final"},{id:77,status_state:"in",home_team_score:1,visitor_team_score:1}]})}:{ok:true,text:async()=>"{}"}};
+ V.pasar([g(1,-60,"en juego")],N,red,{BALLDONTLIE_KEY:"k",SUPABASE_SERVICE_ROLE_KEY:"s"}).then(r=>{const b=JSON.parse(P[P.length-1][1].body);t("vivo NBA: guarda solo el marcador, sin claves ni pronóstico",r.fin.join()==="1"&&Object.keys(b.g).join()==="1"&&b.g[1].join()==="final,99,101,4,Final"&&!/"k"|"s"/.test(P[P.length-1][1].body));return V.pasar([g(1,-60,"en juego")],N,red,{BALLDONTLIE_KEY:"k",SUPABASE_SERVICE_ROLE_KEY:"s"})}).then(r=>{t("vivo NBA: un partido terminado no se sigue pidiendo",r===null);fin()}).catch(e=>{t("vivo NBA: "+e.message,false);fin()})}
+function fin(){console.log(`${ok} pruebas bien, ${fail} con falla`);process.exit(fail?1:0);}

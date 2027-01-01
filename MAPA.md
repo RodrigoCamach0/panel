@@ -15,13 +15,13 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - 1392: <script>
 - 1392: </script>
 - 1499: <script>
-- 4383: </script>
-- 4385: <script>
 - 4388: </script>
-- 4389: <script>
-- 4389: </script>
-- 4391: <script>
-- 4391: </script>
+- 4390: <script>
+- 4393: </script>
+- 4394: <script>
+- 4394: </script>
+- 4396: <script>
+- 4396: </script>
 
 ### Funciones (línea: nombres)
 
@@ -415,60 +415,62 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - 4036: bkRes
 - 4041: bkPanel
 - 4043: bkDraw
-- 4061: bkLoad
-- 4087: sbSave
-- 4088: sbUser
-- 4089: sbFromHash
-- 4096: sbFresh
-- 4097: sbPack
-- 4098: sbHash
-- 4099: sbApply
-- 4100: sbMergeFavs
-- 4101: sbReload
-- 4102: sbPush
-- 4103: sbSync
-- 4110: sbLogin
-- 4111: sbLogout
-- 4112: sbAgo
-- 4113: sbUI
-- 4123: ctD
-- 4127: ctUI
-- 4138: ctSend
-- 4147: ctOpen
-- 4178: chSug
-- 4180: chExtra
-- 4198: altModel
-- 4209: dcProbs
-- 4211: shadowEval
-- 4215: altitudeEval
-- 4217: lsShort
-- 4219: lessonsUI
-- 4223: lessonsFilter
-- 4226: eqTeams
-- 4227: eqNext
-- 4228: eqVar
-- 4229: eqRec
-- 4230: eqTeamCard
-- 4234: eqRender
-- 4244: dayAnswer
-- 4258: b2Init
-- 4267: shadowRender
-- 4273: tvPhiCalc
-- 4279: altExtra
-- 4291: detFull
-- 4292: plProBox
-- 4293: detFullC
-- 4295: render
-- 4305: anDoc
-- 4306: anFijo
-- 4307: anMide
-- 4318: tick
-- 4320: setSince
-- 4322: markSeen
-- 4325: toast
-- 4328: load
-- 4386: off
-- 4389: go
+- 4063: bkVivo
+- 4064: bkPulso
+- 4066: bkLoad
+- 4092: sbSave
+- 4093: sbUser
+- 4094: sbFromHash
+- 4101: sbFresh
+- 4102: sbPack
+- 4103: sbHash
+- 4104: sbApply
+- 4105: sbMergeFavs
+- 4106: sbReload
+- 4107: sbPush
+- 4108: sbSync
+- 4115: sbLogin
+- 4116: sbLogout
+- 4117: sbAgo
+- 4118: sbUI
+- 4128: ctD
+- 4132: ctUI
+- 4143: ctSend
+- 4152: ctOpen
+- 4183: chSug
+- 4185: chExtra
+- 4203: altModel
+- 4214: dcProbs
+- 4216: shadowEval
+- 4220: altitudeEval
+- 4222: lsShort
+- 4224: lessonsUI
+- 4228: lessonsFilter
+- 4231: eqTeams
+- 4232: eqNext
+- 4233: eqVar
+- 4234: eqRec
+- 4235: eqTeamCard
+- 4239: eqRender
+- 4249: dayAnswer
+- 4263: b2Init
+- 4272: shadowRender
+- 4278: tvPhiCalc
+- 4284: altExtra
+- 4296: detFull
+- 4297: plProBox
+- 4298: detFullC
+- 4300: render
+- 4310: anDoc
+- 4311: anFijo
+- 4312: anMide
+- 4323: tick
+- 4325: setSince
+- 4327: markSeen
+- 4330: toast
+- 4333: load
+- 4391: off
+- 4394: go
 
 ## data.json (no leerlo entero: usar node o jq)
 
@@ -528,4 +530,5 @@ Generado por `node ops/mapa.js`. No editar a mano.
 - `teamstats.js`: Promedios por partido de cada equipo (tiros, al arco, córners, faltas, tarjetas, posesión) desde la API pública de ESPN, para todas las ligas con ESPN.
 - `test.js`: Pruebas automáticas de los cálculos del panel. Uso: node ops/test.js (desde la carpeta del panel)
 - `vigilante.js`: Queda despierto en GitHub y lanza al robot: 21 minutos antes de cada horario con partidos sin congelar, y cada vez que pasa más de 1 hora sin corridas (GitHub s
+- `vivo-nba.js`: Marcadores de la NBA al momento: pide los partidos en juego a balldontlie (la misma fuente del robot) y deja solo el marcador en Supabase (archivo público vivo/
 - `weather.js`: Clima en el estadio para los partidos de las próximas 48 h: ciudad desde ESPN y pronóstico horario de Open-Meteo (gratis, sin clave).
