@@ -1311,6 +1311,8 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 .pld .plsig button:hover,.pld .plpg button:hover{filter:brightness(1.06)}.pld button:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
 .pld .plres .tot{--mute:#CFC4EE;border-color:var(--lima);background:linear-gradient(120deg,var(--pv),var(--pv2));color:#fff}.pld .plres .tot b{color:var(--lima)}
 @media(max-width:640px){.pld .plhd{padding:14px 20px 10px;margin-bottom:10px}.pld .plhd .plh{font-size:22px}.pld .plpasos{margin:4px 0 8px}.pld .plsig{padding:8px 20px 10px}.pld .plsig .plst{gap:6px 16px}.pld .plsig .am{margin-top:4px}}
+.board{grid-template-columns:minmax(0,1fr)!important}.board .now{display:block!important}.nxm{max-width:640px;margin-inline:auto}
+.snc{position:fixed;left:14px;bottom:18px;z-index:30;display:flex;align-items:center;gap:6px;max-width:min(330px,calc(100vw - 96px));padding:8px 4px 8px 14px;border:1px solid rgba(198,255,61,.35);border-radius:14px;background:#24104f;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:pvs .3s ease-out;transition:opacity .3s,transform .3s}.snc[hidden]{display:none}.snc.se{opacity:0;transform:translateY(14px)}.snc b{display:block;font-size:12.5px;font-weight:600;opacity:.8}.snc span{font-size:14.5px;line-height:1.3}.snc i{font-style:normal;font-weight:700;color:var(--lima)}.snc button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:16px;cursor:pointer}@media(max-width:880px){.snc{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}@media(prefers-reduced-motion:reduce){.snc{animation:none;transition:none}}
 .nxg{grid-column:1/-1;justify-self:center;padding:9px 18px;border:1px solid rgba(255,255,255,.28);border-radius:999px;font-size:14px;font-weight:600}@media(hover:hover){.nxm:hover .nxg{background:var(--lima);border-color:var(--lima);color:#1a1530}}.nxm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px 8px;align-items:start;width:100%;padding:8px 0 2px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;touch-action:manipulation}.nxm+.nxm{margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16)}.nxt{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;font-size:15.5px;font-weight:600;line-height:1.2;overflow-wrap:break-word}.nxt>span{max-width:100%}.nxm .tb{width:68px;height:68px;margin:0;font-size:24px}.nxc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68px;padding:0 4px}.nxc b{font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1;font-weight:700;color:var(--lima);white-space:nowrap}.nxc .nxs{font-size:40px}.nxc .nxv{font-size:22px;opacity:.8}.nxc small{margin-top:6px;font-size:13px;opacity:.85;white-space:nowrap}.nxp{grid-column:1/-1;font-size:13.5px;opacity:.75}.nxl{margin:12px 0 0;font-size:13.5px;opacity:.8}
 html.pvon{overflow:hidden}html.pvon body{padding-right:var(--pvsb,0)}
 .pvm{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:max(48px,calc(env(safe-area-inset-top) + 12px)) 10px max(22px,calc(env(safe-area-inset-bottom) + 10px));background:rgba(6,3,16,.74);animation:pvf .18s ease-out;cursor:pointer}
@@ -1454,10 +1456,10 @@ h2.sec{font-size:clamp(26px,2.6vw,32px);letter-spacing:0}
 <script>try{if(localStorage.getItem("panel-hero")==="\"off\"")document.getElementById("hero").hidden=true}catch(e){}</script>
 <div class="board">
 <section class="now" id="now" aria-live="polite"><h2>Ahora</h2><p class="empty" style="color:#ddd3f7">Cargando…</p></section>
-<section class="since" id="since"><h2>Desde tu última visita</h2><p class="ok">Cargando…</p></section>
 </div>
 </div>
 </header>
+<aside class="snc" id="since" aria-label="Desde tu última visita" hidden></aside>
 
 <section class="band">
 <div class="wrap">
@@ -1641,10 +1643,13 @@ else h+=`<p class="nx">${esc(sinFut()||"No hay partidos próximos en la lista.")
 {const n=$("now");if(n.__h!==h){n.__h=h;n.innerHTML=h}}
 }
 
+let SNCV=false;
 function sinceBox(){
 const p=summary(sinceSet._x||{news:[],res:[],lu:[],tr:[],st:[]});
-const ngp=upcoming().filter(m=>gapInfo(m)).length;
-$("since").innerHTML=`<h2>Desde tu última visita</h2>`+(p.length?`<ul>${p.map(t=>{const [n,...r]=t.split(" ");return `<li><b>${esc(n)}</b><span>${esc(r.join(" "))}</span></li>`}).join("")}</ul><button class="btn" id="seenbtn" type="button">Marcar todo como visto</button>`:`<p class="ok">Estás al día. Cuando llegue algo nuevo lo verás marcado en amarillo.</p>`)+(ngp?`<p class="ok" style="margin-top:10px"><button class="btn" id="gapbtn" type="button">Ver ${ngp} partido${ngp>1?"s":""} con desnivel</button></p>`:"");
+// tarjetita en la esquina: se va sola a los 14 segundos; la ✕ marca todo como visto
+const e=$("since");if(!e)return;if(!p.length||SNCV){e.hidden=true;return}
+const h=`<div><b>Desde tu última visita</b><span>${p.map(t=>{const [n,...r]=t.split(" ");return `<i>${esc(n)}</i> ${esc(r.join(" "))}`}).join(" · ")}</span></div><button type="button" id="seenbtn" aria-label="Marcar como visto y cerrar">✕</button>`;
+if(e.__h!==h){e.__h=h;e.innerHTML=h}if(e.hidden){e.hidden=false;setTimeout(()=>{e.classList.add("se");setTimeout(()=>{SNCV=true;e.hidden=true},350)},14000)}
 }
 
 /* vistas: Directo (la jugada y listo) y Analista (todos los datos); Directo por defecto */
@@ -4528,7 +4533,7 @@ else if(t.id==="favf"){ui.fav=!ui.fav}
 else if(t.id==="gapf"){ui.gap=!ui.gap}
 else if(t.id==="gapbtn"){ui.gap=true;ui.day="Todos";store.set("panel-ui",ui);render();$("fx").scrollIntoView({behavior:"smooth"});return}
 else if(t.dataset.fav!=null){const n=t.dataset.fav;favs.has(n)?favs.delete(n):favs.add(n);store.set("panel-favs",[...favs])}
-else if(t.id==="seenbtn"){markSeen();return}
+else if(t.id==="seenbtn"){SNCV=true;$("since").hidden=true;markSeen();return}
 else if(t.id==="morenews"){newsLimit+=10;news();return}
 else if(t.id==="refresh"){autoCycle(true).finally(()=>load(true));return}
 else if(t.id==="altsave"){const v=($("altkey").value||"").trim();if(!v){$("altkey").focus();return}altSet(v);$("altkey").value="";ALT.err="";ALT.errKind="";altStatus().then(()=>altFetch(true));return}
