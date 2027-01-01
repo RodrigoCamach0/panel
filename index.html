@@ -16,6 +16,8 @@
 <meta property="og:url" content="https://xgolplus.pages.dev/">
 <meta property="og:locale" content="es_LA">
 <meta name="twitter:card" content="summary_large_image">
+<script>/* al recargar, la página empieza arriba y quieta: no vuelve sola al último partido ni a la última sección */
+(function(){try{history.scrollRestoration="manual";var n=(performance.getEntriesByType("navigation")[0]||{}).type;if(n!=="reload")return;if(/^#(p=|partidos|basquet|historial|tablas|resultados|capturas|hoy)/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);var t=false,f=function(){t=true};["touchstart","wheel","keydown","mousedown"].forEach(function(v){addEventListener(v,f,{passive:true,once:true,capture:true})});var a=function(){if(!t&&scrollY>0)scrollTo(0,0)};addEventListener("load",function(){a();[100,400,900,1600,2500].forEach(function(m){setTimeout(a,m)})})}catch(e){}})()</script>
 <script>try{if(!/claude\.ai|claudeusercontent/.test(location.hostname))window.__dj=fetch("data.json?t="+Date.now(),{cache:"no-store"})}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2952,7 +2954,7 @@ addEventListener("popstate",()=>{if(PVB){PVB=0;return}if(pvAct())pvCierra(true)}
 document.addEventListener("keydown",e=>{if(!pvAct()||document.querySelector("dialog[open]")||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||""))return;if(e.key==="Escape"){e.preventDefault();pvCierra()}else if(e.key==="ArrowRight")pvVa(1);else if(e.key==="ArrowLeft")pvVa(-1)});
 // todo lo que abre un partido pasa por acá, antes que los demás toques
 window.addEventListener("click",e=>{const T=e.target&&e.target.closest?e.target:null;if(!T||!data)return;const ya=()=>{e.preventDefault();e.stopPropagation()},pv=T.closest(".pvm");
- const g=T.closest("[data-goto],#heropk"),gk=g&&(g.dataset.goto||g.dataset.go);if(gk&&(data.matches||[]).some(m=>mk(m)===gk)){ya();document.querySelectorAll("dialog[open]").forEach(d=>d.close());if(pv)pvCierra();stAbre(gk);return}
+ const g=T.closest("[data-goto],#heropk"),gk=g&&(g.dataset.goto||g.dataset.go||g.dataset.gk);if(gk&&(data.matches||[]).some(m=>mk(m)===gk)){ya();document.querySelectorAll("dialog[open]").forEach(d=>d.close());if(pv)pvCierra();stAbre(gk);return}
  if(pv){if(T===pv||T.closest("[data-pvx]")){ya();pvCierra();return}const v=T.closest("[data-pvg]");if(v){ya();pvVa(+v.dataset.pvg)}return}
  const a=T.closest("#fx [data-dirx],#fx .exmore,#fx details.det>summary"),f=a&&!a.closest("details.det details")&&a.closest("article.m[data-k]");if(f){ya();stAbre(f.dataset.k);return}
  const b=T.closest("#bk [data-bkx],#bk [data-bkm],#bk details[data-bko]>summary");if(b&&!b.closest(".bklp")){const d=b.closest("details[data-bko]");ya();bkAbre(b.dataset.bkx||b.dataset.bkm||d.dataset.bko.slice(1))}},true);
