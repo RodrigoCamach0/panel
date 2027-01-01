@@ -48,7 +48,7 @@ if(require.main===module){
  for(const l of D.lessons){if(!l.gen||l.v===VER)continue;const e=hist.get(l.k);let r=null;try{r=e&&leccion(e)}catch(x){}if(r){Object.assign(l,{text:r.text,tag:r.tag,v:VER});n++}}
  let gr=0;for(const e of D.history||[]){if(e.res&&e.grd)continue;let g=null;try{g=califica(e)}catch(x){}if(g&&JSON.stringify(g)!==JSON.stringify(e.grd)){e.grd=g;gr++}}
  // calibración: con los cierres (sin los tardíos), del % crudo del modelo a lo que se cumple; el panel y el robot la usan para mostrar y congelar el % realista
- /* desde el 2/12 (modelo actual) y como mucho los 600 más nuevos: los del modelo viejo cuentan en la efectividad, no acá */const cp=(D.history||[]).filter(e=>e.date>="2026-12-02").slice(0,600).filter(e=>e.grd&&!(e.pred&&e.pred.late)).map(e=>({p:e.grd.pr!=null?e.grd.pr:e.grd.p,h:e.grd.hit?1:0}));let cc=false;if(cp.length){const C=CF(cp);if(JSON.stringify(C)!==JSON.stringify(D.cal)){D.cal=C;cc=true}}
+ /* desde el 2/12 (modelo actual) y como mucho los 600 más nuevos: los del modelo viejo cuentan en la efectividad, no acá */const cp=(D.history||[]).filter(e=>e.date>="2026-12-02").slice(0,600).filter(e=>e.grd&&!(e.pred&&(e.pred.late||e.pred.tv&&e.pred.tv.ap))).map(e=>({p:e.grd.pr!=null?e.grd.pr:e.grd.p,h:e.grd.hit?1:0}));let cc=false;if(cp.length){const C=CF(cp);if(JSON.stringify(C)!==JSON.stringify(D.cal)){D.cal=C;cc=true}}
  const have=new Set(D.lessons.filter(l=>l.gen).map(l=>l.k));
  for(const e of D.history||[]){const k=`${e.date}|${e.home}|${e.away}`;if(e.res||have.has(k))continue;let l=null;try{l=leccion(e)}catch(x){}if(l){D.lessons.push(l);have.add(k);n++}}
  // las generadas: como mucho las 150 más recientes; las escritas a mano no se tocan

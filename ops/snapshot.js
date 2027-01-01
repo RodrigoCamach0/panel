@@ -21,7 +21,7 @@ const kick=m=>new Date(`${m.date}T${m.time||'00:00'}:00-04:00`).getTime();
 const now=Date.now(),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00';
 const r3=x=>Math.round(x*1000)/1000;
 eval(grab('calP')+';global.calP=calP');
-function tvOf(m,lh,la,R){try{const X=tvExt(m,+lh,+la,R||null),T=topVar(+lh,+la,X.cm,m.home,m.away,X).top;if(!T)return undefined;const C=data.cal;return C&&C.active?{k:T.k,l:T.l,p:r3(calP(C,T.p)),pr:r3(T.p)}:{k:T.k,l:T.l,p:r3(T.p)}}catch(e){TVERR=TVERR||e.message;return undefined}}
+function tvOf(m,lh,la,R){try{const X=tvExt(m,+lh,+la,R||null),T=topVar(+lh,+la,X.cm,m.home,m.away,X).top;if(!T)return undefined;const C=data.cal;if(T.ap)return{k:T.k,l:T.l,p:r3(T.p),pr:r3(T.p),ap:1};return C&&C.active?{k:T.k,l:T.l,p:r3(calP(C,T.p)),pr:r3(T.p)}:{k:T.k,l:T.l,p:r3(T.p)}}catch(e){TVERR=TVERR||e.message;return undefined}}
 var TVERR=null,BUSERR=null;
 // córners, tiros, remates al arco, faltas, tarjetas y posesión esperados: se congelan con el pronóstico, así la página muestra siempre lo mismo
 function statsOf(m,lh,la,R){try{const B=baseStats(m);const sc=statCal(m,+lh,+la,R||null,B.ph,B.pa);const pick=o=>{const x={};Object.keys(o).forEach(k=>{if(pjNum(o[k]))x[k]=r3(+o[k])});return x};return{st:{h:pick(B.ph),a:pick(B.pa),ts:B.fromTS||undefined,src:B.tsSrc},sc:sc?JSON.parse(JSON.stringify(sc)):undefined}}catch(e){TVERR=TVERR||e.message;return null}}
@@ -54,7 +54,7 @@ const backfill=process.argv.includes('--backfill');let frozen=0,late=0,arch=0,up
  else if(!fin&&t<=now&&now-t<=20*60e3){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true});late++}}
  else if(fin&&(backfill||now-t<=7*864e5)){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true,rebuilt:true});late++}}});
 // buscador por estadística: se guarda una vez por pronóstico y solo antes de empezar
-(data.matches||[]).forEach(m=>{const P=m.pred;if(!P||P.bus||P.late||P.lh==null||m.status==='final'||kick(m)<=now)return;try{let R=null;try{R=rating(m)}catch(e){}const X=tvExt(m,+P.lh,+P.la,R),T=topVar(+P.lh,+P.la,X.cm,m.home,m.away,X),b=busDe(T,X,P.st&&P.st.src),C=data.cal;if(C&&C.active)for(const k in b)b[k][1]=r3(calP(C,b[k][1]));b.g&&(b.g[0]=r3(+P.lh+ +P.la));P.bus=b;upd++}catch(e){BUSERR=BUSERR||e.message}});
+(data.matches||[]).forEach(m=>{const P=m.pred;if(!P||P.bus||P.late||P.lh==null||m.status==='final'||kick(m)<=now)return;try{let R=null;try{R=rating(m)}catch(e){}const X=tvExt(m,+P.lh,+P.la,R),T=topVar(+P.lh,+P.la,X.cm,m.home,m.away,X),b=busDe(T,X,P.st&&P.st.src),C=data.cal;if(C&&C.active)for(const k in b)if(!tvOwn(X,k+'_'))b[k][1]=r3(calP(C,b[k][1]));b.g&&(b.g[0]=r3(+P.lh+ +P.la));P.bus=b;upd++}catch(e){BUSERR=BUSERR||e.message}});
 if(BUSERR)console.log('AVISO snapshot: falló el buscador por estadística: '+BUSERR);
 data.history=data.history||[];const hk=h=>`${h.date}|${h.home}|${h.away}`,have=new Map(data.history.map(h=>[hk(h),h]));
 (data.matches||[]).forEach(m=>{if(m.status!=='final'||!m.pred||!/^\d+-\d+$/.test(m.score||''))return;const k=hk(m),e=have.get(k);
