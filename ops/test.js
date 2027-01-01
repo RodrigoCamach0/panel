@@ -30,6 +30,8 @@ t('córners: P(más de 8.5) > P(más de 10.5)',L.cntOver(9.4,8,1.5)>L.cntOver(9.
  t('buscador: un equipo o una liga se buscan como siempre',stQ('Real Madrid').s===''&&stQ('Real Madrid').resto==='real madrid'&&stQ('Golden').s===''&&stQ('la liga').resto==='la liga');
  const busDe=new Function('cntOver','TVS',grab('busLin')+grab('busDe')+';return busDe')((m,k)=>m>k?.6:.4,{c:[0,0,1],k:[0,0,1],s:[0,0,1],t:[0,0,1]}),T={all:[{k:'o25',p:.55},{k:'bs',p:.5}]};
  t('buscador: sin promedios propios de los dos equipos no inventa tarjetas ni córners',!!busDe(T,{cm:4},['comp+rec','dom']).c&&!busDe(T,{cm:4},['comp','gen']).c&&busDe(T,{cm:4},['comp','gen']).g[1]===.55)}
+{const f=grab('stSolo'),g=new Function('esc','STN','row',f+';return stSolo')(x=>x,{c:['Tarjetas']},m=>'<article>'+m.home+'</article>');
+ t('buscador: al tocar un partido se dibuja solo ese, con la vuelta a su lista',(g({home:'Uno'},'c').match(/<article/g)||[]).length===1&&g({home:'Uno'},'c').includes('Uno')&&/Volver a la lista de tarjetas/.test(g({home:'Uno'},'c'))&&/Ver todos/.test(g({home:'Uno'},'')))}
 // 5) Plan Plus: la web pública no lleva el análisis completo y el paquete de Supabase lo trae entero
 {const P=require('./premium.js');const D={teamStats:{Liga:{'Atlético':{corners:5},'Otro':{corners:3}}},teamForm:{'Atletico':{games:[1]}},matches:[{date:'2026-12-03',comp:'Liga',home:'Atlético',away:'Otro',pred:{H:.5,D:.3,A:.2,lh:1.4,score:[1,0]},script:{preview:'x'},lineups:{xi:1},h2h:[{score:'1-0'}]}]};
  const b=P.bundle(D.matches[0],D),S=P.strip(JSON.parse(JSON.stringify(D)));

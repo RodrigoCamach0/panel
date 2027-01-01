@@ -1309,15 +1309,31 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 .pld .plsig button:hover,.pld .plpg button:hover{filter:brightness(1.06)}.pld button:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
 .pld .plres .tot{--mute:#CFC4EE;border-color:var(--lima);background:linear-gradient(120deg,var(--pv),var(--pv2));color:#fff}.pld .plres .tot b{color:var(--lima)}
 @media(max-width:640px){.pld .plhd{padding:14px 20px 10px;margin-bottom:10px}.pld .plhd .plh{font-size:22px}.pld .plpasos{margin:4px 0 8px}.pld .plsig{padding:8px 20px 10px}.pld .plsig .plst{gap:6px 16px}.pld .plsig .am{margin-top:4px}}
+.stsolo>.more{margin:0 0 12px}
 .dlkb.dlkb{color:light-dark(#fff,#1F0D52)}
-.stf{display:flex;flex-wrap:wrap;align-items:center;gap:6px}body.buson #uibar{display:none}.stfl{font-size:13px;opacity:.8;flex:0 0 auto}
+body.buson #uibar{display:none}
+.fbar{display:grid;gap:16px;margin:0 0 22px}
+.fbar #days{display:flex;gap:4px;margin:0;padding:0;width:auto;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}.fbar #days::-webkit-scrollbar{display:none}
+.fbar #days .chip{flex:0 0 auto;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:inherit;opacity:.72;font-size:15px;min-height:44px;padding:0 11px}
+.fbar #days .chip[aria-pressed=true]{opacity:1;border-bottom-color:var(--acc);color:var(--acc);background:none;font-weight:700}
+.fbar #days .dcn{background:none!important;min-width:0;padding:0;font-weight:500;opacity:.7;font-size:12.5px;margin-left:1px}
+.fsel{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;align-items:end}.fsel label{display:grid;gap:5px;min-width:0}.fsel label span,.stfl{font-size:12.5px;font-weight:600;opacity:.72;margin:0}
+.fsel select,.fbar .search{width:100%;max-width:none;min-height:44px;border:1px solid var(--line);border-radius:10px;background-color:var(--card);color:inherit;font:inherit;font-size:16px;padding:0 12px;min-width:0}
+.fsel select{appearance:none;-webkit-appearance:none;padding-right:32px;text-overflow:ellipsis;font-weight:600;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:6px 6px;background-position:right 18px center,right 12px center;background-repeat:no-repeat}
+.fsel select.on{border-color:var(--acc);color:var(--acc)}.fsel option,.fsel optgroup{color:initial;background:#fff;color:#111}
+.stw{display:grid;gap:7px}.stf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.stf button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:68px;padding:8px 2px;border:0;border-left:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;line-height:1.1;cursor:pointer}.stf button:first-child{border-left:0}
+.stf svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}
+.stf button:hover{background:rgba(127,127,127,.1)}.stf button[aria-pressed=true]{background:#C6FF3D;color:#1F0D52}.stf button[aria-pressed=true] svg{color:#1F0D52}
+.fbar button:focus-visible,.fsel select:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.dlkp{margin-bottom:14px!important}.dhr{flex-wrap:nowrap}.dhr .d5b{flex:0 0 auto}
 .sth{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}.sth h3{margin:0;font-size:20px}
 .str{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 8px;cursor:pointer}
 .str:hover{border-color:var(--acc)}.stn{font-weight:800;font-size:18px;opacity:.55;text-align:center}.str:first-of-type .stn{opacity:1}
 .stm{display:grid;gap:3px;min-width:0}.stm b{display:flex;align-items:center;gap:6px;min-width:0}.stm small,.stv small{opacity:.72;font-size:12.5px;font-weight:400}
 .stv{text-align:right;display:grid}.stv b{font-size:24px;line-height:1.1}.stb{grid-column:2/4;height:6px;border-radius:9px;background:rgba(127,127,127,.22);overflow:hidden}.stb i{display:block;height:100%;background:var(--acc);border-radius:9px}.stp{grid-column:2/4;font-size:13.5px}
 .stk{border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center}.stk p{margin:6px 0 12px}.stk button{background:#C6FF3D;color:#1F0D52;border:0;border-radius:99px;font-weight:800;font-size:15px;min-height:44px;padding:0 22px;cursor:pointer}
-@media(max-width:640px){.stf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.stf::-webkit-scrollbar{display:none}.stf .chip{flex:0 0 auto}}
+@media(max-width:640px){.fsel{grid-template-columns:1fr 1fr}.fbar .search{display:none}.stf{grid-template-columns:repeat(3,minmax(0,1fr))}.stf button{min-height:60px}.stf button:nth-child(4){border-left:0}.stf button:nth-child(n+4){border-top:1px solid var(--line)}.dhr .dh{font-size:17px}.dhr .d5b{font-size:13px;padding:0 10px;min-height:34px}}
 .plcmpd{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:0 12px}.plcmpd summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;font-size:14px;list-style:none}.plcmpd summary::-webkit-details-marker{display:none}.plcmpd summary::after{content:"+";font-size:20px;color:var(--mute)}.plcmpd[open] summary::after{content:"–"}
 .plsig{position:sticky;bottom:-18px;z-index:3;margin:12px -20px 10px;padding:12px 20px 14px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(20,8,60,.10)}
 .plsig .plst{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}.plsig .plsp{flex:1 1 130px;line-height:1.2}.plsig .plsp span{display:block;font-size:13px;color:var(--mute)}.plsig .plsp b{font:800 26px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}.plsig .plsp small{font-size:13px;color:var(--mute);margin-left:6px}
@@ -1438,24 +1454,12 @@ h2.sec{font-size:clamp(26px,2.6vw,32px);letter-spacing:0}
 <div class="main" role="main">
 <div>
 <h2 class="sec" id="partidos">Fútbol</h2>
-<details class="altcfg solo-dueno"><summary>Actualización en vivo y fuente alternativa (opcional)</summary>
-<div class="altf"><label for="autoint">Actualización automática con la página abierta (ESPN: marcadores, estados, estadísticas y partidos nuevos)</label><select id="autoint"><option value="1">Cada 1 minuto</option><option value="2">Cada 2 minutos</option><option value="5">Cada 5 minutos</option><option value="10">Cada 10 minutos</option><option value="0">Desactivada: solo con «Actualizar ahora»</option></select></div>
-<p id="discst" class="altst" role="status">Agenda: todavía sin revisar en esta visita.</p>
-<p class="src">La agenda busca partidos nuevos de las ligas cargadas para hoy y los dos días siguientes como máximo cada 30 minutos (o cada 2 al tocar el botón). Los partidos nuevos reciben una proyección automática calculada en tu navegador con la temporada, los últimos 5 y los aprendizajes validados; el análisis redactado lo escribe Claude solo cuando se lo pidas.</p>
-<h5 class="alth">Fuente alternativa: API-Football</h5>
-<p>Si ESPN falla o no trae un partido que está por empezar, en juego o recién terminado, el navegador intenta con API-Football usando <b>tu propia clave gratuita</b> (plan gratis: 100 consultas por día). La clave se guarda solo en este navegador: no se publica ni la ve nadie más, y no usa Claude. Se consulta como máximo cada 5 minutos, además de cuando tocas «Actualizar ahora».</p>
-<p class="src">Crea la clave gratis en dashboard.api-football.com (registro con correo) y pégala aquí. football-data.org no sirve para esto: su servidor solo acepta consultas desde páginas locales y el navegador la bloquea en el panel publicado.</p>
-<div class="altf"><label for="altkey">Clave de API-Football</label><input id="altkey" class="altsec" type="text" name="xg-apikey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Pega tu clave"><button type="button" id="altsave">Guardar y probar</button><button type="button" id="altdel" hidden>Quitar clave</button></div>
-<p id="altst" class="altst" role="status">Sin clave configurada: solo se usa ESPN.</p></details>
-<div class="filters" role="group" aria-label="Filtros">
-<div class="filters" id="days"></div>
-<span class="sep"></span>
-<div class="filters" id="comps"></div>
-<span class="sep"></span>
-<div class="filters frow"><button class="chip" id="favf" type="button" aria-pressed="false" title="Tocá la ★ junto a un equipo para marcarlo como tuyo">Mis equipos</button>
-<button class="chip" id="gapf" type="button" aria-pressed="false" title="Partidos con una diferencia de nivel marcada entre los equipos">Con desnivel</button>
+<div class="fbar" role="group" aria-label="Filtros">
+<div id="days"></div>
+<div class="fsel"><label><span>Liga</span><select id="fliga" aria-label="Liga"></select></label><label><span>Mostrar</span><select id="fver" aria-label="Mostrar"></select></label>
 <input class="search" id="q" type="search" name="xg-buscar" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Equipo, liga o «tarjetas»" aria-label="Buscar equipo, liga o estadística"></div>
-<div class="stf" id="stf" role="group" aria-label="Partidos con más…"><span class="stfl">Partidos con más</span><button class="chip" type="button" data-st="c" aria-pressed="false">🟨 Tarjetas</button><button class="chip" type="button" data-st="k" aria-pressed="false">🚩 Córners</button><button class="chip" type="button" data-st="g" aria-pressed="false">⚽ Goles</button><button class="chip" type="button" data-st="s" aria-pressed="false">🎯 Tiros</button><button class="chip" type="button" data-st="t" aria-pressed="false">🥅 Al arco</button><button class="chip" type="button" data-st="b" aria-pressed="false">🤝 Ambos marcan</button></div>
+<div class="stw"><p class="stfl">Buscar por estadística</p><div class="stf" id="stf" role="group" aria-label="Buscar por estadística"><button type="button" data-st="c" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3.5" width="9" height="13" rx="1.6" transform="rotate(-10 10 10)"/><path d="M14.5 7.5l3.6.9a1.5 1.5 0 0 1 1.1 1.8l-2.3 9a1.5 1.5 0 0 1-1.8 1.1l-5-1.3"/></svg><span>Tarjetas</span></button><button type="button" data-st="k" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.5l12 4.5-12 4.5"/><path d="M3 21h8"/></svg><span>Córners</span></button><button type="button" data-st="g" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4zM12 3v5M20.6 9.4l-4.8 1.4M17.3 19.3l-3-4.1M6.7 19.3l3-4.1M3.4 9.4l4.8 1.4"/></svg><span>Goles</span></button><button type="button" data-st="s" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg><span>Tiros</span></button><button type="button" data-st="t" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V5h18v15"/><path d="M3 10h18M3 15h18M9 5v15M15 5v15" opacity=".5"/></svg><span>Al arco</span></button><button type="button" data-st="b" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg><span>Ambos marcan</span></button></div></div>
+<div hidden><div id="comps"></div><button id="favf" type="button"></button><button id="gapf" type="button"></button></div>
 </div>
 <div id="fx"><div class="skl" aria-label="Cargando partidos"><i></i><i></i><i></i></div></div>
 <div class="fxmore" id="fxmore" hidden><button type="button" class="fxall" id="fxall"><span id="fxallt">Ver más partidos</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -1466,6 +1470,15 @@ h2.sec{font-size:clamp(26px,2.6vw,32px);letter-spacing:0}
 <aside class="side">
 <details class="sd solo-dueno" id="sdlog"><summary>Qué cambió <span class="sl" id="logn"></span></summary><ul class="log" id="log"></ul></details>
 <details class="sd" id="sdnews"><summary>Últimas noticias <span class="sl" id="newsn"></span></summary><div id="news"><p class="empty">Cargando…</p></div><button class="more" id="morenews" type="button" hidden>Ver más noticias</button></details>
+<details class="altcfg solo-dueno"><summary>Actualización en vivo y fuente alternativa (opcional)</summary>
+<div class="altf"><label for="autoint">Actualización automática con la página abierta (ESPN: marcadores, estados, estadísticas y partidos nuevos)</label><select id="autoint"><option value="1">Cada 1 minuto</option><option value="2">Cada 2 minutos</option><option value="5">Cada 5 minutos</option><option value="10">Cada 10 minutos</option><option value="0">Desactivada: solo con «Actualizar ahora»</option></select></div>
+<p id="discst" class="altst" role="status">Agenda: todavía sin revisar en esta visita.</p>
+<p class="src">La agenda busca partidos nuevos de las ligas cargadas para hoy y los dos días siguientes como máximo cada 30 minutos (o cada 2 al tocar el botón). Los partidos nuevos reciben una proyección automática calculada en tu navegador con la temporada, los últimos 5 y los aprendizajes validados; el análisis redactado lo escribe Claude solo cuando se lo pidas.</p>
+<h5 class="alth">Fuente alternativa: API-Football</h5>
+<p>Si ESPN falla o no trae un partido que está por empezar, en juego o recién terminado, el navegador intenta con API-Football usando <b>tu propia clave gratuita</b> (plan gratis: 100 consultas por día). La clave se guarda solo en este navegador: no se publica ni la ve nadie más, y no usa Claude. Se consulta como máximo cada 5 minutos, además de cuando tocas «Actualizar ahora».</p>
+<p class="src">Crea la clave gratis en dashboard.api-football.com (registro con correo) y pégala aquí. football-data.org no sirve para esto: su servidor solo acepta consultas desde páginas locales y el navegador la bloquea en el panel publicado.</p>
+<div class="altf"><label for="altkey">Clave de API-Football</label><input id="altkey" class="altsec" type="text" name="xg-apikey" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="Pega tu clave"><button type="button" id="altsave">Guardar y probar</button><button type="button" id="altdel" hidden>Quitar clave</button></div>
+<p id="altst" class="altst" role="status">Sin clave configurada: solo se usa ESPN.</p></details>
 </aside>
 </div>
 </div>
@@ -1590,14 +1603,19 @@ let sinceSet={};
 
 function upcoming(){const now=Date.now();return(data.matches||[]).filter(m=>m.status!=="final"||kick(m)+6*3600e3>now).filter(m=>kick(m)+3*3600e3>now||(m.status==="en juego"&&kick(m)+4*3600e3>now)).sort((a,b)=>kick(a)-kick(b))}
 
+// los desplegables se reescriben solo si cambió algo: si no, se cerrarían solos mientras elegís
+function fSel(id,h,v){const e=$(id);if(!e)return;if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}if(e.value!==v)e.value=v;e.classList.toggle("on",!!v&&v!=="Todas")}
+document.addEventListener("change",e=>{const t=e.target;if(!t||(t.id!=="fliga"&&t.id!=="fver"))return;STK="";if(t.id==="fliga")ui.comp=t.value;else{ui.fav=t.value==="fav";ui.gap=t.value==="gap"}store.set("panel-ui",ui);filters();fixtures();try{news();results()}catch(x){}});
 function filters(){
 const ms=upcoming();
 const days=["Todos",...new Set(ms.map(m=>m.date))];if(!days.includes(ui.day))ui.day="Todos";
-$("days").innerHTML=days.map(d=>`<button class="chip" type="button" data-day="${esc(d)}" aria-pressed="${d===ui.day}">${esc(d==="Todos"?"Todos los días":dayShort(d))} <span class="dcn">${d==="Todos"?ms.length:ms.filter(m=>m.date===d).length}</span></button>`).join("");
+$("days").innerHTML=days.map(d=>`<button class="chip" type="button" data-day="${esc(d)}" aria-pressed="${d===ui.day}">${esc(d==="Todos"?"Todos":dayShort(d))} <span class="dcn">${d==="Todos"?ms.length:ms.filter(m=>m.date===d).length}</span></button>`).join("");
 const comps=lgOrder([...new Set([...(data.matches||[]),...(data.results||[]),...(data.news||[])].map(x=>x.comp).filter(Boolean))]),lgx=lgExtra(comps);if(!comps.includes(ui.comp)&&!lgx.includes(ui.comp))ui.comp="Todas";if(lgx.includes(ui.comp))LGMAS=true;
 $("comps").innerHTML=comps.map(c=>`<button class="chip" type="button" data-comp="${esc(c)}" aria-pressed="${c===ui.comp}">${esc(c==="Todas"?"Todas las ligas":c==="__mis"?"★ Mis ligas":c)}</button>`).join("")+(lgx.length?(LGMAS?lgx.map(c=>`<button class="chip lgoff" type="button" data-comp="${esc(c)}" aria-pressed="${c===ui.comp}">${esc(c)}</button>`).join(""):"")+`<button class="chip lgoff" type="button" data-lgmas aria-expanded="${LGMAS}">${LGMAS?"Ver menos":`+ ${lgx.length} ligas sin partidos estos días`}</button>`:"");
 $("favf").setAttribute("aria-pressed",ui.fav);$("favf").textContent=`Mis equipos${favs.size?" ("+favs.size+")":""}`;
 const ng=ms.filter(m=>gapInfo(m)).length;$("gapf").setAttribute("aria-pressed",ui.gap);$("gapf").textContent=`Con desnivel${ng?" ("+ng+")":""}`;
+fSel("fliga",comps.map(c=>`<option value="${esc(c)}">${esc(c==="Todas"?"Todas las ligas":c==="__mis"?"★ Mis ligas":c)}</option>`).join("")+(lgx.length?`<optgroup label="Sin partidos estos días">${lgx.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}</optgroup>`:""),ui.comp);
+fSel("fver",`<option value="">Todos</option><option value="fav">★ Mis equipos${favs.size?" ("+favs.size+")":""}</option><option value="gap">Con desnivel${ng?" ("+ng+")":""}</option>`,ui.fav?"fav":ui.gap?"gap":"");
 }
 
 function board(){
@@ -1672,7 +1690,9 @@ const body=ui.tab==="next"?nextB:ui.tab==="live"?liveB:ui.tab==="done"?doneB:
 const FA=[ui.gap&&"con desnivel",ui.fav&&"favoritos",ui.day!=="Todos"&&dayLabel(ui.day),ui.comp!=="Todas"&&ui.comp,ui.q&&"«"+ui.q+"»"].filter(Boolean),hid=(data.matches||[]).filter(m=>!matchOk(m)).length;
 const filt=FA.length&&hid?`<div class="empty emx fxact" style="margin:10px 0"><p>Filtro activo: ${esc(FA.join(" · "))}. Hay ${hid} partido${hid>1?"s":""} sin mostrar.</p><button type="button" class="more" data-clrf>Ver todos</button></div>`:"";
 const ST=stAct();document.querySelectorAll("#stf [data-st]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.st===ST));
-document.body.classList.toggle("buson",!!ST);if(ST){fxSet(stHtml(ST,next));return}
+const SO=STK&&(data.matches||[]).find(m=>mk(m)===STK);if(!SO)STK="";document.body.classList.toggle("buson",!!(ST||SO));
+if(SO){fxSet(stSolo(SO,ST));return}
+if(ST){fxSet(stHtml(ST,next));return}
 fxSet(tabs+filt+featStrip()+`<div class="vwt" role="group" aria-label="Vista"><button type="button" data-modo="directo" aria-pressed="${isDir()}">Directo</button><button type="button" data-modo="analista" aria-pressed="${!isDir()}">Analista</button></div>`+body);
 }
 function rowC(m){
@@ -2419,7 +2439,7 @@ const I18W=[
 ["Marcar como mi equipo","Mark as my team","Marcar como meu time"],["Puesto en la tabla","League position","Posição na tabela"],
 ["Últimos 5 partidos, del más reciente al más antiguo","Last 5 matches, most recent first","Últimas 5 partidas, da mais recente à mais antiga"],
 ["Tocá cualquier número para ver qué significa.","Tap any number to see what it means.","Toque em qualquer número para ver o que significa."],
-["Quitar los filtros y ver todo","Clear filters and see everything","Limpar filtros e ver tudo"],
+["Buscar por estadística","Search by stat","Buscar por estatística"],["Mostrar","Show","Mostrar"],["Todos los partidos","All matches","Todos os jogos"],["Tarjetas","Cards","Cartões"],["Al arco","On target","No gol"],["Ver todos los partidos","See all matches","Ver todos os jogos"],["Quitar los filtros y ver todo","Clear filters and see everything","Limpar filtros e ver tudo"],
 ["Mis ligas y horario","My leagues and time zone","Minhas ligas e fuso horário"],["Cómo leer una tarjeta","How to read a card","Como ler um cartão"],["Glosario","Glossary","Glossário"],
 ["Quiénes somos","About us","Quem somos"],["Novedades","What's new","Novidades"],["Correo","Email","E-mail"],["Privacidad","Privacy","Privacidade"],["Términos","Terms","Termos"],
 ["Pantalla grande","Big screen","Tela grande"],["Compartir e insertar","Share and embed","Compartilhar e incorporar"],
@@ -2578,7 +2598,7 @@ document.addEventListener("submit",e=>{const f=e.target&&e.target.closest&&e.tar
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-me],[data-merm],[data-mego],[data-meics],[data-big],[data-bigx],[data-shp],[data-dlgx],[data-qrdl],[data-cpy],[data-lang]");if(!t)return;
  if(t.hasAttribute("data-me")){e.preventDefault();meOpen();return}
  if(t.hasAttribute("data-merm")){favs.delete(t.dataset.merm);meSave();return}
- if(t.hasAttribute("data-mego")){const k=t.dataset.mego,d=$("med");if(d)d.close();ui.tab="all";ui.day="Todos";ui.comp="Todas";ui.q="";store.set("panel-ui",ui);try{render()}catch(x){}setTimeout(()=>{const a=document.querySelector('#fx article[data-k="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]');if(a){window.scrollTo({top:a.getBoundingClientRect().top+scrollY-130});const mo=a.querySelector(".exmore");if(mo&&!a.querySelector(".exo"))mo.click()}},120);return}
+ if(t.hasAttribute("data-mego")){const d=$("med");if(d&&d.open)d.close();stAbre(t.dataset.mego);return}
  if(t.hasAttribute("data-meics")){meIcs();return}
  if(t.hasAttribute("data-big")){e.preventDefault();bigOpen();return}
  if(t.hasAttribute("data-bigx")){bigClose();return}
@@ -2897,7 +2917,10 @@ function scCompat(alt,main,tv,fijo){const ok=x=>{try{return !tv||!tv.ok||tv.ok(x
  const c=(alt||[]).filter(x=>x.s.join("-")!==m1.join("-"));return [m1,c.find(ok)||null]}
 function qOk(s){return qN(s).includes(stQ(ui.q).resto)}
 // buscador por estadística: «tarjetas», «corners laliga»… separa la estadística del equipo o la liga
-let STB="";
+let STB="",STK="",STY=0;
+function stSolo(m,s){return `<section class="stx stsolo"><button type="button" class="more" data-stv>← ${s?"Volver a la lista de "+esc(STN[s][0].toLowerCase()):"Ver todos los partidos"}</button>${row(m)}</section>`}
+function stAbre(k){if(!(data&&data.matches||[]).some(m=>mk(m)===k))return;STY=scrollY;STK=k;DIRX.add(k);LZ.rev.add(k);fixtures();try{uiAfter()}catch(x){}
+ const a=document.querySelector("#fx .stsolo article");if(!a)return;const ir=()=>{const c=$("stf");if(c)scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-64)})};ir();setTimeout(()=>{if(STK!==k)return;const b=document.querySelector("#fx .stsolo article"),mo=b&&b.querySelector(".exmore");if(mo&&!b.querySelector(".exo"))mo.click();ir()},120);try{anEv("lista: abrir partido")}catch(x){}}
 const STN={c:["Tarjetas","tarjetas","Más de 3.5 tarjetas"],k:["Córners","córners","Más de 9.5 córners"],s:["Tiros","tiros","Más de 24.5 tiros"],t:["Tiros al arco","tiros al arco","Más de 8.5 tiros al arco"],g:["Goles","goles","Más de 2.5 goles"],b:["Ambos marcan","","Marcan los dos equipos"]};
 function stQ(q){let r=qN(q).trim(),s="";for(const [k,x] of [["t",/\b(tiros?|remates?|disparos?) (al|a) (arco|puerta|porteria)\b/],["k",/\b(corners?|tiros? de esquina|saques? de esquina)\b/],["c",/\b(tarjetas?|amarillas?)\b/],["s",/\b(tiros?|remates?|disparos?)\b/],["b",/\b(ambos marcan|ambos equipos marcan|marcan los dos)\b/],["g",/\bgol(es)?\b/]])if(x.test(r)){s=k;r=r.replace(x," ").replace(/\b(partidos?|con|mas|de|en|la)\b/g," ").replace(/\s+/g," ").trim();break}return{s,resto:r}}
 const stAct=()=>stQ(ui.q).s||STB;
@@ -2908,10 +2931,13 @@ function stHtml(s,ms){const pc=x=>Math.round(x*100),N=STN[s],{L,mas}=stFilas(s,m
  const lock=mas?`<div class="stk"><b>🔒 ${filtro?"Hay más partidos":mas===1?"Hay 1 partido más":"Hay "+mas+" partidos más"} en esta lista</b><p>Con Básico o Pro ves la lista completa, ordenada de mayor a menor, en todas las estadísticas.</p><button type="button" data-plans>Ver planes</button></div>`:"";
  return `<section class="stx" aria-label="${N[0]}"><div class="sth"><h3>${s==="b"?"Partidos donde es más probable que marquen los dos":"Partidos con más "+N[1]}</h3><button type="button" class="more" data-stx>Ver todos los partidos</button></div><p class="src">Partidos de las próximas 24 horas, de mayor a menor probabilidad. Tocá uno para ver su análisis. Son probabilidades, no certezas.</p>${L.length?L.map(fila).join(""):mas?"":`<div class="empty emx"><p>${filtro?"Ningún partido de estos filtros tiene este dato todavía.":"Todavía no hay partidos con este dato. Aparecen unas 24 horas antes de jugarse."}</p></div>`}${lock}</section>`}
 function stSale(){STB="";if(stQ(ui.q).s){ui.q=stQ(ui.q).resto;const q=$("q");if(q)q.value=ui.q;store.set("panel-ui",ui)}}
-document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-st],[data-stx],[data-mego],[data-clrf]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-st],[data-stx],[data-stv],[data-tab],[data-mnav],[data-goto],[data-comp],[data-day],[data-clrf],#favf,#gapf,#heropk");if(!t)return;
+ if(t.hasAttribute("data-stv")){STK="";fixtures();const y=STY;scrollTo({top:y});requestAnimationFrame(()=>scrollTo({top:y}));return}
+ const habia=STK||stAct();STK="";
  if(t.hasAttribute("data-st")){const s=t.dataset.st,era=stAct();stSale();STB=era===s?"":s;fixtures();try{if(STB)anEv("buscador: "+STN[STB][0])}catch(x){}}
  else if(t.hasAttribute("data-stx")){stSale();fixtures()}
- else{STB="";const q=$("q");if(q)q.value=""}},true);
+ else if(!t.matches("[data-comp],[data-day],#favf,#gapf")){if(habia){stSale();fixtures()}}},true);
+{const q=$("q");if(q)q.addEventListener("input",()=>{STK=""},true)}
 // ligas que seguimos y que ahora no tienen partidos: se muestran aparte para que no parezca que desaparecieron
 let LGMAS=false;function lgExtra(cs){const s=new Set([...Object.keys(data.standings||{}).filter(k=>!/^src|^updated/.test(k)),...(data.history||[]).map(h=>h.comp)]);return[...s].filter(c=>c&&!cs.includes(c)).sort((a,b)=>a.localeCompare(b,"es"))}
 // cuándo vuelve el fútbol (de los partidos cargados) y si hoy hay NBA
