@@ -1313,6 +1313,7 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 @media(max-width:640px){.pld .plhd{padding:14px 20px 10px;margin-bottom:10px}.pld .plhd .plh{font-size:22px}.pld .plpasos{margin:4px 0 8px}.pld .plsig{padding:8px 20px 10px}.pld .plsig .plst{gap:6px 16px}.pld .plsig .am{margin-top:4px}}
 .board{grid-template-columns:minmax(0,1fr)!important}.board .now{display:block!important}.nxm{max-width:640px;margin-inline:auto}
 .snc{position:fixed;right:14px;top:calc(104px + env(safe-area-inset-top,0px));z-index:30;display:flex;align-items:center;gap:6px;max-width:min(360px,calc(100vw - 28px));padding:8px 4px 8px 14px;border:1px solid rgba(198,255,61,.35);border-radius:14px;background:#24104f;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:sncin .3s ease-out;transition:opacity .3s,transform .3s}@keyframes sncin{from{opacity:0;transform:translateY(-16px)}}.snc[hidden]{display:none}.snc.se{opacity:0;transform:translateY(-14px)}.snc b{display:block;font-size:12.5px;font-weight:600;opacity:.8}.snc span{font-size:14.5px;line-height:1.3}.snc i{font-style:normal;font-weight:700;color:var(--lima)}.snc button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:16px;cursor:pointer}@media(prefers-reduced-motion:reduce){.snc{animation:none;transition:none}}
+.tyc{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-size:15.5px;line-height:1.5}.tyc::backdrop{background:rgba(18,8,44,.82);backdrop-filter:blur(7px)}html:has(.tyc[open]){overflow:hidden}.tycl{display:inline-block;margin:0 0 14px;padding:3px 12px;border-radius:9px;background:#2A1266;color:#fff;font-weight:800;font-size:19px}.tycl b{color:var(--lima)}.tyc h2{margin:0 0 10px;font-size:23px;line-height:1.2}.tyc ul{margin:0 0 16px;padding-left:20px}.tyc li{margin:7px 0}.tyc label{display:flex;gap:12px;align-items:flex-start;padding:13px;border:1.5px solid var(--accln);border-radius:12px;background:var(--accbg);cursor:pointer}.tyc input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--acc)}.tyc a{color:var(--acc);font-weight:600;text-decoration:underline}.tyce{min-height:22px;margin:6px 0;color:var(--koc);font-size:14px;font-weight:600}.tyc button{width:100%;min-height:50px;border:0;border-radius:999px;background:var(--lima);color:#160a33;font:inherit;font-weight:700;font-size:16.5px;cursor:pointer;opacity:.5}.tyc.si button{opacity:1}
 .nxg{grid-column:1/-1;justify-self:center;padding:9px 18px;border:1px solid rgba(255,255,255,.28);border-radius:999px;font-size:14px;font-weight:600}@media(hover:hover){.nxm:hover .nxg{background:var(--lima);border-color:var(--lima);color:#1a1530}}.nxm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px 8px;align-items:start;width:100%;padding:8px 0 2px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;touch-action:manipulation}.nxm+.nxm{margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16)}.nxt{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;font-size:15.5px;font-weight:600;line-height:1.2;overflow-wrap:break-word}.nxt>span{max-width:100%}.nxm .tb{width:68px;height:68px;margin:0;font-size:24px}.nxc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68px;padding:0 4px}.nxc b{font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1;font-weight:700;color:var(--lima);white-space:nowrap}.nxc .nxs{font-size:40px}.nxc .nxv{font-size:22px;opacity:.8}.nxc small{margin-top:6px;font-size:13px;opacity:.85;white-space:nowrap}.nxp{grid-column:1/-1;font-size:13.5px;opacity:.75}.nxl{margin:12px 0 0;font-size:13.5px;opacity:.8}
 html.pvon{overflow:hidden}html.pvon body{padding-right:var(--pvsb,0)}
 .pvm{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:max(48px,calc(env(safe-area-inset-top) + 12px)) 10px max(22px,calc(env(safe-area-inset-bottom) + 10px));background:rgba(6,3,16,.74);animation:pvf .18s ease-out;cursor:pointer}
@@ -1435,6 +1436,23 @@ h2.sec{font-size:clamp(26px,2.6vw,32px);letter-spacing:0}
 </style>
 </head>
 <body>
+<dialog class="tyc" id="tyc" aria-labelledby="tych">
+<p class="tycl" aria-hidden="true">xGol<b>+</b></p>
+<h2 id="tych">Antes de entrar</h2>
+<ul><li>xGol+ es información estadística. No es una casa de apuestas.</li><li>Son probabilidades: ningún resultado está garantizado.</li><li>No nos hacemos cargo de apuestas ni de pérdidas de dinero. Lo que hagas con esta información es tu responsabilidad.</li></ul>
+<label><input type="checkbox" id="tycc"><span><span>Leí y acepto los</span> <a href="https://xgolplus.pages.dev/terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> <span>y la</span> <a href="https://xgolplus.pages.dev/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a></span></label>
+<p class="tyce" id="tyce" role="alert"></p>
+<button type="button" id="tycb">Entrar a xGol+</button>
+</dialog>
+<script>(function(){var V="2027-01-01",K="xg-terminos",d=document.getElementById("tyc"),ok=false;try{ok=localStorage.getItem(K)===V}catch(e){}
+if(ok||!d||!d.showModal){if(d)d.remove();return}
+var c=document.getElementById("tycc"),m=document.getElementById("tyce");
+d.addEventListener("cancel",function(e){e.preventDefault()});
+d.addEventListener("close",function(){if(!ok)d.showModal()});
+c.addEventListener("change",function(){d.classList.toggle("si",c.checked);if(c.checked)m.textContent=""});
+document.getElementById("tycb").addEventListener("click",function(){if(!c.checked){m.textContent="Marcá el cuadradito para entrar.";c.focus();return}
+ok=true;try{localStorage.setItem(K,V)}catch(e){}d.close();d.remove()});
+d.showModal()})()</script>
 
 <header class="top band">
 <div class="wrap">
@@ -2423,6 +2441,7 @@ function xiPitch(m,X){try{if(!X||!(X.home&&X.home.xi&&X.home.xi.length)&&!(X.awa
 const I18W=[
 ["Proyecciones de fútbol","Football projections","Projeções de futebol"],
 ["Actualizar ahora","Refresh now","Atualizar agora"],
+["Antes de entrar","Before you enter","Antes de entrar"],["xGol+ es información estadística. No es una casa de apuestas.","xGol+ is statistical information. It is not a bookmaker.","O xGol+ é informação estatística. Não é uma casa de apostas."],["Son probabilidades: ningún resultado está garantizado.","These are probabilities: no result is guaranteed.","São probabilidades: nenhum resultado é garantido."],["No nos hacemos cargo de apuestas ni de pérdidas de dinero. Lo que hagas con esta información es tu responsabilidad.","We are not responsible for bets or money losses. What you do with this information is your responsibility.","Não nos responsabilizamos por apostas nem por perdas de dinheiro. O que você fizer com esta informação é sua responsabilidade."],["Leí y acepto los","I have read and accept the","Li e aceito os"],["Términos y condiciones","Terms and conditions","Termos e condições"],["y la","and the","e a"],["Política de privacidad","Privacy policy","Política de privacidade"],["Entrar a xGol+","Enter xGol+","Entrar no xGol+"],["Marcá el cuadradito para entrar.","Tick the box to enter.","Marque a caixa para entrar."],
 ["Entrar","Sign in","Entrar"],
 ["Tema: automático","Theme: automatic","Tema: automático"],["Tema: claro","Theme: light","Tema: claro"],["Tema: oscuro","Theme: dark","Tema: escuro"],
 ["Proyecciones de fútbol con datos","Data-driven football projections","Projeções de futebol com dados"],
