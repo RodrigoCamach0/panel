@@ -1309,7 +1309,16 @@ article .chlk{padding:10px 18px;gap:2px 12px;grid-template-columns:1fr auto}arti
 .pld .plsig button:hover,.pld .plpg button:hover{filter:brightness(1.06)}.pld button:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
 .pld .plres .tot{--mute:#CFC4EE;border-color:var(--lima);background:linear-gradient(120deg,var(--pv),var(--pv2));color:#fff}.pld .plres .tot b{color:var(--lima)}
 @media(max-width:640px){.pld .plhd{padding:14px 20px 10px;margin-bottom:10px}.pld .plhd .plh{font-size:22px}.pld .plpasos{margin:4px 0 8px}.pld .plsig{padding:8px 20px 10px}.pld .plsig .plst{gap:6px 16px}.pld .plsig .am{margin-top:4px}}
-.stsolo>.more{margin:0 0 12px}.stsolo .bkmin{display:none}
+html.pvon{overflow:hidden}html.pvon body{padding-right:var(--pvsb,0)}
+.pvm{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:max(48px,calc(env(safe-area-inset-top) + 12px)) 10px max(22px,calc(env(safe-area-inset-bottom) + 10px));background:rgba(6,3,16,.74);animation:pvf .18s ease-out;cursor:pointer}
+.pvbox{cursor:auto;outline:0;width:min(780px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.5);transition:transform .2s ease-out;animation:pvs .24s ease-out}
+.pvh{position:relative;display:flex;align-items:center;gap:8px;padding:14px 12px 8px;border-bottom:1px solid var(--line);flex:none;user-select:none;-webkit-user-select:none}.pvt{flex:1;min-width:0;text-align:center;line-height:1.25}.pvt b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pvt small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.pvh [data-pvg]{flex:none}
+.pvbar{position:absolute;top:6px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:9px;background:var(--line)}
+.pvb1{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 20px/1 Barlow,sans-serif;cursor:pointer;touch-action:manipulation}.pvb1:disabled{opacity:.35;cursor:default}.pvx{flex:none;font-size:16px}
+.pvb{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;min-height:0}.pvb article.m{margin:0!important;content-visibility:visible!important}.pvb .exmore,.pvb .bkmin{display:none!important}
+.pvn{animation:pvs .22s ease-out}
+.pvf button{width:100%;margin-top:12px;padding:12px 16px;min-height:60px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:background .15s,color .15s}.pvf small{color:var(--mute);font-size:12.5px}.pvf b{grid-column:1;font-size:15px}.pvf i{grid-column:2;grid-row:1/3;font-style:normal;font-size:20px}.pvf.on button{background:var(--lima);color:#1a1530}.pvf.on small{color:inherit}
+@keyframes pvf{from{opacity:0}}@keyframes pvs{from{transform:translateY(26px);opacity:0}}@media(prefers-reduced-motion:reduce){.pvm,.pvbox,.pvn{animation:none;transition:none}}
 .dlkb.dlkb{color:light-dark(#fff,#1F0D52)}
 body.buson #uibar{display:none}
 .fbar{display:grid;gap:16px;margin:0 0 22px}
@@ -1690,8 +1699,7 @@ const body=ui.tab==="next"?nextB:ui.tab==="live"?liveB:ui.tab==="done"?doneB:
 const FA=[ui.gap&&"con desnivel",ui.fav&&"favoritos",ui.day!=="Todos"&&dayLabel(ui.day),ui.comp!=="Todas"&&ui.comp,ui.q&&"«"+ui.q+"»"].filter(Boolean),hid=(data.matches||[]).filter(m=>!matchOk(m)).length;
 const filt=FA.length&&hid?`<div class="empty emx fxact" style="margin:10px 0"><p>Filtro activo: ${esc(FA.join(" · "))}. Hay ${hid} partido${hid>1?"s":""} sin mostrar.</p><button type="button" class="more" data-clrf>Ver todos</button></div>`:"";
 const ST=stAct();document.querySelectorAll("#stf [data-st]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.st===ST));
-const SO=STK&&(data.matches||[]).find(m=>mk(m)===STK);if(!SO)STK="";document.body.classList.toggle("buson",!!(ST||SO));
-if(SO){fxSet(stSolo(SO,ST));return}
+document.body.classList.toggle("buson",!!ST);
 if(ST){fxSet(stHtml(ST,next));return}
 fxSet(tabs+filt+featStrip()+`<div class="vwt" role="group" aria-label="Vista"><button type="button" data-modo="directo" aria-pressed="${isDir()}">Directo</button><button type="button" data-modo="analista" aria-pressed="${!isDir()}">Analista</button></div>`+body);
 }
@@ -2511,9 +2519,9 @@ if(I18D){document.documentElement.lang=LANG==="en"?"en":"pt";let Q=new Set(),T=n
 function tst(t,ms){let e=document.querySelector(".shtoast");if(!e){e=document.createElement("div");e.className="shtoast";e.setAttribute("role","status");document.body.appendChild(e)}e.textContent=t;clearTimeout(e._t);e.hidden=false;e._t=setTimeout(()=>{e.hidden=true},ms||2600)}
 function fxSet(html){const fx=$("fx");if(!fx)return;const H=fxSet.h||(fxSet.h=new WeakMap());const t=document.createElement("template");t.innerHTML=html;
  const ae=document.activeElement,keep=ae&&fx.contains(ae)?{el:ae,s:ae.selectionStart,e:ae.selectionEnd}:null;
- const old=new Map();fx.querySelectorAll("article").forEach(a=>{const h=H.get(a);if(h&&!old.has(h))old.set(h,a)});let kept=0;
+ const pv=fx.querySelector(":scope>.pvm"),old=new Map();fx.querySelectorAll("article").forEach(a=>{if(pv&&pv.contains(a))return;const h=H.get(a);if(h&&!old.has(h))old.set(h,a)});let kept=0;
  t.content.querySelectorAll("article").forEach(n=>{const h=n.outerHTML,o=old.get(h);if(o){old.delete(h);n.replaceWith(o);kept++}else H.set(n,h)});
- fx.replaceChildren(t.content);fx.dataset.kept=String(kept);try{lzWatch(fx)}catch(e){}
+ if(pv){[...fx.childNodes].forEach(n=>{if(n!==pv)n.remove()});pv.before(t.content)}else fx.replaceChildren(t.content);fx.dataset.kept=String(kept);try{lzWatch(fx)}catch(e){}
  if(keep&&keep.el.isConnected){try{keep.el.focus({preventScroll:true});if(keep.s!=null&&keep.el.setSelectionRange)keep.el.setSelectionRange(keep.s,keep.e)}catch(e){}}}
 function frSet(){const d=new Date(data.updated),f=$("fresh");if(!f||isNaN(d))return;const ds=x=>x.toLocaleDateString("en-CA",{timeZone:TZ}),hm=d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit",timeZone:TZ}),dd=ds(d),dl=dd===ds(new Date(Date.now()))?"hoy":dd===ds(new Date(Date.now()-864e5))?"ayer":"el "+d.toLocaleDateString("es",{day:"numeric",month:"short",timeZone:TZ}),min=(Date.now()-d)/6e4;
  f.textContent="Datos actualizados "+dl+" a las "+hm+" ("+ago(data.updated)+")";
@@ -2622,7 +2630,7 @@ document.addEventListener("click",e=>{const p=e.target&&e.target.closest&&e.targ
 function lzWatch(fx){if(!("IntersectionObserver" in window)){fx.querySelectorAll("article[data-lz]").forEach(a=>LZ.rev.add(a.dataset.k));return}
  if(!LZ.io)LZ.io=new IntersectionObserver(es=>{let any=false;es.forEach(e=>{if(e.isIntersecting){LZ.rev.add(e.target.dataset.k);LZ.io.unobserve(e.target);any=true}});if(any&&!LZ.t)LZ.t=setTimeout(()=>{LZ.t=null;try{fixtures()}catch(x){}},60)},{rootMargin:"1500px 0px 1500px 0px"});
  fx.querySelectorAll("article[data-lz]").forEach(a=>LZ.io.observe(a))}
-document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-goto],[data-mego]");if(!t)return;const k=t.dataset.goto||t.dataset.mego;if(k&&!LZ.rev.has(k)){LZ.rev.add(k);try{fixtures()}catch(x){}}},true);
+document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-goto]");if(!t)return;const k=t.dataset.goto;if(k&&!LZ.rev.has(k)){LZ.rev.add(k);try{fixtures()}catch(x){}}},true);
 /* paquete 13: plan Plus (análisis completo desde Supabase, pago con Yape, mi plan y administración) · paquete 14: vista para clientes (cuenta arriba, planes al costado, compra en pasos con el monto en Bs) */
 const PL={plan:null,cache:{},uid:null,precio:{mes_usd:4.99,pro_usd:9.99,anio_usd:39.99,prueba_dias:7,gratis_dia:3},tasaAdm:null,busy:false,msg:"",paso:"",planSel:"pro_mes",monto:null,modo:"",tarjeta:null};
 const plOn=()=>!!(data&&data.premium);
@@ -2917,10 +2925,45 @@ function scCompat(alt,main,tv,fijo){const ok=x=>{try{return !tv||!tv.ok||tv.ok(x
  const c=(alt||[]).filter(x=>x.s.join("-")!==m1.join("-"));return [m1,c.find(ok)||null]}
 function qOk(s){return qN(s).includes(stQ(ui.q).resto)}
 // buscador por estadística: «tarjetas», «corners laliga»… separa la estadística del equipo o la liga
-let STB="",STK="",STY=0;
-function stSolo(m,s){return `<section class="stx stsolo"><button type="button" class="more" data-stv>← ${s?"Volver a la lista de "+esc(STN[s][0].toLowerCase()):"Ver todos los partidos"}</button>${row(m)}</section>`}
-function stAbre(k){if(!(data&&data.matches||[]).some(m=>mk(m)===k))return;STY=scrollY;STK=k;DIRX.add(k);LZ.rev.add(k);fixtures();try{uiAfter()}catch(x){}
- const a=document.querySelector("#fx .stsolo article");if(!a)return;const ir=()=>{const c=$("stf");if(c)scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-64)})};ir();setTimeout(()=>{if(STK!==k)return;const b=document.querySelector("#fx .stsolo article"),mo=b&&b.querySelector(".exmore");if(mo&&!b.querySelector(".exo"))mo.click();ir()},120);try{anEv("lista: abrir partido")}catch(x){}}
+let STB="",STK="";
+// ventana del partido: la lista queda quieta atrás. Se cierra tocando el borde, con ✕, Esc, «atrás» o deslizando hacia abajo; al final se sigue deslizando y pasa al siguiente
+let PVL=[],PVS=[],PVB=0;
+function pvCab(L,k,nom){const i=L.indexOf(k),n=L.length,b=(d,t,c)=>`<button type="button" class="pvb1" data-pvg="${d}" aria-label="${t}"${i<0||i+d<0||i+d>=n?" disabled":""}>${c}</button>`;return `<div class="pvh"><i class="pvbar" aria-hidden="true"></i>${n>1?b(-1,"Partido anterior","‹")+`<span class="pvt"><b>${nom||""}</b><small>${i+1} de ${n}</small></span>`+b(1,"Partido siguiente","›"):`<span class="pvt"><b>${nom||""}</b></span>`}<button type="button" class="pvb1 pvx" data-pvx aria-label="Cerrar">✕</button></div>`}
+function pvNom(w,k){if(w==="bk"){const g=pvBk(k);return g?g.home+" vs "+g.away:""}const m=(data.matches||[]).find(m=>mk(m)===k);return m?m.home+" vs "+m.away:""}
+function pvBk(k){return((window.BKD&&window.BKD.games)||[]).find(g=>String(g.id)===k)}
+function pvAct(){return STK?"fx":document.querySelector("#bk>.pvm")?"bk":""}
+function pvPone(w,k,cuerpo,nuevo){const h=$(w);if(!h)return;let p=h.querySelector(":scope>.pvm");if(!p){p=document.createElement("section");p.className="pvm";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.innerHTML='<div class="pvbox" tabindex="-1"><div class="pvc"></div><div class="pvb"><div class="pvi"></div><div class="pvf"></div></div></div>';h.appendChild(p)}
+ const c=p.querySelector(".pvc"),b=p.querySelector(".pvb"),y=b.scrollTop,i=PVL.indexOf(k),sg=PVL[i+1]!=null&&i>=0?pvNom(w,PVL[i+1]):"",cab=pvCab(PVL,k,esc(pvNom(w,k))),pie=sg?`<button type="button" data-pvg="1"><small>Siguiente partido</small><b>${esc(sg)}</b><i aria-hidden="true">↓</i></button>`:'<button type="button" data-pvx><small>No hay más partidos</small><b>Volver a la lista</b></button>';
+ if(p.__c!==cab){p.__c=cab;c.innerHTML=cab}if(p.__f!==pie){p.__f=pie;p.querySelector(".pvf").innerHTML=pie}
+ if(w==="bk"||p.__h!==cuerpo){p.__h=cuerpo;p.querySelector(".pvi").innerHTML=cuerpo}
+ p.setAttribute("aria-label",pvNom(w,k));b.scrollTop=nuevo?0:y;
+ if(nuevo){const x=p.querySelector(".pvi");x.classList.remove("pvn");void x.offsetWidth;x.classList.add("pvn")}
+ const H=document.documentElement;if(!H.classList.contains("pvon")){H.style.setProperty("--pvsb",Math.max(0,innerWidth-H.clientWidth)+"px");H.classList.add("pvon");p.querySelector(".pvbox").focus({preventScroll:true})}}
+function pvMias(k){return[...openPj].filter(x=>x.includes(k))}
+function pvFut(nuevo){const m=STK&&(data.matches||[]).find(m=>mk(m)===STK);if(!m){if(STK)pvCierra();return}pvPone("fx",STK,m.status==="final"||m.status==="en juego"?rowC(m):row(m),nuevo);for(const f of [typeof exAdd==="function"&&exAdd,typeof shAdd==="function"&&shAdd,typeof cdAdd==="function"&&cdAdd])if(f)try{f()}catch(e){}}
+function pvLista(w){const q=w==="bk"?[...document.querySelectorAll("#bk [data-bkm],#bk [data-bkx],#bk details[data-bko]")].filter(e=>!e.closest(".pvm,.bklp")).map(e=>e.dataset.bkm||e.dataset.bkx||(e.dataset.bko||"").slice(1)):[...document.querySelectorAll("#fx .str[data-mego],#fx article.m[data-k]")].filter(e=>!e.closest(".pvm")).map(e=>e.dataset.mego||e.dataset.k);return[...new Set(q)].filter(Boolean)}
+function stAbre(k,sig){if(!(data&&data.matches||[]).some(m=>mk(m)===k))return;if(!sig){PVL=pvLista("fx");if(!PVL.includes(k))PVL=[k];if(!pvAct())pvHist()}else pvSuelta();PVS=pvMias(k);STK=k;openPj.add(k);openPj.add("det|"+k);pvFut(true);try{anEv("lista: abrir partido")}catch(x){}}
+function bkAbre(k,sig){if(!pvBk(k))return;if(!sig){PVL=pvLista("bk");if(!PVL.includes(k))PVL=[k];if(!pvAct())pvHist()}window.__bkPv(k);try{anEv("lista NBA: abrir partido")}catch(x){}}
+function pvSuelta(){if(STK){pvMias(STK).forEach(x=>openPj.delete(x));PVS.forEach(x=>openPj.add(x))}STK="";PVS=[]}
+function pvHist(){try{history.pushState({pv:1},"")}catch(e){}}
+function pvCierra(atras){const w=pvAct();if(!w)return;pvSuelta();if(w==="bk")window.__bkPv("");document.querySelectorAll(".pvm").forEach(p=>p.remove());document.documentElement.classList.remove("pvon");setTimeout(()=>{if(!pvAct()&&/^#p=/.test(location.hash))try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}},650);if(!atras&&history.state&&history.state.pv){PVB=1;setTimeout(()=>{PVB=0},600);history.back()}}
+function pvVa(d){const w=pvAct(),p=document.querySelector(".pvm"),k=w==="bk"?p&&p.dataset.k:STK,n=PVL[PVL.indexOf(k)+d];if(!w||PVL.indexOf(k)<0||n==null)return false;w==="bk"?bkAbre(n,1):stAbre(n,1);return true}
+addEventListener("popstate",()=>{if(PVB){PVB=0;return}if(pvAct())pvCierra(true)});
+document.addEventListener("keydown",e=>{if(!pvAct()||document.querySelector("dialog[open]")||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||""))return;if(e.key==="Escape"){e.preventDefault();pvCierra()}else if(e.key==="ArrowRight")pvVa(1);else if(e.key==="ArrowLeft")pvVa(-1)});
+// todo lo que abre un partido pasa por acá, antes que los demás toques
+window.addEventListener("click",e=>{const T=e.target&&e.target.closest?e.target:null;if(!T||!data)return;const ya=()=>{e.preventDefault();e.stopPropagation()},pv=T.closest(".pvm");
+ const g=T.closest("[data-goto],#heropk"),gk=g&&(g.dataset.goto||g.dataset.go);if(gk&&(data.matches||[]).some(m=>mk(m)===gk)){ya();document.querySelectorAll("dialog[open]").forEach(d=>d.close());if(pv)pvCierra();stAbre(gk);return}
+ if(pv){if(T===pv||T.closest("[data-pvx]")){ya();pvCierra();return}const v=T.closest("[data-pvg]");if(v){ya();pvVa(+v.dataset.pvg)}return}
+ const a=T.closest("#fx [data-dirx],#fx .exmore,#fx details.det>summary"),f=a&&!a.closest("details.det details")&&a.closest("article.m[data-k]");if(f){ya();stAbre(f.dataset.k);return}
+ const b=T.closest("#bk [data-bkx],#bk [data-bkm],#bk details[data-bko]>summary");if(b&&!b.closest(".bklp")){const d=b.closest("details[data-bko]");ya();bkAbre(b.dataset.bkx||b.dataset.bkm||d.dataset.bko.slice(1))}},true);
+// gestos: abajo cierra, arriba (desde el final) pasa al siguiente
+{let G=null,ac=0,lw=0,arm=false;const B=()=>document.querySelector(".pvm .pvb"),fin=b=>b.scrollTop+b.clientHeight>=b.scrollHeight-3,hay=()=>!!document.querySelector(".pvm .pvf [data-pvg]");
+ addEventListener("touchstart",e=>{G=null;const p=e.target.closest&&e.target.closest(".pvm");if(!p||e.touches.length>1||e.target.closest("input,textarea,select,.chlog")||innerWidth<=760&&e.target.closest("details.chat[open]"))return;const b=B(),t=e.touches[0],c=!e.target.closest(".pvb");G={x:t.clientX,y:t.clientY,arr:c||b.scrollTop<=1,fin:!c&&fin(b),d:0,ok:0,box:p.querySelector(".pvbox"),fuera:c,pie:p.querySelector(".pvf")}},{passive:true});
+ addEventListener("touchmove",e=>{if(!G)return;const t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;if(!G.ok){if(Math.abs(dx)<8&&Math.abs(dy)<8){if(G.fuera&&e.cancelable)e.preventDefault();return}if(Math.abs(dy)<Math.abs(dx)*1.3||!(dy>0&&G.arr||dy<0&&G.fin)){if(G.fuera&&e.cancelable)e.preventDefault();else G=null;return}G.ok=1}
+  if(e.cancelable)e.preventDefault();G.d=dy>0&&G.arr||dy<0&&G.fin?dy:0;G.box.style.transform=G.d?"translateY("+(G.d>0?G.d*.75:Math.max(-70,G.d*.35))+"px)":"";G.pie.classList.toggle("on",G.d<-90&&hay())},{passive:false});
+ const suelta=e=>{if(!G)return;const g=G;G=null;g.box.style.transform="";g.pie.classList.remove("on");if(e.type!=="touchend"||!g.ok)return;if(g.d>110)pvCierra();else if(g.d<-90&&hay())pvVa(1)};addEventListener("touchend",suelta);addEventListener("touchcancel",suelta);
+ addEventListener("wheel",e=>{const b=e.target.closest&&e.target.closest(".pvm .pvb");if(!b||e.target.closest(".chlog"))return;const n=Date.now();if(n-lw>180)arm=fin(b);if(n-lw>1200||!fin(b)||e.deltaY<0)ac=0;lw=n;if(arm&&e.deltaY>0&&hay()&&(ac+=e.deltaY)>260){ac=0;arm=false;pvVa(1)}},{passive:true});
+ addEventListener("scroll",e=>{if(e.target&&e.target.classList&&e.target.classList.contains("pvb"))SCRL.t=Date.now()},{passive:true,capture:true})}
 const STN={c:["Tarjetas","tarjetas","Más de 3.5 tarjetas"],k:["Córners","córners","Más de 9.5 córners"],s:["Tiros","tiros","Más de 24.5 tiros"],t:["Tiros al arco","tiros al arco","Más de 8.5 tiros al arco"],g:["Goles","goles","Más de 2.5 goles"],b:["Ambos marcan","","Marcan los dos equipos"]};
 function stQ(q){let r=qN(q).trim(),s="";for(const [k,x] of [["t",/\b(tiros?|remates?|disparos?) (al|a) (arco|puerta|porteria)\b/],["k",/\b(corners?|tiros? de esquina|saques? de esquina)\b/],["c",/\b(tarjetas?|amarillas?)\b/],["s",/\b(tiros?|remates?|disparos?)\b/],["b",/\b(ambos marcan|ambos equipos marcan|marcan los dos)\b/],["g",/\bgol(es)?\b/]])if(x.test(r)){s=k;r=r.replace(x," ").replace(/\b(partidos?|con|mas|de|en|la)\b/g," ").replace(/\s+/g," ").trim();break}return{s,resto:r}}
 const stAct=()=>stQ(ui.q).s||STB;
@@ -2931,13 +2974,11 @@ function stHtml(s,ms){const pc=x=>Math.round(x*100),N=STN[s],{L,mas}=stFilas(s,m
  const lock=mas?`<div class="stk"><b>🔒 ${filtro?"Hay más partidos":mas===1?"Hay 1 partido más":"Hay "+mas+" partidos más"} en esta lista</b><p>Con Básico o Pro ves la lista completa, ordenada de mayor a menor, en todas las estadísticas.</p><button type="button" data-plans>Ver planes</button></div>`:"";
  return `<section class="stx" aria-label="${N[0]}"><div class="sth"><h3>${s==="b"?"Partidos donde es más probable que marquen los dos":"Partidos con más "+N[1]}</h3></div><p class="src">Próximas 24 horas. Son probabilidades, no certezas.</p>${L.length?L.map(fila).join(""):mas?"":`<div class="empty emx"><p>${filtro?"Ningún partido de estos filtros tiene este dato todavía.":"Todavía no hay partidos con este dato. Aparecen unas 24 horas antes de jugarse."}</p></div>`}${lock}</section>`}
 function stSale(){STB="";if(stQ(ui.q).s){ui.q=stQ(ui.q).resto;const q=$("q");if(q)q.value=ui.q;store.set("panel-ui",ui)}}
-document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-st],[data-stx],[data-stv],[data-tab],[data-mnav],[data-goto],[data-comp],[data-day],[data-clrf],#favf,#gapf,#heropk");if(!t)return;
- if(t.hasAttribute("data-stv")){STK="";fixtures();const y=STY;scrollTo({top:y});requestAnimationFrame(()=>scrollTo({top:y}));return}
- const solo=!!STK,habia=STK||stAct();STK="";
- if(t.hasAttribute("data-st")){const s=t.dataset.st,era=stAct();stSale();STB=era===s&&!solo?"":s;fixtures();try{if(STB)anEv("buscador: "+STN[STB][0])}catch(x){}}
+document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-st],[data-stx],[data-tab],[data-mnav],[data-goto],[data-comp],[data-day],[data-clrf],#favf,#gapf,#heropk");if(!t)return;
+ const habia=stAct();
+ if(t.hasAttribute("data-st")){const s=t.dataset.st,era=stAct();stSale();STB=era===s?"":s;fixtures();try{if(STB)anEv("buscador: "+STN[STB][0])}catch(x){}}
  else if(t.hasAttribute("data-stx")){stSale();fixtures()}
  else if(!t.matches("[data-comp],[data-day],#favf,#gapf")){if(habia){stSale();fixtures()}}},true);
-{const q=$("q");if(q)q.addEventListener("input",()=>{STK=""},true)}
 // ligas que seguimos y que ahora no tienen partidos: se muestran aparte para que no parezca que desaparecieron
 let LGMAS=false;function lgExtra(cs){const s=new Set([...Object.keys(data.standings||{}).filter(k=>!/^src|^updated/.test(k)),...(data.history||[]).map(h=>h.comp)]);return[...s].filter(c=>c&&!cs.includes(c)).sort((a,b)=>a.localeCompare(b,"es"))}
 // cuándo vuelve el fútbol (de los partidos cargados) y si hoy hay NBA
@@ -3036,7 +3077,7 @@ tr.after(x);tr.setAttribute("aria-expanded","true");TBO=t}
 function tbGo(t){const q=$("q");if(!q)return;q.value=t;q.dispatchEvent(new Event("input",{bubbles:true}));const fx=$("fx");if(fx)fx.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
 // lista corta: 3 partidos y una flecha para ver el resto, así las otras secciones quedan cerca
 let FXALL=/^#p=/.test(location.hash);
-function fxShort(fx){const box=$("fxmore");if(!fx||!box)return;const A=[...fx.querySelectorAll("article.m")],on=!FXALL&&!ui.q&&A.length>4;
+function fxShort(fx){const box=$("fxmore");if(!fx||!box)return;const A=[...fx.querySelectorAll("article.m")].filter(a=>!a.closest(".pvm")),on=!FXALL&&!ui.q&&A.length>4;
  // cuántos se ven al principio: 3 en una columna; en PC con Directo (2 columnas) 4, y se completa la fila del día para que no quede un hueco
  const two=isDir()&&matchMedia("(min-width:900px)").matches;let n=two?4:3;if(two&&A[n-1]){const dy=A[n-1].closest(".day"),inD=A.slice(0,n).filter(a=>a.closest(".day")===dy).length;if(inD%2&&A[n]&&A[n].closest(".day")===dy)n++}
  // separado por liga: el recorte es dentro de cada liga (2 en teléfono, 4 en PC); la que abrís a mano se ve entera
@@ -3048,7 +3089,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  /* al abrir, la pantalla se queda donde estaba (el último partido visible no se mueve) y los nuevos aparecen debajo */
  if(!was&&ref){const fix=()=>{const d=ref.getBoundingClientRect().top-y0;if(Math.abs(d)>1)window.scrollBy(0,d)};fix();requestAnimationFrame(fix);setTimeout(fix,120);t.blur()}
  if(was){const f=$("fx");if(f)(f.closest("section")||f).scrollIntoView({block:"start"})}try{anEv(FXALL?"ver todos los partidos":"ver 3 partidos")}catch(x){}return}
- const g=e.target.closest&&e.target.closest("[data-goto],[data-mego],#heropk");if(g&&!FXALL){FXALL=true;try{fxShort($("fx"))}catch(x){}}},true);
+ const g=e.target.closest&&e.target.closest("[data-goto],#heropk");if(g&&!FXALL){FXALL=true;try{fxShort($("fx"))}catch(x){}}},true);
 // enlace directo a los planes (#planes), por ejemplo desde «Cómo funciona»
 if(location.hash==="#planes")setTimeout(()=>{try{plOpen()}catch(e){}},1200);
 // en teléfono la lista de resultados arranca con 6 y un botón para ver el resto
@@ -3563,10 +3604,10 @@ const SCRL={t:0,touch:false};addEventListener("scroll",()=>{SCRL.t=Date.now()},{
 {const F0=fixtures;fixtures=function(){const ev=window.event&&window.event.type;if(!/^(click|input|change|keydown|keyup|submit|pointerup|hashchange)$/.test(ev||"")&&(SCRL.touch||Date.now()-SCRL.t<450)){clearTimeout(fixtures.dt);fixtures.dt=setTimeout(()=>fixtures(),500);return}clearTimeout(fixtures.dt);const a=document.activeElement,ck=a&&a.dataset&&a.dataset.chatin,ss=ck?[a.selectionStart,a.selectionEnd]:null,fx=$("fx");
  // ancla: la tarjeta con el foco, o la primera que se ve debajo de la barra de arriba
  let ak=null,ai=-1,at=0,ao=0,fb=null;if(fx&&scrollY>60){const b=fx.getBoundingClientRect().bottom;if(b<innerHeight*.35)fb=b}// ya pasó la lista de fútbol: lo que se sostiene es lo de abajo
- if(fx&&fb==null){const L=[...fx.querySelectorAll("article.m")],sb=$("sbar"),top=(sb&&sb.classList.contains("on")?sb.offsetHeight:0)+8;let el=a&&fx.contains(a)?a.closest("article.m"):null;if(!el)el=anVis(L,top);if(el){ak=el.dataset.k||null;ai=L.indexOf(el);ao=ak?L.filter(x=>x.dataset.k===ak).indexOf(el):0;at=el.getBoundingClientRect().top}}
+ if(fx&&fb==null){const L=[...fx.querySelectorAll("article.m")].filter(x=>!x.closest(".pvm")),sb=$("sbar"),top=(sb&&sb.classList.contains("on")?sb.offsetHeight:0)+8;let el=a&&fx.contains(a)&&!a.closest(".pvm")?a.closest("article.m"):null;if(!el)el=anVis(L,top);if(el){ak=el.dataset.k||null;ai=L.indexOf(el);ao=ak?L.filter(x=>x.dataset.k===ak).indexOf(el):0;at=el.getBoundingClientRect().top}}
  // el chat abierto queda donde lo estabas leyendo
  const CS=[...document.querySelectorAll("details.chat[open] .chlog")].map(l=>[l.dataset.chlog,l.scrollTop,l.closest("details.chat").scrollTop]);
- F0();CS.forEach(([k,t,dt])=>{CHPOS[k]=[t,dt];setTimeout(()=>{delete CHPOS[k]},400);const l=document.querySelector('details.chat[open] .chlog[data-chlog="'+CSS.escape(k||"")+'"]');if(!l)return;l.style.scrollBehavior="auto";l.scrollTop=t;l.style.scrollBehavior="";const d=l.closest("details.chat");if(dt)d.scrollTop=dt});
+ {const O=STK?pvMias(STK):[],S=PVS;if(STK){O.forEach(x=>openPj.delete(x));S.forEach(x=>openPj.add(x))}try{F0()}finally{if(STK){S.forEach(x=>openPj.delete(x));O.forEach(x=>openPj.add(x));pvFut()}}}CS.forEach(([k,t,dt])=>{CHPOS[k]=[t,dt];setTimeout(()=>{delete CHPOS[k]},400);const l=document.querySelector('details.chat[open] .chlog[data-chlog="'+CSS.escape(k||"")+'"]');if(!l)return;l.style.scrollBehavior="auto";l.scrollTop=t;l.style.scrollBehavior="";const d=l.closest("details.chat");if(dt)d.scrollTop=dt});
  // las filas de compartir, notas y explicaciones se agregaban después y movían la página: se agregan ya
  for(const f of [typeof shAdd==="function"&&shAdd,typeof pnAdd==="function"&&pnAdd,typeof exAdd==="function"&&exAdd,typeof cdAdd==="function"&&cdAdd])if(f)try{f()}catch(e){}
  try{fxShort(fx)}catch(e){}
@@ -3881,7 +3922,7 @@ function pnAdd(){/* «Mi nota» se quitó: no aportaba */}
  document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("[data-goto],#heropk");if(!t)return;y=scrollY;b.hidden=false;clearTimeout(tm);tm=setTimeout(()=>{b.hidden=true},20000)},true)}
 
 /* paquete 7: deslizar con el dedo para cambiar de día */
-{const fx=$("fx");let x0=0,y0=0,ok=false;if(fx){fx.addEventListener("touchstart",e=>{const t=e.touches[0];ok=!e.target.closest(".fxt,.vwt,table,.mx,.dgrid,.shr,.chq,textarea,input,select,.frr,[class*=scroll]");x0=t.clientX;y0=t.clientY},{passive:true});
+{const fx=$("fx");let x0=0,y0=0,ok=false;if(fx){fx.addEventListener("touchstart",e=>{const t=e.touches[0];ok=!e.target.closest(".pvm,.fxt,.vwt,table,.mx,.dgrid,.shr,.chq,textarea,input,select,.frr,[class*=scroll]");x0=t.clientX;y0=t.clientY},{passive:true});
  fx.addEventListener("touchend",e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*2)return;const cs=[...document.querySelectorAll("#days .chip")];const i=cs.findIndex(c=>c.getAttribute("aria-pressed")==="true");const j=i+(dx<0?1:-1);if(i<0||j<0||j>=cs.length)return;
   cs[j].click();try{shToast(cs[j].textContent.replace(/\s*\d+$/,"").trim());anEv("deslizar: día")}catch(x){}},{passive:true})}}
 
@@ -4092,7 +4133,7 @@ function bkChat(g){if(!g.pred||g.status==="final")return"";const k=String(g.id);
  return'<details class="chat"'+(BKOPEN.has("c"+k)?" open":"")+' data-bko="c'+k+'"><summary>Preguntale a este partido <span class="sl">respuestas al instante</span></summary><div class="chvs"><div class="chvt">'+bkBadge(g.home,g.ha)+"<b>"+esc(g.home)+'</b></div><div class="chvm"><i>VS</i><small>'+esc(bkHM(g.t))+' · NBA</small></div><div class="chvt">'+bkBadge(g.away,g.aa)+"<b>"+esc(g.away)+'</b></div></div><div class="chlog">'+((BKCHAT[k]||[]).map(x=>'<div class="chm '+x.r+'">'+x.t+"</div>").join("")||'<div class="chm a">Preguntame lo que quieras de este partido. Tocá una de las de abajo o escribí la tuya.</div>')+'</div><div class="chbot"><div class="chq">'+sug.map(t=>'<button type="button" data-bkq="'+esc(t)+'" data-bkk="'+k+'">'+esc(t)+"</button>").join("")+'</div><form class="chf" data-bkchat="'+k+'"><input maxlength="200" autocomplete="off" placeholder="Ej.: ¿'+esc(bkShort(g.home))+' gana por más de 5?" aria-label="Pregunta sobre '+esc(g.home)+" vs "+esc(g.away)+'"><button type="submit">Preguntar</button></form></div></details>'}
 function bkAsk(k,t){t=String(t||"").trim().slice(0,200);const g=BK&&BK.games.find(x=>String(x.id)===k);if(!t||!g)return;let a;try{a=bkAns(g,t)}catch(e){a="No pude calcular esa respuesta con los datos de este partido."}(BKCHAT[k]=BKCHAT[k]||[]).push({r:"u",t:esc(t)},{r:"a",t:typeof chBar==="function"?chBar(a):a});BKOPEN.add("c"+k);bkDraw(BK)}
 /* tarjetas del básquet: mismas piezas y clases que las del fútbol (Directo: «La jugada más probable»; al abrirla o en Analista: el análisis completo) */
-const BKX=new Set();let BKTODO=false,BKTAB="next";const BKU={d:"",e:"",o:"",s:"",k:"",y:0};
+const BKX=new Set();let BKTODO=false,BKTAB="next";const BKU={d:"",e:"",o:"",s:"",k:""};
 const BKS={mas:["Más puntos","Partidos con más puntos esperados"],men:["Menos puntos","Partidos con menos puntos esperados"],fav:["Favorito claro","Partidos con el favorito más claro"],par:["Más parejos","Partidos más parejos"],hcp:["Hándicap","Hándicaps con mayor probabilidad"],rac:["En racha","Equipos con más triunfos seguidos"]};
 const BKI={mas:'<path d="M5 20v-6M12 20V9M19 20V4"/>',men:'<path d="M5 20V4M12 20V9M19 20v-6"/>',fav:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',par:'<path d="M12 4v16M5 20h14M4 8h16M4 8l-2 6h5zM20 8l-3 6h5z"/>',hcp:'<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>',rac:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z"/>'};
 // filas de cada lista: {g, n: número grande, u: qué es, p: barra, t: detalle}
@@ -4142,24 +4183,25 @@ function bkRes(g){const p=g.pred,k=String(g.id),fin=g.status==="final",pc=x=>Mat
   '<details class="det"'+(BKOPEN.has("s"+k)?" open":"")+' data-bko="s'+k+'"><summary>Ver estadísticas y análisis</summary><div class="bkin">'+(p?'<div class="exp bkexp"><span class="'+(p.H>=p.A?"on":"")+'"><b>'+pc(p.H)+"%</b>"+esc(bkShort(g.home))+'</span><span class="'+(p.A>p.H?"on":"")+'"><b>'+pc(p.A)+"%</b>"+esc(bkShort(g.away))+'</span><span class="sc"><b>'+Math.round(p.lh)+"-"+Math.round(p.la)+'</b>se esperaba</span><span class="mpx'+(g.res===true?" ok":g.res===false?" ko":"")+'"><b>'+pc(p.tv.p)+"%</b>"+esc(p.tv.l)+(g.res===true?" ✓":g.res===false?" ✗":" (previa)")+'<small class="mpl">mayor probabilidad</small></span></div>':"")+bkStats(g)+"</div></details>"+bkChat(g)+"</article>"}
 function bkPanel(){const L=BK&&BK.learn;if(!L||!L.n)return"";const c=L.ctl||{};
  return'<details class="det bklp"'+(BKOPEN.has("lp")?" open":"")+' data-bko="lp"><summary>Lo que aprendió el básquet <span class="sl">'+L.n+' partidos guardados</span></summary><div class="bkin"><div class="bksc"><table class="ht"><thead><tr><th>Situación</th><th>Se cumplió</th><th>Efectividad</th><th>Se calculaba</th></tr></thead><tbody>'+(L.sit||[]).filter(x=>x.n>=5).map(x=>"<tr><td>"+esc(x.t)+"</td><td>"+x.ok+" de "+x.n+"</td><td>"+Math.round(x.ok/x.n*100)+" %</td><td>"+Math.round(x.p*100)+' %</td></tr>').join("")+'</tbody></table></div><p class="src">Cada partido terminado se suma una sola vez, con el pronóstico que se mostró antes de empezar. '+(L.on?"Lo aprendido ya ajusta los porcentajes de los próximos partidos":"Lo aprendido se prueba en cada corrida con "+(c.n||0)+" partidos de control y ajusta los próximos pronósticos recién cuando demuestra que mejora")+(L.k&&L.k!==1?". Hoy está activo el autoajuste de confianza: se venía cumpliendo "+(L.k<1?"más":"menos")+" de lo que se calculaba y los porcentajes "+(L.k<1?"suben":"bajan")+" un poco":"")+".</p></div></details>"}
-function bkDraw(B){const el=$("bk");if(!el||!B)return;BK=B;BKPL=bkKey();const now=Date.now(),G=bkTapa(B.games||[],bkSin()),S=B.stats;
+function bkDraw(B){const el=$("bk");if(!el||!B)return;clearTimeout(BKW);if(BKU.k&&!BKN&&!/^(click|change|submit)$/.test((window.event||{}).type||"")&&(SCRL.touch||Date.now()-SCRL.t<450)){BK=B;BKW=setTimeout(()=>bkDraw(BK),500);return}BK=B;BKPL=bkKey();const now=Date.now(),G=bkTapa(B.games||[],bkSin()),S=B.stats;
  const lv=G.filter(g=>bkYa(g,now)&&g.t>now-8*3600e3),up=G.filter(g=>g.status!=="final"&&!bkYa(g,now)&&g.t<now+48*3600e3&&g.t>now-5*3600e3),done=G.filter(g=>g.status==="final"&&g.pred&&g.t>now-7*864e5).sort((a,b)=>b.t-a.t).slice(0,30);
  const todos=BKTAB==="next"||BKU.s?up:BKTAB==="live"?lv:done,barra=bkFiltros(todos),ok=g=>(!BKU.e||g.home===BKU.e||g.away===BKU.e)&&(!BKU.d||bkDay(g.t)===BKU.d),pp=g=>g.pred&&g.pred.tv?g.pred.tv.p:0;
- const solo=BKU.k&&G.find(g=>String(g.id)===BKU.k);if(!solo)BKU.k="";
+ const solo=BKU.k&&G.find(g=>String(g.id)===BKU.k),sk="s"+BKU.k,sab=BKOPEN.has(sk);if(!solo)BKU.k="";BKOPEN.delete(sk);
  for(const L of [up,lv,done]){const q=L.filter(ok);if(BKU.o==="p")q.sort((a,b)=>pp(b)-pp(a));L.splice(0,L.length,...q)}
  const em=t=>'<p class="empty">'+(BKU.e||BKU.d?"No hay partidos con estos filtros.":t)+"</p>",days=(l,f,w)=>{const by={};l.forEach(g=>{const d=BKU.o==="p"?"Mayor probabilidad primero":bkDay(g.t);(by[d]=by[d]||[]).push(g)});return Object.keys(by).map(d=>'<div class="'+w+'"><h4 class="fxd">'+esc(d)+"</h4>"+by[d].map(f).join("")+"</div>").join("")};
  const nB=up.length?days(up,g=>bkDir()&&!BKX.has(String(g.id))?bkCard(g):bkFull(g),"day"):em("No hay partidos de la NBA en las próximas 48 horas."),lB=lv.length?'<div class="mcl">'+lv.map(bkRes).join("")+"</div>":em("No hay partidos de la NBA en juego."),dB=done.length?days(done,bkRes,"mcl bkdy"):em("Todavía no hay partidos calificados.");
  const T=[["next","Por empezar",up.length],["live","En vivo",lv.length],["done","Finalizados",done.length]];
  let h=S&&S.n?'<p class="bkef">Mayor probabilidad: se cumplió en <b>'+S.ok+" de "+S.n+"</b> partidos ("+Math.round(S.ok/S.n*100)+' %) <span class="bkx">desde que empezó la sección.</span></p>':"";
  h+=barra;const pie0=h;h+='<div class="fxt bkt3" role="tablist" aria-label="Estado de los partidos de la NBA">'+T.map(([id,t,n])=>'<button type="button" role="tab" data-bkt="'+id+'" aria-selected="'+(BKTAB===id)+'"'+(id==="live"&&n?' class="hasl"':"")+">"+(id==="live"&&n?'<i class="ldot"></i>':"")+t+" <span>"+n+"</span></button>").join("")+"</div>"+(BKTAB==="next"?nB:BKTAB==="live"?lB:dB)+bkPanel();
- if(solo)h=pie0+'<section class="stx stsolo"><button type="button" class="more" data-bkv>← '+(BKU.s?"Volver a la lista":"Ver todos los partidos")+"</button>"+(solo.status==="final"||bkYa(solo,now)?bkRes(solo):bkFull(solo))+"</section>";else if(BKU.s)h=pie0+bkLista(BKU.s,up);
+ if(BKU.s)h=pie0+bkLista(BKU.s,up);
  h+='<p class="src">Datos de partidos: balldontlie.io. Horarios en tu hora local. Actualizado '+esc(String(B.updated||"").slice(0,16).replace("T"," "))+" (hora de Bolivia).</p>";
- const y=scrollY,fd=el.querySelector(".fdays"),fx0=fd?fd.scrollLeft:0;el.innerHTML=h;{const n=el.querySelector(".fdays");if(n)n.scrollLeft=fx0}
- if(!BKTODO&&BKTAB!=="live"){const A=[...el.querySelectorAll("article.m,.mcn")].filter(a=>!a.parentElement.closest("article.m,.mcn"));if(A.length>8){A.slice(6).forEach(a=>{a.hidden=true});el.querySelectorAll(".day,.bkdy").forEach(d=>{const q=[...d.querySelectorAll("article.m,.mcn")];if(q.length&&q.every(a=>a.hidden||a.closest("[hidden]")))d.hidden=true});const b=document.createElement("button");b.type="button";b.className="fxall bkall";b.textContent="Ver los "+A.length+" partidos";b.addEventListener("click",()=>{BKTODO=true;bkDraw(BK)});const u=[...el.querySelectorAll(".day,.bkdy")].pop();if(u)u.after(b)}}
+ const y=scrollY,fd=el.querySelector(".fdays"),fx0=fd?fd.scrollLeft:0,pv=el.querySelector(":scope>.pvm"),tp=document.createElement("template");tp.innerHTML=h;[...el.childNodes].forEach(n=>{if(n!==pv)n.remove()});if(pv)pv.before(tp.content);else el.appendChild(tp.content);
+ if(solo){if(sab)BKOPEN.add(sk);pvPone("bk",BKU.k,solo.status==="final"||bkYa(solo,now)?bkRes(solo):bkFull(solo),BKN);el.querySelector(":scope>.pvm").dataset.k=BKU.k;BKN=false}else if(pv)pvCierra();{const n=el.querySelector(".fdays");if(n)n.scrollLeft=fx0}
+ if(!BKTODO&&BKTAB!=="live"){const A=[...el.querySelectorAll("article.m,.mcn")].filter(a=>!a.closest(".pvm")&&!a.parentElement.closest("article.m,.mcn"));if(A.length>8){A.slice(6).forEach(a=>{a.hidden=true});el.querySelectorAll(".day,.bkdy").forEach(d=>{const q=[...d.querySelectorAll("article.m,.mcn")];if(q.length&&q.every(a=>a.hidden||a.closest("[hidden]")))d.hidden=true});const b=document.createElement("button");b.type="button";b.className="fxall bkall";b.textContent="Ver los "+A.length+" partidos";b.addEventListener("click",()=>{BKTODO=true;bkDraw(BK)});const u=[...el.querySelectorAll(".day,.bkdy")].pop();if(u)u.after(b)}}
  scrollTo(0,y);
  el.querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>{im.style.visibility="hidden"},{once:true}));
- const Q=(a,f)=>el.querySelectorAll("["+a+"]").forEach(b=>b.addEventListener("click",()=>f(b.getAttribute(a)))),alTope=()=>{const c=el.querySelector(".stf");if(c)scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-64),behavior:"instant"})};
- Q("data-bkd",v=>{BKU.d=v;BKU.k="";bkDraw(BK)});Q("data-bks",v=>{BKU.s=BKU.s===v&&!BKU.k?"":v;BKU.k="";bkDraw(BK);try{if(BKU.s)anEv("buscador NBA: "+BKS[BKU.s][0])}catch(x){}});Q("data-bkm",v=>{BKU.y=scrollY;BKU.k=v;bkDraw(BK);alTope()});Q("data-bkv",()=>{BKU.k="";bkDraw(BK);scrollTo({top:BKU.y,behavior:"instant"})});
+ const Q=(a,f)=>el.querySelectorAll("["+a+"]").forEach(b=>b.addEventListener("click",()=>f(b.getAttribute(a))));
+ Q("data-bkd",v=>{BKU.d=v;BKU.k="";bkDraw(BK)});Q("data-bks",v=>{BKU.s=BKU.s===v&&!BKU.k?"":v;BKU.k="";bkDraw(BK);try{if(BKU.s)anEv("buscador NBA: "+BKS[BKU.s][0])}catch(x){}});Q("data-bkm",v=>{bkAbre(v)});
  el.querySelectorAll("[data-bkse]").forEach(x=>x.addEventListener("change",()=>{BKU[x.getAttribute("data-bkse")]=x.value;BKU.k="";x.blur();bkDraw(BK)}));
  el.querySelectorAll("[data-bkt]").forEach(b=>b.addEventListener("click",()=>{BKTAB=b.getAttribute("data-bkt");bkDraw(BK)}));
  el.querySelectorAll("[data-bkx]").forEach(b=>b.addEventListener("click",()=>{const k=b.getAttribute("data-bkx");BKX.has(k)?BKX.delete(k):BKX.add(k);bkDraw(BK)}));
@@ -4172,6 +4214,8 @@ let BKV=null;const bkEsV=(g,n)=>g.status!=="final"&&g.status!=="postergado"&&n>=
 function bkVivo(G,V){let c=false;for(const g of G||[]){const v=V&&V.g&&V.g[g.id];if(!v||g.status==="final"||g.status==="postergado"||v[0]==="programado"||g.status==="en juego"&&v[0]==="en juego"&&(+v[3]<+g.period||+v[1]<+g.hs||+v[2]<+g.as))continue;if(g.status!==v[0]||g.hs!==v[1]||g.as!==v[2]||g.period!==v[3]||g.clock!==v[4]){g.status=v[0];g.hs=v[1];g.as=v[2];g.period=v[3];g.clock=v[4];c=true}}return c}
 function bkPulso(){if(document.hidden||!BK||!(BK.games||[]).some(g=>bkEsV(g,Date.now())))return;fetch(SB.url+"/storage/v1/object/public/vivo/nba.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(V=>{if(!V||!V.g)return;BKV=V;if(bkVivo(BK.games,V)){const a=document.activeElement;if(!(a&&a.closest&&a.closest("#bk form,#bk select")))bkDraw(BK);try{heroUp()}catch(e){}}}).catch(()=>{})}
 function bkLoad(){if(!$("bk")||/claude\.ai|claudeusercontent/.test(location.hostname))return;fetch("basket.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(B=>{if(B){if(BKV)bkVivo(B.games,BKV);window.BKD=B;setTimeout(()=>{try{heroUp()}catch(e){}},0);const a=document.activeElement;if(a&&a.closest&&a.closest("#bk form,#bk select"))return;bkDraw(B)}else $("bk").innerHTML='<p class="src">Todavía no hay datos de baloncesto.</p>'}).catch(()=>{const e=$("bk");if(e&&/Cargando/.test(e.textContent))e.innerHTML='<p class="src">No se pudieron cargar los partidos de la NBA. Se reintenta en unos minutos.</p>'})}
+let BKN=false,BKW=0;function bkPv(k){if(BKU.k)BKOPEN.delete("s"+BKU.k);BKU.k=k;if(k){BKOPEN.add("s"+k);BKN=true;bkDraw(BK)}}
+if(typeof window!=="undefined")window.__bkPv=bkPv;
 bkLoad();setInterval(bkLoad,3*60e3);setInterval(bkPulso,20e3);setTimeout(bkPulso,2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkPulso()});
 // si cambia el plan (inicia sesión o pasa a Pro), se vuelve a dibujar para mostrar u ocultar el chat
 setInterval(()=>{if(BK&&bkKey()!==BKPL)bkDraw(BK)},1500)}
@@ -4409,7 +4453,7 @@ function render(){const R=(n,f)=>{try{f()}catch(e){console.error("render "+n,e);
 {let TAP=null,TT=0,ancN=0;document.addEventListener("pointerdown",e=>{TAP=e.target;TT=Date.now()},true);const inst=()=>{if(render.__ancla)return;const RA0=render;
  // ancla: lo que se tocó (su tarjeta o su sección), o la primera tarjeta que se ve; al redibujar, todo queda en el mismo lugar de la pantalla
  render=function(){const t=Date.now()-TT<2500&&TAP&&TAP.isConnected?TAP:document.activeElement,fx=$("fx");let sel=null,at=0;
-  try{let el=t&&t.closest?t.closest("article.m[data-k]"):null;if(el)sel='#fx article.m[data-k="'+CSS.escape(el.dataset.k)+'"]';else{const p=t&&t.closest?t.closest("[id]"):null;if(p&&!/^(fx|main|app)$/.test(p.id)&&p!==document.body){el=p;sel="#"+CSS.escape(p.id)}}
+  try{if(pvAct())throw 0;let el=t&&t.closest?t.closest("article.m[data-k]"):null;if(el)sel='#fx article.m[data-k="'+CSS.escape(el.dataset.k)+'"]';else{const p=t&&t.closest?t.closest("[id]"):null;if(p&&!/^(fx|main|app)$/.test(p.id)&&p!==document.body){el=p;sel="#"+CSS.escape(p.id)}}
    if(!el&&fx){el=anVis([...fx.querySelectorAll("article.m[data-k]")],60);if(el)sel='#fx article.m[data-k="'+CSS.escape(el.dataset.k)+'"]'}if(el)at=el.getBoundingClientRect().top}catch(e){sel=null}
   const rr=RA0.apply(this,arguments);
   if(sel){const fix=()=>{try{const n=document.querySelector(sel);if(n){const d=n.getBoundingClientRect().top-at;if(Math.abs(d)>1)window.scrollBy({top:d,behavior:"instant"})}}catch(e){}};fix();
