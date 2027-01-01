@@ -4062,9 +4062,8 @@ function bkDraw(B){const el=$("bk");if(!el||!B)return;BK=B;BKPL=bkKey();const no
 let BKV=null;const bkEsV=(g,n)=>g.status!=="final"&&g.status!=="postergado"&&n>=g.t-6e4&&n<g.t+18e6;
 function bkVivo(G,V){let c=false;for(const g of G||[]){const v=V&&V.g&&V.g[g.id];if(!v||g.status==="final"||g.status==="postergado"||v[0]==="programado"||g.status==="en juego"&&v[0]==="en juego"&&(+v[3]<+g.period||+v[1]<+g.hs||+v[2]<+g.as))continue;if(g.status!==v[0]||g.hs!==v[1]||g.as!==v[2]||g.period!==v[3]||g.clock!==v[4]){g.status=v[0];g.hs=v[1];g.as=v[2];g.period=v[3];g.clock=v[4];c=true}}return c}
 function bkPulso(){if(document.hidden||!BK||!(BK.games||[]).some(g=>bkEsV(g,Date.now())))return;fetch(SB.url+"/storage/v1/object/public/vivo/nba.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(V=>{if(!V||!V.g)return;BKV=V;if(bkVivo(BK.games,V)){const a=document.activeElement;if(!(a&&a.closest&&a.closest("#bk form")))bkDraw(BK);try{heroUp()}catch(e){}}}).catch(()=>{})}
-setInterval(bkPulso,20e3);setTimeout(bkPulso,2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkPulso()});
 function bkLoad(){if(!$("bk")||/claude\.ai|claudeusercontent/.test(location.hostname))return;fetch("basket.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(B=>{if(B){if(BKV)bkVivo(B.games,BKV);window.BKD=B;setTimeout(()=>{try{heroUp()}catch(e){}},0);const a=document.activeElement;if(a&&a.closest&&a.closest("#bk form"))return;bkDraw(B)}else $("bk").innerHTML='<p class="src">Todavía no hay datos de baloncesto.</p>'}).catch(()=>{const e=$("bk");if(e&&/Cargando/.test(e.textContent))e.innerHTML='<p class="src">No se pudieron cargar los partidos de la NBA. Se reintenta en unos minutos.</p>'})}
-bkLoad();setInterval(bkLoad,3*60e3);
+bkLoad();setInterval(bkLoad,3*60e3);setInterval(bkPulso,20e3);setTimeout(bkPulso,2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkPulso()});
 // si cambia el plan (inicia sesión o pasa a Pro), se vuelve a dibujar para mostrar u ocultar el chat
 setInterval(()=>{if(BK&&bkKey()!==BKPL)bkDraw(BK)},1500)}
 /* paquete 2: barra fija al bajar (logo, búsqueda y hoy) */
