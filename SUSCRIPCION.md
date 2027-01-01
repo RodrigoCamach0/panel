@@ -53,7 +53,7 @@ Primero todo en el entorno de prueba (sandbox.polar.sh, sin plata real); despué
 2. **Cuenta de prueba:** en sandbox.polar.sh creá otra organización y tres productos de **pago único** (no suscripción) en USD: Básico 30 días (4,99), Pro 30 días (9,99) y Pro 365 días (39,99).
 3. **Token:** *Settings → Access Tokens*, solo con el permiso `checkouts:write`.
 4. **Supabase → SQL Editor:** corré `ops/supabase-19.sql`.
-5. **Supabase → Edge Functions:** creá `pagar` y `polar-aviso` pegando `supabase/functions/<nombre>/index.ts`, las dos con «Verify JWT» apagado.
+5. **Supabase → Edge Functions:** creá `PEGAR` (así quedó publicada la función `pagar`; la página la busca con ese nombre) y `polar-aviso` pegando `supabase/functions/<nombre>/index.ts`, las dos con «Verify JWT» apagado.
 6. **Webhook en Polar:** *Settings → Webhooks*, formato Raw, dirección `https://lcvqqmtdeygatosmscxp.supabase.co/functions/v1/polar-aviso`, eventos `order.paid` y `order.refunded`. Copiá el secreto.
 7. **Supabase → Edge Functions → Secrets:** `POLAR_TOKEN`, `POLAR_AVISO` (secreto del webhook), `POLAR_BASICO`, `POLAR_PRO`, `POLAR_ANUAL` (id de cada producto) y `POLAR_PRUEBA` = `1`.
 8. **Probar, lo ve solo el dueño:** `update public.ajustes set v = '{"on": false, "prueba": true}' where k = 'tarjeta';` y pagá con la tarjeta de prueba 4242 4242 4242 4242.

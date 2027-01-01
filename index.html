@@ -2804,7 +2804,7 @@ document.addEventListener("click",async e=>{const t=e.target&&e.target.closest&&
  if(t.matches("[data-plbuy]")){PL.planSel=t.dataset.plbuy;const d=$("pld");if(d&&d.open&&!PL.paso){plDraw();return}plOpen("confirmar");return}
  if(t.matches("[data-plnext]")){PL.paso="confirmar";PL.msg="";plDraw();return}
  if(t.matches("[data-plqr]")){const ci=$("plcod");if(ci&&ci.value.trim()&&!(PL.ref&&PL.ref.codigo)&&!await plCodAp(ci.value))return;PL.paso="yape";PL.msg="";plDraw();return}
- if(t.matches("[data-pltj]")){if(PL.busy)return;const ci=$("plcod");if(ci&&ci.value.trim()&&!(PL.ref&&PL.ref.codigo)&&!await plCodAp(ci.value))return;PL.busy=true;PL.msg="";plDraw();const r=await window.__sbfn("pagar",{plan:PL.planSel,promo:PL.promo?PL.promo.codigo:null});PL.busy=false;
+ if(t.matches("[data-pltj]")){if(PL.busy)return;const ci=$("plcod");if(ci&&ci.value.trim()&&!(PL.ref&&PL.ref.codigo)&&!await plCodAp(ci.value))return;PL.busy=true;PL.msg="";plDraw();const r=await window.__sbfn("PEGAR",{plan:PL.planSel,promo:PL.promo?PL.promo.codigo:null});PL.busy=false;
   if(r.status===200&&r.j&&/^https:\/\/([a-z0-9-]+\.)*polar\.sh\//.test(r.j.url||"")){plStore.set("pl-tarj",{t:Date.now(),v:(PL.plan&&PL.plan.vence)||""});location.href=r.j.url;return}
   PL.msg=(r.j&&r.j.msg)||"No se pudo abrir el pago con tarjeta. Probá en un rato o pagá con Yape.";plDraw();return}
  if(t.matches("[data-plback]")){PL.paso=PL.paso==="yape"?"confirmar":"";PL.msg="";plDraw();return}
