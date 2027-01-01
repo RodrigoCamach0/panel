@@ -11,9 +11,11 @@ global.data=JSON.parse(fs.readFileSync(DATA,'utf8'));
 const f5=(()=>{const a=html.indexOf('/*F5*/'),b=html.indexOf('/*/F5*/');return a>=0&&b>a?html.slice(a+6,b).replace(/const/g,'var').replace(/let/g,'var'):''})();
 eval('var FORM={},GAPC=new Map();'+f5+grab('last3')+grab('buildForm')+grab('teamLgRate')+grab('isSeg')+grab('isIntl')+grab('isCupNac')+grab('rating')+grab('poisson')+';global.buildForm=buildForm;global.rating=rating;global.poisson=poisson');
 buildForm();
+// aprendizaje propio de cada estadística: se recalcula con los partidos terminados; si falla, queda el anterior
+let APRS=false;try{const n=require('./aprende-stats.js').aprender(data.history||[]);if(Object.keys(n).length&&JSON.stringify(n)!==JSON.stringify(data.aprs)){data.aprs=n;APRS=true}}catch(e){console.log('AVISO snapshot: aprendizaje por estadística: '+e.message)}
 // variable de mayor probabilidad: la misma función de la página, así lo que se califica es lo que se mostró
 const tvA=html.indexOf("// ---- Variable de mayor probabilidad ampliada"),tvB=html.indexOf("// variable anterior",tvA),pjmI=html.indexOf("const PJM="),pjmE=html.indexOf("\n",pjmI);
-eval((html.slice(pjmI,pjmE)+html.slice(tvA,tvB)).replace(/\bconst /g,"var ").replace(/\blet /g,"var ")+grab("baseStats")+grab("statCal")+grab("cardsCtx")+grab("lgMatchF")+grab("tvExt")+grab("tsMix")+grab("tsTeam")+grab("tsLigas")+grab("tsGen")+";global.topVar=topVar;global.tvExt=tvExt");
+eval((html.slice(pjmI,pjmE)+html.slice(tvA,tvB)).replace(/\bconst /g,"var ").replace(/\blet /g,"var ")+grab("baseStats")+grab("aprSt")+grab("statCal")+grab("cardsCtx")+grab("lgMatchF")+grab("tvExt")+grab("tsMix")+grab("tsTeam")+grab("tsLigas")+grab("tsGen")+";global.topVar=topVar;global.tvExt=tvExt");
 const pjNum=v=>v!=null&&v!==''&&!isNaN(+v);
 const kick=m=>new Date(`${m.date}T${m.time||'00:00'}:00-04:00`).getTime();
 const now=Date.now(),iso=t=>new Date(t-4*3600e3).toISOString().slice(0,19)+'-04:00';
@@ -64,7 +66,7 @@ data.history.forEach(h=>{if(h.pred&&!h.pred.tv&&!h.pred.late&&h.pred.lh!=null&&n
 upd+=require('./historial.js').descanso(data.history,data.matches);
 try{const ha=new Set(data.history.map(hk));if(ha.size>=250)require('./historial-recuperado.js').forEach(h=>{if(!ha.has(hk(h))){data.history.push(h);upd++}})}catch(e){}
 data.history.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));data.history=require('./historial.js').recortar(data.history);
-if(frozen||late||arch||upd){fs.writeFileSync(DATA,JSON.stringify(data,null,1))}
+if(frozen||late||arch||upd||APRS){fs.writeFileSync(DATA,JSON.stringify(data,null,1))}
 // alarma: un pronóstico sin la variable de mayor probabilidad no se puede calificar igual que lo que se mostró
 {const sin=(data.matches||[]).filter(m=>m.pred&&!m.pred.late&&!m.pred.tv&&m.pred.lh!=null);if(TVERR||sin.length){console.log(`AVISO snapshot: ${sin.length} pronósticos sin variable de mayor probabilidad${TVERR?` (falla: ${TVERR})`:''}`)}}
 {const sin=(data.matches||[]).filter(m=>{const t=kick(m);return m.status!=='final'&&!m.pred&&t>now&&t-now<=24*3600e3});if(sin.length)console.log('OJO, sin pronóstico: '+sin.map(m=>`${m.comp} ${m.home}-${m.away}`).join('; '))}
