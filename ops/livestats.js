@@ -23,12 +23,12 @@ for(const m of data.matches||[]){const t=kick(m);if(!isFm(m.url))continue;
  const per=P.content&&P.content.stats&&P.content.stats.Periods||{};const all=sw(period(per.All)),fh=sw(period(per.FirstHalf)),sh=sw(period(per.SecondHalf));
  const sc=swap?[teams[1].score,teams[0].score]:[teams[0].score,teams[1].score];
  const reason=st.reason||{},short=String(reason.short||''),lt=st.liveTime&&st.liveTime.short||'';
- const ht=short==='HT'||/^HT|MT|Descanso/i.test(lt),fin=!!st.finished;
+ const ht=short==='HT'||/^HT|MT|Descanso/i.test(lt),fin=!!st.finished,fin1=!!(st.halfs&&st.halfs.firstHalfEnded);/* el primer tiempo ya terminó, aunque el segundo todavía no tenga números */
  const ev=(P.content&&P.content.matchFacts&&P.content.matchFacts.events&&P.content.matchFacts.events.events)||[];const hev=ev.find(e=>e.type==='Half'&&+e.time===45);
  const htScore=hev?(swap?[hev.awayScore,hev.homeScore]:[hev.homeScore,hev.awayScore]):(ht?sc:null);
  const minute=fin?90:ht?45:(parseInt(lt)||null);
  const S=Object.assign({},m.stats||{});if(all){S.home=all.home;S.away=all.away}S.minute=minute;S.paused=ht;S.pauseText=ht?'Medio tiempo':'';S.updated=iso(now);S.src='FotMob';S.srcUrl=m.url;
- if(fh&&(ht||sh||fin)){S.ht={home:fh.home,away:fh.away,score:htScore}}if(sh)S.h2={home:sh.home,away:sh.away};if(fin)S.full=true;
+ if(fh&&(ht||sh||fin||fin1)){S.ht={home:fh.home,away:fh.away,score:htScore}}if(sh)S.h2={home:sh.home,away:sh.away};if(fin)S.full=true;
  const before=JSON.stringify([m.stats,m.score,m.status]);m.stats=S;if(m.score90)m.score=m.score90;else if(sc[0]!=null&&sc[1]!=null)m.score=`${sc[0]}-${sc[1]}`;m.status=fin?'final':'en juego';
  if(before!==JSON.stringify([m.stats,m.score,m.status]))changed++}catch(e){console.log('error',m.home,m.away,e.message)}}
 if(changed)fs.writeFileSync(DATA,JSON.stringify(data,null,1));console.log(`livestats: ${tried} revisados, ${changed} actualizados.`)})();
