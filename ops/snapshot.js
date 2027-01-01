@@ -28,9 +28,9 @@ function statsOf(m,lh,la,R){try{const B=baseStats(m);const sc=statCal(m,+lh,+la,
 function predict(m){const R=rating(m);if(!R)return null;let lh=R.h,la=R.a;const P=m.projection||{};
 if(P.home&&P.away&&pjNum(P.home.xg)&&pjNum(P.away.xg)){lh=+P.home.xg;la=+P.away.xg}
 const W=m.weather;if(W&&pjNum(W.effect)){const f=1+Math.max(-.15,Math.min(.1,+W.effect));lh*=f;la*=f}
-lh=Math.max(.15,lh);la=Math.max(.15,la);const q=poisson(lh,la);const TS=((data.teamStats||{})[m.comp])||{},th=TS[m.home],ta=TS[m.away],cm=th&&ta&&pjNum(th.cards)&&pjNum(ta.cards)?r3(+th.cards+ +ta.cards):null;
+lh=Math.max(.15,lh);la=Math.max(.15,la);const GL=golW(m),q=gQ(m,poisson(lh,la),lh,la);const TS=((data.teamStats||{})[m.comp])||{},th=TS[m.home],ta=TS[m.away],cm=th&&ta&&pjNum(th.cards)&&pjNum(ta.cards)?r3(+th.cards+ +ta.cards):null;
 const tv=tvOf(m,lh,la,R);const S=statsOf(m,lh,la,R);
-return{tv,H:r3(q.H),D:r3(q.D),A:r3(q.A),B:r3(q.B),O:r3(q.O),O4:r3(q.O4),sh:r3(q.sh),sa:r3(q.sa),score:q.score,lh:r3(lh),la:r3(la),cm,
+return{tv,H:r3(q.H),D:r3(q.D),A:r3(q.A),B:r3(q.B),O:r3(q.O),O4:r3(q.O4),sh:r3(q.sh),sa:r3(q.sa),score:q.score,lh:r3(lh),la:r3(la),cm,gl:GL||undefined,
  st:S&&S.st,sc:S&&S.sc,away:{fav:q.A>q.H},absences:!!m.absences,lineups:!!(m.lineups&&(m.lineups.read||(m.lineups.xi&&m.lineups.xi.status==='confirmadas')))}}
 // autorreparación: si a una función copiada de la página le falta otra (p. ej. se agregó una nueva en index.html), se la busca en index.html y se la carga sola
 const HEALED=[];['last3','buildForm','teamLgRate','isIntl','rating','poisson','topVar','tvExt','baseStats','statCal','cardsCtx','lgMatchF','tsMix','tsTeam','tsLigas','tsGen','calP','tvOf','statsOf','pjNum','r3','kick'].forEach(n=>{try{global[n]=eval(n)}catch(e){}});try{global.PJM=eval('PJM')}catch(e){}
@@ -54,7 +54,7 @@ const backfill=process.argv.includes('--backfill');let frozen=0,late=0,arch=0,up
  else if(!fin&&t<=now&&now-t<=20*60e3){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true});late++}}
  else if(fin&&(backfill||now-t<=7*864e5)){const p=predict(m);if(p){m.pred=Object.assign(p,{at:iso(now),late:true,rebuilt:true});late++}}});
 // buscador por estadística: se guarda una vez por pronóstico y solo antes de empezar
-(data.matches||[]).forEach(m=>{const P=m.pred;if(!P||P.bus||P.late||P.lh==null||m.status==='final'||kick(m)<=now)return;try{let R=null;try{R=rating(m)}catch(e){}const X=tvExt(m,+P.lh,+P.la,R),T=topVar(+P.lh,+P.la,X.cm,m.home,m.away,X),b=busDe(T,X,P.st&&P.st.src),C=data.cal;if(C&&C.active)for(const k in b)if(!tvOwn(X,k+'_'))b[k][1]=r3(calP(C,b[k][1]));b.g&&(b.g[0]=r3(+P.lh+ +P.la));P.bus=b;upd++}catch(e){BUSERR=BUSERR||e.message}});
+(data.matches||[]).forEach(m=>{const P=m.pred;if(!P||P.bus||P.late||P.lh==null||m.status==='final'||kick(m)<=now)return;try{let R=null;try{R=rating(m)}catch(e){}const X=tvExt(m,+P.lh,+P.la,R),T=topVar(+P.lh,+P.la,X.cm,m.home,m.away,X),b=busDe(T,X,P.st&&P.st.src),C=data.cal;if(C&&C.active)for(const k in b)if(!tvOwn(X,k+'_')&&!(X.gol&&X.gol[k]))b[k][1]=r3(calP(C,b[k][1]));b.g&&(b.g[0]=r3(+P.lh+ +P.la));P.bus=b;upd++}catch(e){BUSERR=BUSERR||e.message}});
 if(BUSERR)console.log('AVISO snapshot: falló el buscador por estadística: '+BUSERR);
 data.history=data.history||[];const hk=h=>`${h.date}|${h.home}|${h.away}`,have=new Map(data.history.map(h=>[hk(h),h]));
 (data.matches||[]).forEach(m=>{if(m.status!=='final'||!m.pred||!/^\d+-\d+$/.test(m.score||''))return;const k=hk(m),e=have.get(k);
